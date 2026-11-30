@@ -703,6 +703,7 @@ back −90° → 0) or fades it (`runFade`).
   top (kept); the new page card fades in; the new cards are dealt by step 14's deal from the page deck (deal off:
   they fade in). Back and forward only change the spin's direction; the `fade` direction (a play that did not move)
   keeps today's fade of the copy.
+- **Changed in 1.16.0:** on phones in `full` mode the shuffle is replaced by a shrink → turn → grow page turn, also for plays that do not move; see [Step 16](./Step16_MobileBookAndPreferences.md) section 6.12.
 - Engine: the snapshot copies the visible slice as today (`sheetOf`); the cards are animated on the copy (their boxes
   are known), so the live new page can render under it; the copy goes when the last card has left. `is-turning`,
   `.m-blocker`, `setMobileTurnBusy` and the hold are unchanged. New base timings `gather`, `gatherStep`
@@ -847,15 +848,16 @@ card shows in its slot: a jump up. At ¼× a flight lasts about 2.5 s, so the ga
 - To-do 13's order (deck above the pile, -34px) was replaced by to-do 16 (deck at the foot, `--pile-gap: -44px`).
 
 # Version Control
-- **Document Version**: 1.15.0
+- **Document Version**: 1.16.0
 
   | Version | Description | Date |
   |---------|-------------|------|
   | 1.13.0 | Play and page turn analysed, owner choices recorded | November 24, 2026 |
   | 1.14.0 | Developed; waiting for owner's test; two to-dos analysed | November 25, 2026 |
   | 1.15.0 | Four rounds developed; tested and closed | November 27, 2026 |
+  | 1.16.0 | Phone page turn decision changed in next version | November 30, 2026 |
 
-- **Last Updated**: November 27, 2026 (v1.15.0)
+- **Last Updated**: November 30, 2026 (v1.16.0)
 
 
 # &lt; Paths Games /&gt;

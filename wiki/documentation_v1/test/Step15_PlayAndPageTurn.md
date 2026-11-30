@@ -1016,6 +1016,8 @@ overshoot. Watch `div.book-swap` (desktop) or `div.m-sheet.m-cover` (phone) in E
 
 #### Phones: cards shuffle instead of a page turn (to-do 10)
 
+> Note (1.16.0): the phone shuffle checks (items 134–141) and the phone cases of items 14–18 and 57 will be rewritten when the shrink page turn is developed ([Step 16](../Step16_MobileBookAndPreferences.md) 6.12). Not rewritten yet.
+
 `runShuffle` (`mobileTurn.js`): on the copy of the screen the small cards spin in their plane (240°, clockwise forward,
 counter-clockwise back) and shrink into the page deck one after the other; the page card and the headings fade; the page
 jumps to the very top; the new page fades in and its cards are dealt from the page deck. At ¼×: each card 1.68 s
