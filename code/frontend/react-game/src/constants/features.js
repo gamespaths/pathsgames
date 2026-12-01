@@ -15,6 +15,12 @@ export const SHOW_BOOK_BOOKMARKS = parseFlag(import.meta.env?.VITE_SHOW_BOOK_BOO
 export const SHOW_CARD_CHARACTERISTICS = parseFlag(import.meta.env?.VITE_SHOW_CARD_CHARACTERISTICS, false)
 export const SHOW_MOBILE_CARD_CHARACTERISTICS = parseFlag(import.meta.env?.VITE_SHOW_MOBILE_CARD_CHARACTERISTICS, false)
 
+// v1.16.0 — phones show the right page alone while it holds a big card with a page arrow (only false/0/no/off turns it off).
+export function readPhonePageFocus(env = import.meta.env) {
+  return parseFlag(env?.VITE_PHONE_PAGE_FOCUS, true)
+}
+export const PHONE_PAGE_FOCUS = readPhonePageFocus()
+
 // v0.35.8 — teaser stories from data/stories.json appended to the API catalog on the Home.
 export const ADD_COMING_SOON_STORIES = parseFlag(import.meta.env?.VITE_ADD_COMING_SOON_STORIES, false)
 

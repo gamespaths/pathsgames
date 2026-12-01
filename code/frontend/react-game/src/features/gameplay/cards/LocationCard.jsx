@@ -40,6 +40,7 @@ export default function LocationCard({ location , card , story , locationsActive
         statItemsToPageContent={statItems}
         onForward={onEnterLocation}
         loading={loading}
+        pageFocus={false} // v1.16.0: on the map's right page its forward arrow must not hide the map
       />
     </div>
   )

@@ -78,8 +78,8 @@ function Harness({ anim, t }) {
         <Routes location={shown}>
           <Route path="/" element={<Page name="home" />} />
           <Route path="/player" element={<Page name="player" />} />
-          <Route path="/story/:id" element={<Page name="story" />} />
-          <Route path="/start-match/:id" element={<Page name="start" />} />
+          {/* v1.16.0 — the story book's first page is the single start page (rank 1), then the game (rank 2). */}
+          <Route path="/start-match/:id" element={<Page name="story" />} />
           <Route path="/play/:id" element={<Page name="game" />} />
           <Route path="*" element={<Navigate to="/" replace state={REDIRECT_STATE} />} />
         </Routes>
@@ -234,7 +234,7 @@ describe('RouteBook — book change (desktop full)', () => {
     renderAt('/')
     await opened()
     document.querySelector('.book-turn-layer').appendChild(document.createElement('i'))
-    await go('/story/s1')
+    await go('/start-match/s1')
     expect(page()).toBe('story')
     expect(routeBook()).toHaveClass('is-swapping')
     expect(stage()).toHaveAttribute('inert')
@@ -279,7 +279,7 @@ describe('RouteBook — book change (desktop full)', () => {
       expect(opacity(document.querySelector('.book-wrapper .book-bookmarks-row'))).not.toBe('0')
       await opened()
       expect(opacity(document.querySelector('.book-wrapper .book-bookmarks'))).toBe('1')
-      await go('/story/s1')
+      await go('/start-match/s1')
       await step()
       const copies = [...swapLayer().querySelectorAll('.book-bookmarks')]
       expect(copies.length).toBeGreaterThan(1)
@@ -323,7 +323,7 @@ describe('RouteBook — book change (desktop full)', () => {
     const { unmount } = renderAt('/', quarter)
     await opened()
     let from = waapi.animations.length
-    await go('/story/s1')
+    await go('/start-match/s1')
     await step(8)
     const capped = waapi.animations.slice(from).map(a => a.options.duration)
     expect(capped[0]).toBe(495)
@@ -335,7 +335,7 @@ describe('RouteBook — book change (desktop full)', () => {
     renderAt('/', { ...quarter, coverMax: 0 })
     await opened()
     from = waapi.animations.length
-    await go('/story/s1')
+    await go('/start-match/s1')
     await step(8)
     expect(waapi.animations.slice(from).map(a => a.options.duration)).toEqual(expect.arrayContaining([800, 3600, 1280, 2400]))
   })
@@ -355,7 +355,7 @@ describe('RouteBook — book change (desktop full)', () => {
     const { unmount } = renderAt('/')
     await opened()
     let from = waapi.animations.length
-    await go('/story/s1')
+    await go('/start-match/s1')
     await step(8)
     expect(waapi.animations.slice(from).filter(moved).map(phase)).toEqual(
       ['tabs', 'close', 'zoom out', 'slide', 'slide', 'zoom in', 'open', 'tabs'])
@@ -369,7 +369,7 @@ describe('RouteBook — book change (desktop full)', () => {
       return this.classList?.contains('book-wrapper') ? rect(0, 60, 360, 1400) : rect(0, 0, 0, 0)
     })
     from = waapi.animations.length
-    await go('/story/s1')
+    await go('/start-match/s1')
     await step(8)
     const cover = document.querySelector('body > .m-cover')
     expect(cover).toBeNull()
@@ -414,7 +414,7 @@ describe('RouteBook — book change (desktop full)', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function box() {
       return this.classList?.contains('book-wrapper') ? rect(0, 60, 360, 1400) : rect(0, 0, 0, 0)
     })
-    await go('/story/s1')
+    await go('/start-match/s1')
     const sheet = document.querySelector('body > .m-sheet.m-sheet--tabs')
     expect(sheet).not.toBeNull()
     // v1.15.0 — the slice's tabs fade out before the cover closes over it; the live tabs stay hidden to the end
@@ -439,7 +439,7 @@ describe('RouteBook — book change (desktop full)', () => {
 
   it('cover off or reduced motion: the new book just appears', async () => {
     const { unmount } = renderAt('/', { ...ANIM, cover: false })
-    await go('/story/s1')
+    await go('/start-match/s1')
     expect(page()).toBe('story')
     expect(swapLayer()).toBeNull()
     expect(stage()).not.toHaveAttribute('inert')
@@ -454,7 +454,7 @@ describe('RouteBook — book change (desktop full)', () => {
   })
 
   it('from a page with no book there is nothing to copy: the first book opens, later the book is free at once', async () => {
-    blank.add('start')
+    blank.add('story')
     renderAt('/start-match/s1')
     await go('/')
     expect(page()).toBe('home')
@@ -480,7 +480,7 @@ describe('RouteBook — book change details', () => {
     renderAt('/', quarter, null)
     await opened()
     const from = waapi.animations.length
-    await go('/story/s1')
+    await go('/start-match/s1')
     await step()
     expect(swapLayer().querySelector('.flap-back .cover-title')).toHaveTextContent('nav.brand')
     expect(waapi.animations.slice(from).map(a => a.options.duration)).toContain(3600)
@@ -535,7 +535,7 @@ describe('RouteBook — a navigation waits for the book', () => {
   it('during a change: the shown page and its animation stay; then only the latest route, by the table', async () => {
     renderAt('/')
     await opened()
-    await go('/story/s1')
+    await go('/start-match/s1')
     await go('/player')
     await go('/play/s1')
     expect(screen.getByTestId('url')).toHaveTextContent('/play/s1')
@@ -555,7 +555,7 @@ describe('RouteBook — a navigation waits for the book', () => {
     await opened()
     await go('/player')
     await go('/')
-    await go('/story/s1')
+    await go('/start-match/s1')
     expect(page()).toBe('player')
     await step()
     await act(async () => { await settle() })
@@ -569,8 +569,8 @@ describe('RouteBook — a navigation waits for the book', () => {
     await opened()
     act(() => { holds.home.hold(true) })
     expect(stage()).toHaveAttribute('inert')
-    await go('/story/s1')
-    expect(screen.getByTestId('url')).toHaveTextContent('/story/s1')
+    await go('/start-match/s1')
+    expect(screen.getByTestId('url')).toHaveTextContent('/start-match/s1')
     expect(page()).toBe('home')
     act(() => { holds.home.hold(false) })
     expect(page()).toBe('home')
@@ -596,7 +596,7 @@ describe('RouteBook — a navigation waits for the book', () => {
     renderAt('/')
     await opened()
     act(() => { holds.home.hold(true) })
-    await go('/story/s1')
+    await go('/start-match/s1')
     await go(-1)
     expect(screen.getByTestId('url')).toHaveTextContent('/')
     act(() => { holds.home.hold(false) })
@@ -610,7 +610,7 @@ describe('RouteBook — a navigation waits for the book', () => {
     renderAt('/')
     await opened()
     act(() => { holds.home.hold(true) })
-    await go('/story/s1')
+    await go('/start-match/s1')
     act(() => { holds.home.hold(false) })
     act(() => { holds.home.hold(true) })
     await act(async () => { await settle() })
@@ -667,9 +667,9 @@ describe('RouteBook — a same-path change never waits nor animates', () => {
     expect(waapi.animations).toHaveLength(count)
     await step()
     expect(swapLayer()).toBeNull()
-    await go('/story/s1')
+    await go('/start-match/s1')
     const layer = swapLayer()
-    await act(async () => { nav('/story/s1', { replace: true, state: { n: 3 } }) })
+    await act(async () => { nav('/start-match/s1', { replace: true, state: { n: 3 } }) })
     expect(seen()).toBe('3')
     expect(document.querySelectorAll('body > .book-swap')).toHaveLength(1)
     expect(swapLayer()).toBe(layer)
@@ -686,7 +686,7 @@ describe('RouteBook — a same-path change never waits nor animates', () => {
     await act(async () => { nav('/', { replace: true, state: { n: 4 } }) })
     expect(seen()).toBe('4')
     expect(stage()).toHaveAttribute('inert')
-    await go('/story/s1')
+    await go('/start-match/s1')
     expect(page()).toBe('home')
     await same(5)
     expect(screen.getByTestId('url')).toHaveTextContent('/')
@@ -709,7 +709,7 @@ describe('RouteBook — the wait limit (NAV_WAIT_MAX_MS)', () => {
     await go('/player')
     act(() => { vi.advanceTimersByTime(NAV_WAIT_MAX_MS - 1000) })
     // a later route does not extend the limit
-    await go('/story/s1')
+    await go('/start-match/s1')
     act(() => { vi.advanceTimersByTime(999) })
     expect(page()).toBe('home')
     act(() => { vi.advanceTimersByTime(1) })
@@ -729,7 +729,7 @@ describe('RouteBook — the wait limit (NAV_WAIT_MAX_MS)', () => {
     renderAt('/', { ...ANIM, coverMax: 0 })
     await opened()
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-    await go('/story/s1')
+    await go('/start-match/s1')
     const first = swapLayer()
     await go('/')
     act(() => { vi.advanceTimersByTime(NAV_WAIT_MAX_MS) })
@@ -784,13 +784,13 @@ describe('RouteBook — status for the navbar', () => {
     expect(routeBookStatus()).toEqual({ pathname: '/', settled: true })
     act(() => { holds.home.hold(true) })
     expect(routeBookStatus()).toEqual({ pathname: '/', settled: false })
-    await go('/story/s1')
+    await go('/start-match/s1')
     expect(routeBookStatus()).toEqual({ pathname: '/', settled: false })
     act(() => { holds.home.hold(false) })
     await act(async () => { await settle() })
-    expect(routeBookStatus()).toEqual({ pathname: '/story/s1', settled: false })
+    expect(routeBookStatus()).toEqual({ pathname: '/start-match/s1', settled: false })
     await step(8)
-    expect(routeBookStatus()).toEqual({ pathname: '/story/s1', settled: true })
+    expect(routeBookStatus()).toEqual({ pathname: '/start-match/s1', settled: true })
     unmount()
     expect(routeBookStatus()).toBeNull()
   })
@@ -807,7 +807,7 @@ describe('RouteBook — clean-up', () => {
   it('an unmount during a change removes its layers and shows nothing more', async () => {
     const { unmount } = renderAt('/')
     await opened()
-    await go('/story/s1')
+    await go('/start-match/s1')
     expect(swapLayer()).not.toBeNull()
     expect(routeBook()).toHaveClass('is-tabless')
     unmount()

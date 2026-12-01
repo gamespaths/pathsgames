@@ -1,7 +1,10 @@
 import { D20_PATH, D20_TRANSFORM } from '@/components/layout/CardBack'
 import { setMobileTurnBusy } from '@/features/gameplay/js/mobileView'
 import { DONE, cleanClone, pickStrategy, px } from './pageTurn'
-import { sheetOf, viewTop } from './mobileTurn'
+import { GROW_EASE, PERSPECTIVE, SWAP_SMALL, ZOOM_EASE, hingePose, phaseRun, sheetOf, swapSlice } from './mobileTurn'
+
+// v1.16.0 — the phone cover's helpers live in mobileTurn.js (next to sheetOf); kept exported here.
+export { SWAP_SMALL, phaseRun, swapSlice }
 
 /* bookSwap — step 15: the book of each route, what a route change does (a book change or a page turn) and the change:
    the open book closes, shrinks, slides out left small, the next one slides in, grows and opens (copies, fixed layers). */
@@ -9,13 +12,13 @@ import { sheetOf, viewTop } from './mobileTurn'
 /** Router state of a redirect (`*`, the direct-load guards): no change, no turn, an open chapter kept. */
 export const REDIRECT_STATE = { redirected: true }
 
-// The Home book (Home, player page) and one story book per story (set-up, start match, game); rank = page order.
+// The Home book (Home, player page) and one story book per story (start match, game); rank = page order.
+// v1.16.0 — `/story/:id` is only a redirect to the start page: no book of its own.
 const ROUTE_BOOKS = [
   [/^\/$/, 'home', 0],
   [/^\/player\/?$/, 'home', 1],
-  [/^\/story\/([^/]+)\/?$/, 'story', 1],
-  [/^\/start-match\/([^/]+)\/?$/, 'story', 2],
-  [/^\/play\/([^/]+)\/?$/, 'story', 3],
+  [/^\/start-match\/([^/]+)\/?$/, 'story', 1],
+  [/^\/play\/([^/]+)\/?$/, 'story', 2],
 ]
 
 /** `{ book, id, rank }` of a pathname, or null for a path with no book of its own (a redirect). */
@@ -49,8 +52,6 @@ export function coverText({ pathname, attr = null, state = null, t = IDENTITY })
 }
 
 export const SWAP_PHASES = Object.freeze(['open', 'close', 'fade', 'flip', 'slide', 'sheet', 'zoom'])
-// v1.15.0 — the closed book's scale while it slides (`zoom` out after the close, back in before the open).
-export const SWAP_SMALL = 0.62
 
 /** How long a book change lasts at these timings (tabs out and in included): desktop full, phone cover, or simple. */
 export function swapTotal(timings, { layout = 'desktop', mode = 'full' } = {}) {
@@ -110,27 +111,6 @@ export function coverFace(text, className = '') {
   return face
 }
 
-/** Phones: the visible part of the book under the navbar, the tabs over its cover included. */
-export function swapSlice(bookEl) {
-  if (!bookEl) return null
-  const book = bookEl.getBoundingClientRect()
-  let top = book.top
-  let bottom = book.bottom
-  bookEl.querySelectorAll(':scope > .book-bookmarks-row > .book-bookmarks').forEach(group => {
-    const r = group.getBoundingClientRect()
-    if (r.height > 0) {
-      top = Math.min(top, r.top)
-      bottom = Math.max(bottom, r.bottom)
-    }
-  })
-  const from = Math.max(top, viewTop())
-  const to = Math.min(bottom, window.innerHeight)
-  const left = Math.max(book.left, 0)
-  const right = Math.min(book.right, window.innerWidth)
-  if (to <= from || right <= left) return null
-  return { left, top: from, width: right - left, height: to - from, book }
-}
-
 /** The very top of the document, at once (Bootstrap's smooth scroll would move the page under the measures). */
 export function scrollTop() {
   try {
@@ -188,44 +168,11 @@ export function swapSnapshot(bookEl, { phone = false, text = {} } = {}) {
   return { phone: true, slice, sheet, text, layers }
 }
 
-/** A run of phases: `step(animations)` waits for them (false once stopped); `end()` stops, cleans up once, settles. */
-export function phaseRun(cleanup) {
-  let over = false
-  let settle
-  const finished = new Promise(resolve => { settle = resolve })
-  const live = new Set()
-  const end = () => {
-    if (over) return
-    over = true
-    live.forEach(a => { try { a.cancel() } catch { /* gone with its element */ } })
-    live.clear()
-    cleanup()
-    settle()
-  }
-  return {
-    finished,
-    finish: end,
-    end,
-    async step(animations) {
-      if (over) return false
-      const list = animations.filter(Boolean)
-      list.forEach(a => live.add(a))
-      await Promise.all(list.map(a => a.finished)).catch(() => {})
-      list.forEach(a => live.delete(a))
-      return !over
-    },
-  }
-}
-
 const FOLD_EASE = 'cubic-bezier(.45,.05,.3,1)'
 const OUT_EASE = 'cubic-bezier(.55,.05,.85,.45)'
 const IN_EASE = 'cubic-bezier(.15,.55,.45,.95)'
-const ZOOM_EASE = 'ease-in-out'
-// The grow back settles with a light overshoot.
-const GROW_EASE = 'cubic-bezier(.3,1.35,.6,1)'
 // Only the left half of the cover stays (the right one is the flap); the margins keep its shadow.
 const LEFT_HALF = 'inset(-60px 50% -80px -60px)'
-const PERSPECTIVE = 'perspective(1400px)'
 
 // The former CSS `bookOpen` (first load, simple change) and the simple change's closing (concept pg-book-close).
 export const OPEN_FRAMES = [
@@ -378,9 +325,9 @@ async function phoneCover(run, { T, shot, add, liveBook, nextText, reveal, showT
     coverShade.animate(from ? [{ opacity: 0.6 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 0.6 }],
       { duration: T.sheet, fill: 'forwards' }),
   ]
-  // The cover's hinge is its left edge: a scale is re-centred by half the width it loses.
+  // The cover's hinge is its left edge: a scale is re-centred by half the width it loses (shared with mobileTurn).
   let width = shot.slice.width
-  const pose = (x, s) => ({ transform: `${PERSPECTIVE} translateX(calc(${x} + ${((1 - s) * width) / 2}px)) scale(${s}) rotateY(0deg)` })
+  const pose = (x, s) => hingePose(width, x, s)
   const move = (from, to, duration, easing) => cover.animate([pose(...from), pose(...to)],
     { duration, easing, fill: 'forwards' })
   if (!(await run.step(swing(-90, 0, IN_EASE)))) return

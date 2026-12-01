@@ -6,11 +6,13 @@ vi.mock('@/i18n/context', () => ({ useTranslation: () => ({ t: (k) => k }) }))
 // Card is stubbed the same way the other card suites stub it: every handler GameBook
 // wires becomes a button, so the branch behind it can be fired from a test.
 vi.mock('@/components/layout/Card', () => ({
-  default: ({ card, entityType, onAction, actionLabel, childrenIntoImage }) => (
-    <div data-testid={`card-${entityType}`}>
+  default: ({ card, entityType, onAction, actionLabel, childrenIntoImage, locked, lockedIcon, lockInfo, extraContent }) => (
+    <div data-testid={`card-${entityType}`} data-locked={String(!!locked)} data-lock-icon={lockedIcon ?? ''}
+      data-lock-info={lockInfo?.label ?? ''}>
       <span data-testid="title">{card?.title}</span>
       <span data-testid="description">{card?.description}</span>
       {childrenIntoImage}
+      {extraContent}
       {onAction && <button data-testid="card-action" onClick={onAction}>{actionLabel}</button>}
     </div>
   ),
@@ -118,5 +120,22 @@ describe('ItemsCards — dealt grid (step 14)', () => {
   it('the list carries pg-dealt', () => {
     const { container } = render(<ItemsCards playerStats={{ items: [ROW('r1')] }} onPreview={vi.fn()} />)
     expect(container.querySelector('.config-cards-area.selection-list.pg-dealt')).toBeInTheDocument()
+  })
+
+  it('v1.16.0 — an overloaded bag heads the list with the overweight card: bag title, the text, "Weight" lock', () => {
+    render(<ItemsCards playerStats={{ items: [ROW('r1')], weight: 31, weightMax: 30 }} onPreview={vi.fn()} />)
+    const card = screen.getByTestId('card-overweight')
+    expect(card.querySelector('[data-testid="title"]').textContent).toBe('game.items.title')
+    expect(screen.getByTestId('items-overweight-text').textContent).toBe('game.items.overweight')
+    expect(screen.getByTestId('items-overweight-text').querySelector('i.fa-exclamation-circle.items-overweight-hint__icon')).not.toBeNull()
+    expect(card.dataset).toMatchObject({ locked: 'true', lockIcon: 'fas fa-weight-hanging',
+      lockInfo: 'game.movement.reason.OVERWEIGHT' })
+    const list = card.parentElement
+    expect(list.firstElementChild).toBe(card)
+  })
+
+  it('no overweight card at or under the capacity', () => {
+    render(<ItemsCards playerStats={{ items: [ROW('r1')], weight: 30, weightMax: 30 }} onPreview={vi.fn()} />)
+    expect(screen.queryByTestId('card-overweight')).toBeNull()
   })
 })

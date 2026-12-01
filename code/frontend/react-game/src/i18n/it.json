@@ -511,6 +511,7 @@
       "description": "Tenere in ordine l'equipaggiamento ti permetterà di viaggiare pronto e preparato. In questa pagina del libro puoi vedere tutti i tuoi oggetti e usarli.",
       "open": "Zaino",
       "empty": "Non stai portando nulla.",
+      "overweight": "Stai trasportando troppo peso e non puoi spostarti, liberati o usa qualche oggetto.",
       "back": "Indietro",
       "count": "trasportati",
       "capacity": "Capacità"
@@ -773,6 +774,7 @@
     "movement": "Un sentiero verso un luogo vicino. Muoversi costa energia, di più con il brutto tempo o in un luogo insicuro.",
     "class": "La tua classe dà bonus al personaggio e decide alcune delle scelte che puoi fare.",
     "character": "Il tuo personaggio: vita, energia e le altre statistiche che ogni scelta legge e cambia.",
+    "bonuses": "Qui sono elencati i valori che caratterizzano il personaggio che hai scelto. Sommano il personaggio, la classe, i tratti e la difficoltà selezionati.",
     "trait": "Un tratto cambia le tue statistiche per tutta la partita, nel bene o nel male.",
     "missions": "Le missioni sono obiettivi che la storia ti dà. Completa i loro passi per ottenere la ricompensa.",
     "missionStep": "Un passo della missione: completalo per passare al successivo. Si vede solo il prossimo passo aperto, quelli dopo restano nascosti.",
@@ -868,7 +870,6 @@
   "preferences": {
     "title": "Preferenze",
     "change": "Cambia",
-    "intro": "Le tue scelte di visualizzazione per questo dispositivo: valgono subito e restano in questo browser, mai sui nostri server.",
     "sections": {
       "display": "Aspetto",
       "animations": "Animazioni"
@@ -913,7 +914,7 @@
     },
     "deck": {
       "under": "Sotto il libro",
-      "over": "Sopra il libro"
+      "over": "Sopra"
     },
     "on": "Attivo",
     "off": "Spento",

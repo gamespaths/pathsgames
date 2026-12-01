@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
 import { useRef } from 'react'
 import DealtList from '../components/layout/DealtList'
-import useDeal, { slotCard, dealOrigin } from '../hooks/useDeal'
+import useDeal, { slotCard, dealOrigin, dealClip, dealCopy, underBookPath } from '../hooks/useDeal'
 import { AnimationProvider } from '../context/AnimationContext'
 import BookPages from '../components/book/BookPages'
 import RouteBook from '../components/book/RouteBook'
@@ -43,7 +43,7 @@ beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', FakeIO)
   window.matchMedia = undefined
 })
-const copies = () => [...document.querySelectorAll('body > .pg-card.deal-copy')]
+const copies = () => [...document.querySelectorAll('body > .pg-card.deal-copy, body > .deal-clip > .pg-card.deal-copy')]
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.useRealTimers()
@@ -309,7 +309,8 @@ describe('DealtList — v1.15.0: from the table deck the flight runs on a copy o
     const all = copies()
     expect(all).toHaveLength(2)
     const [copy, second] = all
-    expect(copy.parentNode).toBe(document.body)
+    expect(copy.parentNode).toHaveClass('deal-clip')
+    expect(copy.parentNode.parentNode).toBe(document.body)
     expect(copy).toHaveClass('pg-card', 'deal-copy')
     expect(copy).toHaveAttribute('aria-hidden', 'true')
     expect(copy).toHaveAttribute('inert')
@@ -361,6 +362,7 @@ describe('DealtList — v1.15.0: from the table deck the flight runs on a copy o
     fireEvent.animationEnd(copy)
     expect(copies()).toHaveLength(0)
     expect(copy.isConnected).toBe(false)
+    expect(document.querySelector('.deal-clip')).toBeNull()
     expect(card(0)).toHaveAttribute('data-deal', 'landed')
     expect(card(0)).not.toHaveAttribute('data-deal-copy')
   })
@@ -548,7 +550,7 @@ describe('DealtList — step 15: the page turn of its book holds the deal', () =
 })
 
 describe('DealtList — step 16: phones', () => {
-  const ANIM = { turn: true, reduced: false, turnMode: 'full', timings: { sheet: 620, simple: 520, fade: 200 } }
+  const ANIM = { turn: true, reduced: false, turnMode: 'full', timings: { simple: 520, fade: 200 } }
   // Only the phone layout matches: the OS reduced motion query stays off.
   const phone = () => { window.matchMedia = vi.fn(q => ({ matches: q.includes('max-width: 767px') })) }
 
@@ -567,9 +569,14 @@ describe('DealtList — step 16: phones', () => {
       const { rerender } = dealt(<PhoneBook pageKey={0} />)
       document.querySelector('.book-wrapper').getBoundingClientRect = () => rect(0, 0, 360, 900)
       rerender(<AnimationProvider env={SPEED_1}><PhoneBook pageKey={1} /></AnimationProvider>)
-      expect(document.querySelector('body > .m-sheet')).not.toBeNull()
+      const sheet = document.querySelector('body > .m-sheet')
+      expect(sheet).not.toBeNull()
       expect(card(0)).toHaveAttribute('data-deal', 'waiting')
       expect(io().targets.size).toBe(0)
+      // v1.16.0 — `full` on phones: the old page fades out; the deal waits for the end of the fade.
+      expect(waapi.running()).toHaveLength(1)
+      expect(waapi.running()[0]).toMatchObject({ target: sheet, keyframes: [{ opacity: 1 }, { opacity: 0 }],
+        options: { duration: 200 } })
       await act(async () => { waapi.finishAll() })
       expect(document.querySelector('body > .m-sheet')).toBeNull()
       expect(io().options).toEqual({ threshold: 0.2 })
@@ -612,5 +619,41 @@ describe('slotCard', () => {
     expect(slotCard(slot)).toBe(slot)
     expect(slotCard(document.createTextNode('x'))).toBeNull()
     expect(slotCard(null)).toBeNull()
+  })
+})
+
+describe('dealClip — v1.16.0: a table flight passes under the book and the table', () => {
+  it('the clip: only the list window (rounded); an empty window hides the whole flight', () => {
+    expect(underBookPath({ left: 520, top: 120, right: 880, bottom: 700.4 }))
+      .toBe("path('M520 120H880V700H520Z')")
+    expect(underBookPath({ left: 520, top: 700, right: 880, bottom: 600 })).toBe('inset(50%)')
+    expect(underBookPath(null)).toBe('inset(50%)')
+  })
+  it('a fixed layer on <body> holding the copy, cut on the scrolling ancestors inside the book; none outside a book', () => {
+    const shell = document.createElement('div')
+    shell.className = 'book-shell'
+    const scroller = document.createElement('div')
+    scroller.style.overflowY = 'auto'
+    const card = document.createElement('div')
+    card.className = 'pg-card'
+    scroller.appendChild(card)
+    shell.appendChild(scroller)
+    document.body.appendChild(shell)
+    shell.getBoundingClientRect = () => ({ left: 100, top: 50, right: 900, bottom: 750 })
+    scroller.getBoundingClientRect = () => ({ left: 520, top: 120, right: 880, bottom: 800 })
+    const setProperty = vi.spyOn(CSSStyleDeclaration.prototype, 'setProperty')
+    const clip = dealClip(card)
+    expect(clip.clippers).toEqual([scroller])
+    expect(clip.layer.className).toBe('deal-clip')
+    expect(clip.layer.parentNode).toBe(document.body)
+    // the window: the scroller cut by the book (its bottom 750, not 800)
+    expect(setProperty).toHaveBeenCalledWith('clip-path', "path('M520 120H880V750H520Z')")
+    const copy = dealCopy(card, { left: 0, top: 0, width: 10, height: 15 }, clip.layer)
+    expect(copy.parentNode).toBe(clip.layer)
+    setProperty.mockRestore()
+    clip.layer.remove()
+    shell.remove()
+    const loose = document.createElement('div')
+    expect(dealClip(loose)).toBeNull()
   })
 })

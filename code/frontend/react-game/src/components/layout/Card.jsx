@@ -13,6 +13,10 @@ import { isTutorialStory } from '../../constants/features'
 import { CREDIT_ICONS, creditNotes, creditText } from '../../utils/cardCredits'
 import { usePolicyBook } from '../../context/PolicyBookContext'
 import { usePlayState } from '../../features/gameplay/play/PlayContext'
+import { usePageSide } from '../book/PageSide'
+import { usePageFocus } from '../book/PageFocus'
+import { useMobileViewport } from '../../features/gameplay/js/mobileView'
+import { hasClickableAction } from './CardButtons'
 
 /**
  * Card — unified card component (formerly GameCard + GameCardWrapper).
@@ -25,6 +29,7 @@ import { usePlayState } from '../../features/gameplay/play/PlayContext'
  * variant="page"    → book reading page (parchment description, no footer)
  * Step 14 — every non-page variant has two faces: today's content on the front, CardBack behind.
  * Step 15 — `playId` names what the card plays: lifted while played, the other small cards dim and fall.
+ * v1.16.0 — a page card on the right page of a phone repeats its buttons under the title (one shared state).
  *
  * Card is a "dumb" display component: callers pass card/name/icon/onSelect/
  * onAction/onPreview … directly. 
@@ -79,6 +84,7 @@ export default function Card({
   bonusBadgeShowZeros=false,
   bonusBadgeListLittleTitle=true, bonusBadgeListLittleIntoImage=false, bonusBadgeListLittleDesc=false,
   flagInformationCard=false,
+  previewIconOnly=false, // v1.16.0: the (i) always as the small icon button (as on the terms card)
 
   /* page variant (variant="page" — the book reading page) */
   loading, onClose, onForward, entity, entityType,
@@ -89,12 +95,18 @@ export default function Card({
   additionalCardClasses,
   testId, // base of the footer buttons' data-testid (see CardButtons)
   playId = null, // step 15: e.g. `movement:<uuid>`; its main action (or "Do") plays the card
+  pageFocus = true, // v1.16.0: false = its arrows never hide the left page on phones (the map's own location)
 }) {
   //if (lockInfo) { console.log(card.title,"lockInfo",lockInfo);} 
   const { t } = useTranslation()
   const isPage = variant === 'page'
   const [previewOpened, setPreviewOpened] = useState(false);
+  // v1.16.0 — lifted from CardButtons: both bars of a page card show one spinner and run one call.
+  const [actionStarted, setActionStarted] = useState(false)
   const playClass = playClassOf(usePlayState(), playId, isPage)
+  const side = usePageSide()
+  // v1.16.0 — a big card of the right page with a page arrow: phones show that page alone (Book).
+  usePageFocus(pageFocus && isPage && side === 'right' && Boolean(onClose || onForward))
 
   function onPreviewClick(e) {
     e.stopPropagation();
@@ -169,6 +181,19 @@ export default function Card({
   const noteLink = credit?.url ? { href: credit.url, label: creditText(t, 'card.openLink'),
     onOpen: credit.policy ? () => openPolicyBook(credit.policy) : null } : null
 
+  const buttonProps = {
+    isPage, name: name ?? label, onPreviewClick,
+    locked, lockedReason, lockInfo, lockedIcon,
+    onSelect, selected, selectLabel, selectIcon,
+    onAction, actionLabel, actionIcon, actionOnlyIfPreview, actionLabelChildren,
+    onPreview, previewOpened, hidePreview, flagInformationCard, previewIconOnly,
+    infoLabel, infoIconClassName, infoLabelClassName,
+    actionsList, actionListClass, testId, playId, playImage: urlImage,
+    actionStarted, setActionStarted,
+  }
+  // Only a big card of the right page (shown below on phones) with something to press: never a lock or an (i) alone.
+  const topButtons = isPage && side === 'right' && hasClickableAction(buttonProps)
+
   const cardClasses = isPage? " book-page-content " : [
     'pg-card',
     isBig ? 'card-big' : isSmall ? 'pg-card--small' : 'pg-card--grid',
@@ -206,6 +231,7 @@ export default function Card({
         </button>}
         <SafeHtml key={card?.uuid ?? card?.title ?? String(name ?? '')} value={name} />
       </TitleTag>}
+      {topButtons && <PhoneOnly><CardButtons {...buttonProps} position="top" /></PhoneOnly>}
 
       {/* ── children Into Image ── */}
       { (childrenIntoImage || (statistics!=null && statistics.length > 0) )&& (
@@ -246,7 +272,7 @@ export default function Card({
       {children}
       
       {/* pageDesc */ }
-      {isPage && (pageDesc || tipOpen || (positionBonusBadge === 'desc' && statItemsReal!=null && statItemsReal.length > 0)) && (
+      {isPage && (pageDesc || tipOpen || afterDescription || (positionBonusBadge === 'desc' && statItemsReal!=null && statItemsReal.length > 0)) && (
         <div className="book-page-desc">
           {positionBonusBadge === 'desc' && bonusBadgeNode}
           <SafeHtml key={card?.uuid ?? card?.title ?? String(pageDesc ?? '')} value={pageDesc} halfBlankLines />
@@ -265,16 +291,7 @@ export default function Card({
         </div>
       }
 
-      <CardButtons isPage={isPage} name={name ?? label} onPreviewClick={onPreviewClick}
-            locked={locked} lockedReason={lockedReason} lockInfo={lockInfo} lockedIcon={lockedIcon}
-            onSelect={onSelect} selected={selected} selectLabel={selectLabel} selectIcon={selectIcon}
-            onAction={onAction} actionLabel={actionLabel} actionIcon={actionIcon} actionOnlyIfPreview={actionOnlyIfPreview} actionLabelChildren={actionLabelChildren}
-            onPreview={onPreview} previewOpened={previewOpened} hidePreview={hidePreview}
-            flagInformationCard={flagInformationCard}
-            infoLabel={infoLabel} infoIconClassName={infoIconClassName} infoLabelClassName={infoLabelClassName} 
-            actionsList={actionsList} actionListClass={actionListClass} testId={testId}
-            playId={playId} playImage={urlImage}
-          />
+      <CardButtons {...buttonProps} />
 
       {viewLink}
 
@@ -295,6 +312,11 @@ export default function Card({
       )}
     </div>
   )
+}
+
+/** v1.16.0 — its children on the phone layout only, followed live (the hook mounts only where a top bar may show). */
+function PhoneOnly({ children }) {
+  return useMobileViewport() ? children : null
 }
 
 /** Step 15 — the play class of a card: the played one lifts then hides; a small-card play dims then drops the others. */

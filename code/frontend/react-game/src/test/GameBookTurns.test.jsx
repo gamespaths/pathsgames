@@ -75,6 +75,7 @@ import { PolicyBookProvider, usePolicyBook } from '../context/PolicyBookContext'
 import { endMatch, getMatchWeather } from '../api/matches'
 import { installWaapi } from './fixtures/waapi'
 import { PreferencesProvider } from '../preferences/PreferencesContext'
+import { resolveAnimations } from '../constants/animations'
 
 const GAME_DATA = { actualLocationCard: { title: 'Here' }, playerStats: { life: 5 }, locations: [], actions: [],
   endGameCard: { title: 'The End' }, info: { missions: [] } }
@@ -328,45 +329,87 @@ describe('GameBook — v1.15.0: the played pile and the phone shuffle', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   }
 
-  it('phones: an answer held then released forward shuffles the copy away (its cards gather), no sheet turns', async () => {
+  /** v1.16.0 `full` — the one animation of a phone page change: the held copy of the old page fades out. */
+  function expectFadeOf(held, fresh) {
+    expect(fresh).toHaveLength(1)
+    expect(fresh[0]).toMatchObject({ target: held, keyframes: [{ opacity: 1 }, { opacity: 0 }],
+      options: { duration: resolveAnimations().timings.fade } })
+  }
+
+  it('phones (v1.16.0 `full`): an answer held then released forward fades the held copy out over the new page', async () => {
     onPhone()
     let finishReload
     renderBoard({ onReload: vi.fn(() => new Promise(res => { finishReload = res })) })
     await act(async () => { fireEvent.click(screen.getByTestId('done-forced')) })
-    expect(document.querySelector('body > .m-sheet')).not.toBeNull()
+    const held = document.querySelector('body > .m-sheet')
+    expect(held).not.toHaveClass('m-sheet--tabs')
     const before = waapi.animations.length
     await act(async () => { finishReload() })
     await tick()
     expect(direction()).toBe('forward')
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' })
-    const fresh = waapi.animations.slice(before)
-    const gather = fresh.find(a => a.target.closest('.m-sheet') && a.target.classList.contains('pg-card'))
-    expect(gather.keyframes[2].transform).toContain('rotate(240deg)')
-    expect(fresh.some(a => (a.keyframes[0].transform ?? '').includes('rotateY'))).toBe(false)
-    expect(document.querySelector('.page-flipper')).toBeNull()
+    // one sheet of the old page, no copy of the new one
+    expect([...document.querySelectorAll('body > .m-sheet')]).toEqual([held])
+    expectFadeOf(held, waapi.animations.slice(before))
     expect(stage()).toHaveAttribute('inert')
     await act(async () => { waapi.finishAll() })
     await tick()
-    await act(async () => { waapi.finishAll() })
+    expect(held.isConnected).toBe(false)
     expect(document.querySelector('body > .m-sheet, body > .m-blocker')).toBeNull()
     expect(stage()).not.toHaveAttribute('inert')
   })
 
-  it('phones: a play that did not move keeps the fade of the held copy', async () => {
+  it.each([['slept', 'fade'], ['item-used', 'back'], ['exp-used', 'back']])(
+    'phones (v1.16.0 `full`): %s (%s) fades the held copy out too', async (button, turn) => {
+      onPhone()
+      let finishReload
+      renderBoard({ onReload: vi.fn(() => new Promise(res => { finishReload = res })) })
+      await act(async () => { fireEvent.click(screen.getByTestId(button)) })
+      const held = document.querySelector('body > .m-sheet')
+      expect(held).not.toBeNull()
+      const before = waapi.animations.length
+      await act(async () => { finishReload() })
+      await tick()
+      expect(direction()).toBe(turn)
+      expect([...document.querySelectorAll('body > .m-sheet')]).toEqual([held])
+      expectFadeOf(held, waapi.animations.slice(before))
+      await act(async () => { waapi.finishAll() })
+      await tick()
+      expect(document.querySelector('body > .m-sheet, body > .m-blocker')).toBeNull()
+    })
+
+  it('phones, `simple` (Preferences): the v1.15.0 shuffle, and the held copy of a play that did not move fades', async () => {
     onPhone()
+    localStorage.setItem('pathsgames.preferences', JSON.stringify({ v: 1, anim: { turnMode: 'simple' } }))
     let finishReload
-    renderBoard({ onReload: vi.fn(() => new Promise(res => { finishReload = res })) })
-    await act(async () => { fireEvent.click(screen.getByTestId('slept')) })
-    const sheet = document.querySelector('body > .m-sheet')
-    const before = waapi.animations.length
-    await act(async () => { finishReload() })
-    await tick()
-    expect(direction()).toBe('fade')
-    const fresh = waapi.animations.slice(before)
-    expect(fresh).toHaveLength(1)
-    expect(fresh[0]).toMatchObject({ target: sheet, keyframes: [{ opacity: 1 }, { opacity: 0 }] })
-    await act(async () => { waapi.finishAll() })
-    expect(document.querySelector('body > .m-sheet')).toBeNull()
+    render(<PreferencesProvider env={{}}><PolicyBookProvider><GameBook gameData={GAME_DATA} matchUuid="m1"
+      story={STORY} onClose={vi.fn()} onReload={vi.fn(() => new Promise(res => { finishReload = res }))} />
+    </PolicyBookProvider></PreferencesProvider>)
+    try {
+      await act(async () => { fireEvent.click(screen.getByTestId('slept')) })
+      const sheet = document.querySelector('body > .m-sheet')
+      expect(sheet).not.toHaveClass('m-sheet--tabs')
+      const before = waapi.animations.length
+      await act(async () => { finishReload() })
+      await tick()
+      expect(direction()).toBe('fade')
+      const fresh = waapi.animations.slice(before)
+      expect(fresh).toHaveLength(1)
+      expect(fresh[0]).toMatchObject({ target: sheet, keyframes: [{ opacity: 1 }, { opacity: 0 }] })
+      await act(async () => { waapi.finishAll() })
+      expect(document.querySelector('body > .m-sheet')).toBeNull()
+      await act(async () => { fireEvent.click(screen.getByTestId('done-forced')) })
+      await act(async () => { finishReload() })
+      await tick()
+      expect(document.querySelectorAll('body > .m-sheet')).toHaveLength(1)
+      expect(waapi.animations.some(a => (a.keyframes[0].transform ?? '').includes('rotateY'))).toBe(false)
+      await act(async () => { waapi.finishAll() })
+      await tick()
+      await act(async () => { waapi.finishAll() })
+      expect(document.querySelector('body > .m-sheet, body > .m-blocker')).toBeNull()
+    } finally {
+      localStorage.clear()
+    }
   })
 })
 

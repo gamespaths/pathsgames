@@ -60,36 +60,39 @@ afterEach(() => {
 })
 
 describe('bookOf / routeTransition — the route table', () => {
-  it('bookOf: the Home book (Home 0, player 1), one story book per story (set-up 1, start 2, game 3), none elsewhere', () => {
+  it('bookOf: the Home book (Home 0, player 1), one story book per story (v1.16.0: start 1, game 2), none elsewhere', () => {
     expect(bookOf('/')).toEqual({ book: 'home', id: null, rank: 0 })
     expect(bookOf('/player')).toEqual({ book: 'home', id: null, rank: 1 })
-    expect(bookOf('/story/s1')).toEqual({ book: 'story', id: 's1', rank: 1 })
-    expect(bookOf('/start-match/s1')).toEqual({ book: 'story', id: 's1', rank: 2 })
-    expect(bookOf('/play/s1/')).toEqual({ book: 'story', id: 's1', rank: 3 })
+    expect(bookOf('/start-match/s1')).toEqual({ book: 'story', id: 's1', rank: 1 })
+    expect(bookOf('/play/s1/')).toEqual({ book: 'story', id: 's1', rank: 2 })
+    // v1.16.0 — the old set-up page is only a redirect: no book of its own
+    expect(bookOf('/story/s1')).toBeNull()
     expect(bookOf('/nope')).toBeNull()
     expect(bookOf(undefined)).toBeNull()
   })
 
   it.each([
-    ['/', '/story/s1', 'swap'], // story card, Tutorial
+    ['/', '/start-match/s1', 'swap'], // Play, Tutorial
     ['/', '/play/s1', 'swap'], // Resume (owner)
     ['/', '/player', 'forward'], ['/player', '/', 'back'],
-    ['/story/s1', '/', 'swap'], // home tab, brand, Back, story not found
-    ['/story/s1', '/start-match/s1', 'forward'], ['/start-match/s1', '/play/s1', 'forward'],
-    ['/start-match/s1', '/story/s1', 'back'], ['/play/s1', '/story/s1', 'back'],
-    ['/start-match/s1', '/', 'swap'], ['/play/s1', '/', 'swap'], // home tab; Leave, Back to home, fatal error
-    ['/story/s1', '/player', 'swap'], ['/player', '/play/s1', 'swap'], ['/start-match/s1', '/player', 'swap'],
-    ['/story/a', '/story/b', 'swap'], ['/play/a', '/story/b', 'swap'],
+    ['/start-match/s1', '/', 'swap'], // home tab, brand, Back, story not found
+    ['/start-match/s1', '/play/s1', 'forward'], ['/play/s1', '/start-match/s1', 'back'],
+    ['/play/s1', '/', 'swap'], // Leave, Back to home, fatal error
+    ['/player', '/play/s1', 'swap'], ['/start-match/s1', '/player', 'swap'],
+    ['/start-match/a', '/start-match/b', 'swap'], ['/play/a', '/start-match/b', 'swap'],
   ])('%s → %s: %s', (from, to, expected) => {
     expect(routeTransition(loc(from), loc(to))).toBe(expected)
   })
 
   it('nothing for the same path (new state), redirects, paths with no book and a missing side', () => {
     expect(routeTransition(loc('/play/s1'), loc('/play/s1', { matchUuid: 'm' }))).toBeNull()
-    expect(routeTransition(loc('/play/s1'), loc('/story/s1', REDIRECT_STATE))).toBeNull()
+    expect(routeTransition(loc('/play/s1'), loc('/start-match/s1', REDIRECT_STATE))).toBeNull()
+    // v1.16.0 — an old /story link: no book, so no change; its redirect lands silently
+    expect(routeTransition(loc('/'), loc('/story/s1'))).toBeNull()
+    expect(routeTransition(loc('/story/s1'), loc('/start-match/s1', REDIRECT_STATE))).toBeNull()
     expect(routeTransition(loc('/nope'), loc('/', REDIRECT_STATE))).toBeNull()
     expect(routeTransition(loc('/nope'), loc('/'))).toBeNull()
-    expect(routeTransition(loc('/story/s1'), loc('/story/s1/'))).toBeNull()
+    expect(routeTransition(loc('/start-match/s1'), loc('/start-match/s1/'))).toBeNull()
     expect(routeTransition(null, loc('/'))).toBeNull()
     expect(routeTransition(loc('/'), undefined)).toBeNull()
   })
@@ -101,7 +104,7 @@ describe('coverText / coverFace', () => {
     const state = { story: { title: 'From state' } }
     expect(coverText({ pathname: '/play/s1', attr: 'Attr', state, t })).toEqual({ title: 'Attr', sub: 't:nav.brand' })
     expect(coverText({ pathname: '/play/s1', state, t })).toEqual({ title: 'From state', sub: 't:nav.brand' })
-    expect(coverText({ pathname: '/story/s1', state: { config: {} } })).toEqual({ title: null, sub: null })
+    expect(coverText({ pathname: '/start-match/s1', state: { config: {} } })).toEqual({ title: null, sub: null })
     expect(coverText({ pathname: '/' })).toEqual({ title: 'nav.brand', sub: 'book.coverSub' })
   })
 
@@ -518,15 +521,37 @@ describe('turnSnapshot / runRouteTurn — a page of the same book', () => {
     expect(document.querySelector('.book-swap')).toBeNull()
   })
 
-  it('phones: the mobile strategy (sheet on <body>), no fixed layer', async () => {
+  it('phones: the mobile strategy (sheets on <body>), no fixed layer; v1.16.0 `full`: the old sheet fades out', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     const old = makeBook({ box: rect(0, 60, 360, 900) })
     const shot = turnSnapshot(old.wrapper, { direction: 'back', turnMode: 'full', phone: true })
-    expect(document.querySelector('body > .m-sheet')).not.toBeNull()
+    const sheet = document.querySelector('body > .m-sheet')
+    expect(sheet).not.toHaveClass('m-sheet--tabs')
+    expect(sheet).toHaveTextContent('old left')
     old.stage.remove()
     const next = makeBook({ text: 'new', box: rect(0, 60, 360, 900) })
-    const handle = runRouteTurn(shot, { liveBook: () => next.wrapper, timings: { sheet: 620 }, turnMode: 'full' })
+    const handle = runRouteTurn(shot, { liveBook: () => next.wrapper, timings: { fade: 200 }, turnMode: 'full' })
     expect(document.querySelector('.book-swap')).toBeNull()
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' })
+    // one sheet of the old page, no copy of the new one
+    expect([...document.querySelectorAll('body > .m-sheet')]).toEqual([sheet])
+    expect(waapi.animations).toHaveLength(1)
+    expect(last()).toMatchObject({ target: sheet, keyframes: [{ opacity: 1 }, { opacity: 0 }], options: { duration: 200 } })
     await step()
+    await handle.finished
+    expect(document.querySelector('.m-sheet, .m-blocker')).toBeNull()
+  })
+
+  it('phones, `simple`: the step 15 shuffle (one sheet, no tabs on it)', async () => {
+    const old = makeBook({ box: rect(0, 60, 360, 900) })
+    const shot = turnSnapshot(old.wrapper, { direction: 'forward', turnMode: 'simple', phone: true })
+    expect(document.querySelector('body > .m-sheet')).not.toHaveClass('m-sheet--tabs')
+    old.stage.remove()
+    const next = makeBook({ text: 'new', box: rect(0, 60, 360, 900) })
+    const handle = runRouteTurn(shot, { liveBook: () => next.wrapper, timings: { fade: 200, gather: 420, gatherStep: 60 },
+      turnMode: 'simple' })
+    expect(document.querySelectorAll('body > .m-sheet')).toHaveLength(1)
+    await step(2)
     await handle.finished
     expect(document.querySelector('.m-sheet, .m-blocker')).toBeNull()
   })

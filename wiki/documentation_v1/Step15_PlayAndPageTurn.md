@@ -703,7 +703,7 @@ back −90° → 0) or fades it (`runFade`).
   top (kept); the new page card fades in; the new cards are dealt by step 14's deal from the page deck (deal off:
   they fade in). Back and forward only change the spin's direction; the `fade` direction (a play that did not move)
   keeps today's fade of the copy.
-- **Changed in 1.16.0:** on phones in `full` mode the shuffle is replaced by a shrink → turn → grow page turn, also for plays that do not move; see [Step 16](./Step16_MobileBookAndPreferences.md) section 6.12.
+- **Changed in 1.16.0:** on phones in `full` mode the shuffle is replaced by a fade of the old page over the new one, also for plays that do not move; see [Step 16](./Step16_MobileBookAndPreferences.md) section 6.12.
 - Engine: the snapshot copies the visible slice as today (`sheetOf`); the cards are animated on the copy (their boxes
   are known), so the live new page can render under it; the copy goes when the last card has left. `is-turning`,
   `.m-blocker`, `setMobileTurnBusy` and the hold are unchanged. New base timings `gather`, `gatherStep`

@@ -54,7 +54,7 @@ function Harness() {
       {shown => (
         <Routes location={shown}>
           <Route path="/" element={<Page name="home" />} />
-          <Route path="/story/:id" element={<Page name="story" />} />
+          <Route path="/start-match/:id" element={<Page name="story" />} />
         </Routes>
       )}
     </RouteBook>
@@ -93,7 +93,7 @@ describe('Navbar brand and the routes book', () => {
   })
 
   it('a second click during the running change to the Home: no reload, no extra navigation', async () => {
-    renderAt('/story/s1')
+    renderAt('/start-match/s1')
     await step(2) // v1.15.0: the opening, then the tabs fading in
     expect(await clickBrand()).toBe(true)
     expect(screen.getByTestId('url')).toHaveTextContent('/')
@@ -110,7 +110,7 @@ describe('Navbar brand and the routes book', () => {
   })
 
   it('a second click while the change to the Home waits (the story book holds): nothing, then the change runs', async () => {
-    renderAt('/story/s1')
+    renderAt('/start-match/s1')
     await step(2) // v1.15.0: the opening, then the tabs fading in
     act(() => { holds.story(true) })
     expect(await clickBrand()).toBe(true)

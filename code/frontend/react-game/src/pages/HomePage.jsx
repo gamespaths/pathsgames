@@ -171,7 +171,7 @@ export default function HomePage() {
     } else if (storyHasBlockingMatch(list, story.uuid)) {
       openPlayerPage(list)
     } else {
-      navigate(`/story/${story.uuid}`, { state: { story } })
+      navigate(`/start-match/${story.uuid}`, { state: { story } })
     }
   }
 

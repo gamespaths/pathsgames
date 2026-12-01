@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { render, screen, fireEvent, act, within } from '@testing-library/react'
+import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import { DETAIL, STORY, apiError } from './fixtures/startMatch'
 
-// Coverage-focused suite for the fixed cards block of the start-match book: every
-// card's (i) lens routes its own card to the left reading page (v1.14.0: also on
-// mobile, where the left page is the top card; no Bootstrap modal any more).
+// v1.16.0 — the single start-match page with a dumb Card and Book: the seven cards, the Start states, the antibot
+// in the left card, the Back arrow, then the phase cards with their retry (the antibot gate is driven by hand).
 
 vi.mock('@/i18n/context', () => ({
   useTranslation: () => ({ t: (k) => k, lang: 'en', setLang: vi.fn() }),
@@ -13,201 +13,311 @@ vi.mock('@/features/guest-user/GuestUserContext', () => ({
   useGuestUser: () => ({ user: { userUuid: 'u1', accessToken: 'tok' } }),
 }))
 vi.mock('@/api/matches', () => ({ createMatch: vi.fn(), joinMatch: vi.fn(), startMatch: vi.fn() }))
+vi.mock('@/api/stories', () => ({ getStoryDetail: vi.fn() }))
 const openPolicyBook = vi.fn()
 vi.mock('@/context/PolicyBookContext', () => ({
   usePolicyBook: () => ({ policyBook: null, openPolicyBook, closePolicyBook: vi.fn() }),
 }))
-// The antibot gate is already verified: the flow starts in its 'confirm' phase.
-vi.mock('@/hooks/useAntibot', async (orig) => ({
-  ...(await orig()),
-  default: () => ({ phase: 'ready', token: 'tok-cf', retry: vi.fn() }),
-}))
+const gate = vi.hoisted(() => ({ value: null }))
+vi.mock('@/hooks/useAntibot', async (orig) => ({ ...(await orig()), default: () => gate.value }))
+vi.mock('@/components/ui/TurnstileWidget', () => ({ default: () => <div data-testid="turnstile" /> }))
 vi.mock('@/components/book/Book', () => ({
   default: ({ left, right, pageKey, direction }) => (
-    <div data-testid="book" data-key={pageKey} data-direction={direction ?? 'none'}>{left}{right}</div>
+    <div data-testid="book" data-key={pageKey} data-direction={direction ?? 'none'}>
+      <div data-testid="left">{left}</div><div data-testid="right">{right}</div>
+    </div>
   ),
 }))
-// The dumb Card stand-in: `variant="page"` marks the reading page, every other
-// instance is a board card whose (i) and select handlers become buttons.
+vi.mock('@/features/start-book/OptionPicker', () => ({
+  default: ({ type, options, onSelect }) => (
+    <div data-testid={`picker-${type}`}>{options.map(o => <button key={o.uuid} onClick={() => onSelect(o)}>pick:{o.name}</button>)}</div>
+  ),
+}))
+// The dumb Card: `variant="page"` is a reading page, every other one a list card whose handlers become buttons.
 vi.mock('@/components/layout/Card', () => ({
-  default: ({ variant, entityType, card, onPreview, onSelect, selectLabel, onAction, actionLabel, locked, lockedReason, lockInfo, statistics, onClose }) => (
-    <div data-testid={variant === 'page' ? 'page-card' : `cc-${entityType}`} data-locked={String(!!locked)} data-lock-reason={lockedReason ?? ''}
-         data-lock-info={lockInfo?.label ?? ''}
-         data-stats={(statistics ?? []).map(i => `${i.key}=${i.value}`).join(',')}>
+  default: ({ variant, entityType, card, onPreview, onSelect, selectLabel, onAction, actionLabel, locked, lockedIcon,
+    lockedReason, lockInfo, statistics, bonusBadgeListLittleIntoImage, onClose, afterDescription, extraContent,
+    actionsList, additionalCardClasses, testId }) => variant === 'page' ? (
+    <div data-testid="page-card" data-type={entityType ?? ''}>
       <span>{card?.title}</span>
       {onClose && <button data-testid="page-back" onClick={onClose}>back</button>}
-      {onPreview && <button data-testid={`preview-${entityType ?? 'page'}`} onClick={onPreview}>i</button>}
+      {afterDescription}{extraContent}
+    </div>
+  ) : (
+    <div data-testid={`cc-${entityType}`} data-locked={String(!!locked)} data-lock-icon={locked ? lockedIcon ?? '' : ''}
+      data-lock-reason={lockedReason ?? ''} data-lock-info={lockInfo?.label ?? ''} className={additionalCardClasses ?? ''}
+      data-little={String(!!bonusBadgeListLittleIntoImage)} data-test-base={testId ?? ''}
+      data-stats={(statistics ?? []).map(i => `${i.key}=${i.value}`).join(',')}>
+      <span>{card?.title ?? card?.name}</span>
+      {onPreview && <button data-testid={`preview-${entityType}`} onClick={onPreview}>i</button>}
       {onSelect && <button data-testid={`select-${entityType}`} onClick={onSelect}>{selectLabel}</button>}
       {onAction && <button data-testid={`action-${entityType}`} onClick={onAction}>{actionLabel}</button>}
+      {(actionsList ?? []).map(a => <button key={a.label} data-testid={a.testId} onClick={a.onAction}>{a.label}</button>)}
     </div>
   ),
 }))
 
 import StartMatchFlow from '../features/start-match/StartMatchFlow'
+import { createMatch, joinMatch, startMatch } from '@/api/matches'
+import { getStoryDetail } from '@/api/stories'
 
-const STORY = { uuid: 's1', title: 'The Lost Crown', card: { title: 'The Lost Crown' } }
-const CONFIG = {
-  character: { uuid: 'ch1', name: 'Ranger', lifeMax: 10 },
-  class: { uuid: 'cl1', name: 'Mage', weightMax: 4 },
-  traits: [{ uuid: 'tr1', name: 'Brave', costPositive: 1 }],
-  difficulty: { uuid: 'df1', name: 'Normal', traitCostPositiveBudget: 2 },
+function makeGate(phase = 'ready') {
+  return { phase, token: 'tok-cf', attempt: 0, retry: vi.fn(), onSuccess: vi.fn(), onError: vi.fn(), onExpire: vi.fn() }
 }
 
-function renderFlow() {
-  return render(
-    <MemoryRouter>
-      <StartMatchFlow story={STORY} config={CONFIG} storyId="s1" />
-    </MemoryRouter>
-  )
+const page = () => <MemoryRouter initialEntries={['/start-match/s1']}>
+  <Routes>
+    <Route path="/start-match/:storyId" element={<StartMatchFlow storyId="s1" story={STORY} />} />
+    <Route path="/" element={<div>home-page</div>} />
+    <Route path="/play/:storyId" element={<div>game-page</div>} />
+  </Routes>
+</MemoryRouter>
+
+async function renderFlow() {
+  const utils = render(page())
+  await act(async () => {})
+  return utils
 }
 
-describe('StartMatchFlow — the fixed cards block', () => {
-  beforeEach(() => vi.clearAllMocks())
-  afterEach(() => { delete window.matchMedia; delete window.bootstrap })
+const listCards = () => [...document.querySelectorAll('[data-testid="right"] [data-testid^="cc-"]')]
+const order = () => listCards().map(el => el.dataset.testid)
+const statsCard = () => screen.getByTestId('cc-bonuses')
+const storyBlock = () => document.querySelector('.start-match-story')
+const run = ms => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
 
-  it('renders the fixed cards in order: story, gameType, bonuses, login, terms, bonuses', () => {
-    renderFlow()
-    const order = Array.from(document.querySelectorAll('[data-testid^="cc-"]')).map(el => el.dataset.testid)
-    expect(order).toEqual(['cc-story', 'cc-gameType', 'cc-bonuses', 'cc-login', 'cc-terms', 'cc-bonuses'])
+describe('StartMatchFlow v1.16.0 — the seven cards', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    gate.value = makeGate()
+    getStoryDetail.mockResolvedValue(DETAIL)
+  })
+  afterEach(() => { delete window.matchMedia })
+
+  it('in order: class, character, trait, difficulty, player, terms, the "Character" stats card (story, game type and bonuses1 gone)', async () => {
+    await renderFlow()
+    expect(order()).toEqual(['cc-class', 'cc-character', 'cc-trait', 'cc-difficulty', 'cc-login', 'cc-terms', 'cc-bonuses'])
+    expect(screen.queryByTestId('cc-story')).toBeNull()
+    expect(screen.queryByTestId('cc-gameType')).toBeNull()
+    expect(listCards().slice(0, 4).map(el => el.querySelector('span').textContent)).toEqual(['Mage', 'Ranger', 'Brave', 'Normal'])
   })
 
-  it('locks game type and login with their own lock labels, not with the card titles', () => {
-    renderFlow()
-    const gameType = screen.getByTestId('cc-gameType')
-    const login = screen.getByTestId('cc-login')
-    expect(gameType.dataset.locked).toBe('true')
-    expect(gameType.dataset.lockInfo).toBe('book.singlePlayer')
-    expect(login.dataset.locked).toBe('true')
-    expect(login.dataset.lockInfo).toBe('book.guestLock')
+  it('the stats card: every attribute, no trait cost, bigger icon-and-value badges, its (i) opens the full attributes page', async () => {
+    await renderFlow()
+    expect(statsCard()).toHaveTextContent('book.stats.title')
+    expect(statsCard().dataset.stats).toBe('life=10,weight=4')
+    expect(statsCard()).toHaveClass('pg-card--loadout-stats')
+    expect(statsCard().dataset.little).toBe('true')
+    expect(statsCard().dataset.testBase).toBe('match-start')
+    fireEvent.click(screen.getByTestId('preview-bonuses'))
+    const preview = screen.getAllByTestId('page-card').at(-1)
+    expect(preview).toHaveTextContent('book.characterAttributesTitle')
+    expect(preview.dataset.type).toBe('bonuses')
   })
 
-  // "Start" is the action of the last bonuses card: offered once the gate passed and the
-  // terms are accepted, locked (with the reason) otherwise. No Home button: the (x) is home.
-  it('offers Start on the last bonuses card and locks it while the terms are refused', () => {
-    renderFlow()
-    const [first, last] = screen.getAllByTestId('cc-bonuses')
-    expect(first.dataset.locked).toBe('false')
-    expect(last.dataset.locked).toBe('false')
+  it('Start: offered once the check passed and the terms are accepted; locked without terms', async () => {
+    await renderFlow()
     expect(screen.getByTestId('action-bonuses')).toHaveTextContent('book.start')
-    expect(screen.queryByText('startMatch.home')).toBeNull()
-    fireEvent.click(screen.getAllByTestId('select-terms')[0])
+    expect(statsCard().dataset.locked).toBe('false')
+    fireEvent.click(screen.getByTestId('select-terms'))
+    expect(screen.getByTestId('select-terms')).toHaveTextContent('book.accept')
     expect(screen.queryByTestId('action-bonuses')).toBeNull()
-    expect(screen.getAllByTestId('cc-bonuses')[1].dataset.locked).toBe('true')
-    expect(screen.getAllByTestId('cc-bonuses')[1].dataset.lockReason).toBe('startMatch.acceptTermsFirst')
+    expect(statsCard().dataset.locked).toBe('true')
+    expect(statsCard().dataset).toMatchObject({ lockReason: 'startMatch.acceptTermsFirst', lockInfo: 'book.locked' })
+    fireEvent.click(screen.getByTestId('select-terms'))
+    expect(screen.getByTestId('action-bonuses')).toBeInTheDocument()
   })
 
-  // The first bonuses card carries the characteristics and the carry, the second the pools
-  // and the trait cost used/max against the difficulty budgets.
-  it('splits the totals over the two bonuses cards, trait cost on the second', () => {
-    renderFlow()
-    const [first, last] = screen.getAllByTestId('cc-bonuses')
-    expect(first.dataset.stats).toBe('weight=4')
-    expect(last.dataset.stats).toBe('life=10,costPositive=1/2')
-  })
-
-  // Start swaps the six cards for the phase cards: the story and the two statistics cards
-  // (locked like the story), then creating / joining / running, all locked under their status.
-  it('Start on the card swaps the board for the phase cards', () => {
-    renderFlow()
-    fireEvent.click(screen.getByTestId('action-bonuses'))
+  it('Start hidden while the antibot checks (no action, no lock; the (i) stays); the left card says it', async () => {
+    gate.value = makeGate('checking')
+    await renderFlow()
     expect(screen.queryByTestId('action-bonuses')).toBeNull()
-    const order = Array.from(document.querySelectorAll('[data-testid^="cc-"]')).map(el => el.dataset.testid)
-    expect(order).toEqual(['cc-story', 'cc-bonuses', 'cc-bonuses', 'cc-phase', 'cc-phase', 'cc-phase'])
-    expect(screen.getByTestId('cc-story').dataset.locked).toBe('true')
-    const [first, last] = screen.getAllByTestId('cc-bonuses')
-    expect([first.dataset.locked, last.dataset.locked]).toEqual(['true', 'true'])
-    expect(first.dataset.stats).toBe('weight=4')
-    expect(last.dataset.stats).toBe('life=10,costPositive=1/2')
-    expect(screen.getAllByTestId('cc-phase').map(el => el.textContent))
-      .toEqual(['startMatch.phaseTitle.creating', 'startMatch.phaseTitle.joining', 'startMatch.phaseTitle.running'])
+    expect(statsCard().dataset.locked).toBe('false')
+    expect(screen.getByTestId('preview-bonuses')).toBeInTheDocument()
+    const note = within(storyBlock()).getByTestId('start-match-note')
+    expect(note).toHaveTextContent('antibot.verifying')
+    expect(note.querySelector('.start-match-antibot')).not.toHaveAttribute('hidden')
   })
 
-  // The story lens puts the story card on the reading page; its action is "Back".
-  it('routes the story lens to the left reading page and offers Back on the card', () => {
-    renderFlow()
-    expect(screen.queryByTestId('page-back')).toBeNull()
-    fireEvent.click(screen.getAllByTestId('preview-story')[0])
-    expect(screen.getByTestId('page-card')).toHaveTextContent('The Lost Crown')
-    expect(screen.getByTestId('action-story')).toHaveTextContent('book.back')
-    // step 15: the preview carries a back arrow that puts it away
-    fireEvent.click(screen.getByTestId('page-back'))
-    expect(screen.queryByTestId('page-back')).toBeNull()
+  it('antibot error: Start locked "Locked"; the error and its retry in the left card text', async () => {
+    gate.value = makeGate('error')
+    await renderFlow()
+    expect(statsCard().dataset.locked).toBe('true')
+    expect(statsCard().dataset.lockInfo).toBe('book.locked')
+    expect(statsCard().dataset.lockReason).toBe('antibot.error')
+    const note = within(storyBlock()).getByTestId('start-match-note')
+    expect(note).toHaveTextContent('antibot.error')
+    fireEvent.click(within(note).getByTestId('antibot-retry'))
+    expect(gate.value.retry).toHaveBeenCalledOnce()
   })
 
-  // The first bonuses lens opens the character-attributes page; the second keeps the
-  // statistics card (its (i) is hidden on the real Card, the handler stays wired).
-  it('routes the bonus lenses to the reading page', () => {
-    renderFlow()
-    fireEvent.click(screen.getAllByTestId('preview-bonuses')[0])
-    expect(screen.getByTestId('page-card')).toHaveTextContent('book.characterAttributesTitle')
-    fireEvent.click(screen.getAllByTestId('preview-bonuses')[1])
-    expect(screen.getByTestId('page-card')).not.toHaveTextContent('book.characterAttributesTitle')
+  it('the widget stays mounted (hidden once passed) in the story card, also under a preview', async () => {
+    await renderFlow()
+    expect(screen.getAllByTestId('turnstile')).toHaveLength(1)
+    expect(document.querySelector('.start-match-antibot')).toHaveAttribute('hidden')
+    fireEvent.click(screen.getByTestId('preview-bonuses'))
+    expect(storyBlock()).toHaveAttribute('hidden')
+    expect(storyBlock().contains(screen.getByTestId('turnstile'))).toBe(true)
+    fireEvent.click(screen.getAllByTestId('page-back').at(-1))
+    expect(storyBlock()).not.toHaveAttribute('hidden')
   })
 
-  it('routes the game-type and login lenses to the reading page', () => {
-    renderFlow()
-    fireEvent.click(screen.getAllByTestId('preview-gameType')[0])
-    expect(screen.getByTestId('page-card')).toHaveTextContent('book.single')
-    fireEvent.click(screen.getAllByTestId('preview-login')[0])
-    expect(screen.getByTestId('page-card')).not.toHaveTextContent('book.single')
-  })
-
-  // The terms card is the only interactive one: its button toggles the gate.
-  it('toggles the terms acceptance from the terms card', () => {
-    renderFlow()
-    expect(screen.getAllByTestId('select-terms')[0]).toHaveTextContent('book.accepted')
-    fireEvent.click(screen.getAllByTestId('select-terms')[0])
-    expect(screen.getAllByTestId('select-terms')[0]).toHaveTextContent('book.accept')
-  })
-
-  // The terms lens opens the Terms & Conditions book.
-  it('opens the terms book from the terms lens', () => {
-    renderFlow()
-    fireEvent.click(screen.getAllByTestId('preview-terms')[0])
+  it('terms: the toggle and its (i) to the Terms book; the locked guest (Google off) opens its page', async () => {
+    await renderFlow()
+    fireEvent.click(screen.getByTestId('preview-terms'))
     expect(openPolicyBook).toHaveBeenCalledWith('terms')
+    expect(screen.getByTestId('cc-login').dataset.lockInfo).toBe('book.guestLock')
+    fireEvent.click(screen.getByTestId('preview-login'))
+    expect(screen.getAllByTestId('page-card').at(-1)).toHaveTextContent('book.guest')
   })
 
-  // v1.14.0 (step 16 part A) — one tree: the page mounts ONE Turnstile widget, not a hidden second copy.
-  it('mounts a single anti-bot widget and a single card grid', () => {
-    renderFlow()
-    expect(document.querySelectorAll('.start-match-antibot')).toHaveLength(1)
-    expect(document.querySelectorAll('.start-match-cards')).toHaveLength(1)
-    expect(document.querySelector('.book-mobile-layout')).toBeNull()
+  it('the Back arrow of the story card goes Home in the confirm phase', async () => {
+    await renderFlow()
+    fireEvent.click(within(storyBlock()).getByTestId('page-back'))
+    expect(screen.getByText('home-page')).toBeInTheDocument()
   })
 
-  // Step 15 — the start-match book only fades its (i); the phase cards are progress, not pages.
-  it('an (i) fades in and out; Start (the phase cards) is no turn', () => {
-    renderFlow()
-    const book = () => screen.getByTestId('book')
-    fireEvent.click(screen.getAllByTestId('preview-gameType')[0])
-    expect(book().dataset).toMatchObject({ key: '1', direction: 'fade' })
-    fireEvent.click(screen.getByTestId('page-back'))
-    expect(book().dataset).toMatchObject({ key: '2', direction: 'fade' })
-    fireEvent.click(screen.getByTestId('action-bonuses'))
-    expect(book().dataset.key).toBe('2')
-  })
-
-  // v1.14.0 — on mobile the lens opens the card in the top card (the left page); step 15: the very top of the screen.
-  it('opens the lens in the top card on mobile, the screen back at the top, with no modal', () => {
-    const getOrCreateInstance = vi.fn()
+  it('an (i) fades in and out on the left; on phones the screen goes back to the very top', async () => {
     window.matchMedia = vi.fn(() => ({ matches: true }))
-    window.bootstrap = { Modal: { getOrCreateInstance } }
-    const scrollIntoView = vi.fn()
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
     const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => { cb(); return 0 })
-    const realQS = document.querySelector.bind(document)
-    const qs = vi.spyOn(document, 'querySelector').mockImplementation(sel =>
-      (sel === '.book-page-left' ? { scrollIntoView } : realQS(sel)))
     try {
-      renderFlow()
-      fireEvent.click(screen.getAllByTestId('preview-gameType')[0])
-      expect(screen.getByTestId('page-card')).toHaveTextContent('book.single')
+      await renderFlow()
+      const book = () => screen.getByTestId('book')
+      fireEvent.click(screen.getByTestId('preview-bonuses'))
+      expect(book().dataset).toMatchObject({ key: '1', direction: 'fade' })
       expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' })
-      expect(scrollIntoView).not.toHaveBeenCalled()
-      expect(getOrCreateInstance).not.toHaveBeenCalled()
-      expect(document.getElementById('cardPreviewModal')).toBeNull()
+      fireEvent.click(screen.getAllByTestId('page-back').at(-1))
+      expect(book().dataset).toMatchObject({ key: '2', direction: 'fade' })
     } finally {
-      scrollTo.mockRestore(); raf.mockRestore(); qs.mockRestore()
+      scrollTo.mockRestore()
+      raf.mockRestore()
     }
+  })
+})
+
+describe('StartMatchFlow v1.16.0 — after Start', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    gate.value = makeGate()
+    getStoryDetail.mockResolvedValue(DETAIL)
+    createMatch.mockResolvedValue({ uuid: 'm1' })
+    joinMatch.mockResolvedValue({})
+    startMatch.mockResolvedValue({})
+    vi.stubEnv('VITE_MATCH_START_DELAY', '3')
+    vi.useFakeTimers()
+    Element.prototype.scrollIntoView = vi.fn()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllEnvs()
+    delete Element.prototype.scrollIntoView
+  })
+
+  it('the seven cards stay (same nodes), locked "Starting" with a spinner, no button; the three phases follow; no Back', async () => {
+    await renderFlow()
+    const before = listCards()
+    fireEvent.click(screen.getByTestId('action-bonuses'))
+    expect(order()).toEqual(['cc-class', 'cc-character', 'cc-trait', 'cc-difficulty', 'cc-login', 'cc-terms', 'cc-bonuses',
+      'cc-phase', 'cc-phase', 'cc-phase'])
+    listCards().slice(0, 7).forEach((card, i) => {
+      expect(card).toBe(before[i])
+      expect(card.dataset).toMatchObject({ locked: 'true', lockInfo: 'startMatch.phaseStarting', lockIcon: 'fas fa-spinner fa-spin' })
+      expect(card.querySelector('button')).toBeNull()
+    })
+    expect(screen.getAllByTestId('cc-phase').map(el => el.textContent))
+      .toEqual(['startMatch.phaseTitle.creating', 'startMatch.phaseTitle.joining', 'startMatch.phaseTitle.running'])
+    expect(screen.getAllByTestId('cc-phase')[0].className).toContain('start-match-phase--creating')
+    expect(within(storyBlock()).queryByTestId('page-back')).toBeNull()
+    // Start is no turn: the phases are progress, not pages
+    expect(screen.getByTestId('book').dataset.key).toBe('0')
+  })
+
+  it('a phase error: the failed card ⚠ "Failed" with Retry (match-retry), the error on the left, the seven with a lock', async () => {
+    joinMatch.mockRejectedValueOnce(apiError('BOOM', 500))
+    await renderFlow()
+    fireEvent.click(screen.getByTestId('action-bonuses'))
+    await run(6000)
+    const [creating, joining, running] = screen.getAllByTestId('cc-phase')
+    expect(creating.dataset.lockInfo).toBe('startMatch.phaseComplete')
+    expect(joining.dataset).toMatchObject({ lockInfo: 'startMatch.phaseFailed', lockIcon: 'fas fa-exclamation-triangle',
+      lockReason: 'BOOM' })
+    expect(running.dataset.lockInfo).toBe('startMatch.phasePending')
+    expect(within(joining).getByTestId('match-retry')).toHaveTextContent('startMatch.retry')
+    expect(screen.getAllByTestId('match-retry')).toHaveLength(1)
+    expect(within(storyBlock()).getByTestId('match-error')).toHaveTextContent('startMatch.errorBOOM')
+    expect(listCards()[0].dataset).toMatchObject({ lockIcon: 'fas fa-lock', lockInfo: 'book.locked' })
+    expect(document.querySelector('.start-match-footer, .start-match-status')).toBeNull()
+  })
+
+  it('retry of joining: no antibot, join again (ALREADY_JOINED is done), then start, then the game', async () => {
+    joinMatch.mockRejectedValueOnce(new Error('timeout')).mockRejectedValueOnce(apiError('ALREADY_JOINED'))
+    await renderFlow()
+    fireEvent.click(screen.getByTestId('action-bonuses'))
+    await run(6000)
+    await act(async () => { fireEvent.click(screen.getByTestId('match-retry')) })
+    expect(gate.value.retry).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('match-error')).toBeNull()
+    expect(screen.getAllByTestId('cc-phase')[1].dataset.lockInfo).toMatch(/startMatch.phaseInProgress/)
+    await run(6000)
+    expect(createMatch).toHaveBeenCalledTimes(1)
+    expect(joinMatch).toHaveBeenCalledTimes(2)
+    expect(joinMatch.mock.calls[1][0]).toBe('m1')
+    expect(startMatch).toHaveBeenCalledWith('m1', 'tok')
+    expect(screen.getByText('game-page')).toBeInTheDocument()
+  })
+
+  it('retry of running: start again (MATCH_NOT_STARTABLE is done), no new create or join', async () => {
+    startMatch.mockRejectedValueOnce(new Error('timeout')).mockRejectedValueOnce(apiError('MATCH_NOT_STARTABLE'))
+    await renderFlow()
+    fireEvent.click(screen.getByTestId('action-bonuses'))
+    await run(9000)
+    expect(screen.getAllByTestId('cc-phase')[2].dataset.lockInfo).toBe('startMatch.phaseFailed')
+    await act(async () => { fireEvent.click(screen.getByTestId('match-retry')) })
+    await run(3000)
+    expect(createMatch).toHaveBeenCalledTimes(1)
+    expect(joinMatch).toHaveBeenCalledTimes(1)
+    expect(startMatch).toHaveBeenCalledTimes(2)
+    expect(screen.getByText('game-page')).toBeInTheDocument()
+  })
+
+  it('retry of creating: a fresh antibot first, then from scratch with the new token', async () => {
+    createMatch.mockRejectedValueOnce(apiError('TURNSTILE_VALIDATION_FAILED', 400))
+    const { rerender } = await renderFlow()
+    fireEvent.click(screen.getByTestId('action-bonuses'))
+    await run(3000)
+    expect(screen.getAllByTestId('cc-phase')[0].dataset.lockInfo).toBe('startMatch.phaseFailed')
+    gate.value.retry = vi.fn(() => { gate.value = { ...gate.value, phase: 'checking' } })
+    await act(async () => { fireEvent.click(screen.getByTestId('match-retry')) })
+    expect(gate.value.retry).toHaveBeenCalledOnce()
+    // waiting for the new check: the creating card spins, the seven too
+    expect(screen.getAllByTestId('cc-phase')[0].dataset.lockInfo).toBe('startMatch.phaseInProgress')
+    expect(listCards()[0].dataset.lockIcon).toBe('fas fa-spinner fa-spin')
+    await run(5000)
+    expect(createMatch).toHaveBeenCalledTimes(1)
+    gate.value = { ...makeGate('ready'), token: 'tok-new' }
+    rerender(page())
+    await run(3000)
+    expect(createMatch).toHaveBeenCalledTimes(2)
+    expect(createMatch.mock.calls[1][0].turnstileToken).toBe('tok-new')
+  })
+
+  it('a second match on the story is said in words on the left', async () => {
+    createMatch.mockRejectedValueOnce(apiError('ACTIVE_MATCH_ALREADY_EXISTS'))
+    await renderFlow()
+    fireEvent.click(screen.getByTestId('action-bonuses'))
+    await run(3000)
+    expect(screen.getByTestId('match-error')).toHaveTextContent('startMatch.errorActiveMatch')
+  })
+
+  it('the active phase card scrolls into view (nearest, smooth), each time the phase moves on', async () => {
+    await renderFlow()
+    fireEvent.click(screen.getByTestId('action-bonuses'))
+    const calls = Element.prototype.scrollIntoView.mock
+    expect(calls.contexts[0]).toHaveClass('start-match-phase--creating')
+    expect(calls.calls[0][0]).toEqual({ block: 'nearest', behavior: 'smooth' })
+    await run(3000)
+    expect(calls.calls).toHaveLength(1)
+    await run(3000)
+    expect(calls.contexts.at(-1)).toHaveClass('start-match-phase--joining')
   })
 })

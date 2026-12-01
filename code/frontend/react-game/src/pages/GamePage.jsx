@@ -50,11 +50,11 @@ export default function GamePage() {
   // its second mount, which joins this request instead of asking /info again.
   const boardRequest = useRef(null)
 
-  // v1.13.0 — a direct load has no matchUuid: resume the running match of this story, else the story page.
+  // v1.13.0 — a direct load has no matchUuid: resume the running match of this story, else (v1.16.0) the start page.
   const accessToken = user?.accessToken ?? null
   useEffect(() => {
     if (matchUuid) return undefined
-    const toStory = () => navigate(`/story/${storyId}`, { replace: true, state: REDIRECT_STATE })
+    const toStory = () => navigate(`/start-match/${storyId}`, { replace: true, state: REDIRECT_STATE })
     if (!accessToken) {
       if (guestError || sessionIdle) toStory()
       return undefined

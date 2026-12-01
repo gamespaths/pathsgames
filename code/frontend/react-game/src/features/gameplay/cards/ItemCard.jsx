@@ -175,7 +175,8 @@ export default function ItemCard({
       story={story}
       flagInformationCard={true}
       actionsList={showRowBin ? [rowBin] : []}
-      actionListClass={showRowBin ? 'display-grid2' : null}
+      // v1.16.0 — "Too few" with the bin: only the (i) and the bin on one row (item-too-few-row).
+      actionListClass={showRowBin ? (locked && reasonKey === 'ITEM_NOT_ENOUGH' ? 'item-too-few-row' : 'display-grid2') : null}
       childrenIntoImage={infoBadge}
       actionWithInfo={true}
       infoLabel={t('game.item.use')}

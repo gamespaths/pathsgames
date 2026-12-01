@@ -22,8 +22,9 @@ Goal: phones get the same book as the desktop, as a **vertical book**. Players g
 - The preferences card and the editing card on the player page. The number of card columns can be changed.
 - One row in the cookie banner's "strictly necessary" table, plus a sentence in the privacy and cookies policies (EN/IT).
 - EN/IT i18n keys and unit tests.
-- **To do (analysed, not developed, 1.16.0):** one single start-match page: Play opens `/start-match/:id` directly, with the loadout, login, terms and start cards in one list (6.11).
-- **To do (analysed, not developed, 1.16.0):** phone shrink page turn (6.12), preferences card fixes (6.13), second CardButtons bar on top of right-page big cards on phones (6.14).
+- **Built in 1.16.0, waiting for owner's test:** one single start-match page: Play opens `/start-match/:id` directly, with the loadout, login, terms and start cards in one list (6.11).
+- **Built in 1.16.0, waiting for owner's test:** phone page fade (6.12), preferences card fixes (6.13), second CardButtons bar on top of right-page big cards on phones (6.14).
+- **Built in 1.16.0, waiting for owner's test:** phone page focus: the left page is hidden while the right page holds a page card with a back or forward arrow (6.15).
 
 **Out**
 - Modal removal, routes `/player` and `/story/:storyId`, moving the scroll to the page, the footer, the home tab, the drawn tooltip and the desktop book graphics (step 13).
@@ -125,7 +126,7 @@ No change: the suites are API-only (RequestsLibrary, no browser library in `code
 - The play flight on mobile (step 15) targets the top of `visibleSlice()`. This step exports the helper.
 - jsdom (no `Element.animate`): the commit and the jump run at once, so tests take the plain path.
 
-> **To do (1.16.0):** on phones in `full` mode this sheet turn is replaced by a shrink → turn → grow turn, plays that do not move included (6.12).
+> **Built in 1.16.0, waiting for owner's test:** on phones in `full` mode this sheet turn is replaced by a fade of the old slice over the new page, plays that do not move included (6.12).
 
 ### 6.6 react-game — deal on scroll, landscape phone
 - Deal on scroll: step 14's IntersectionObserver uses the page scroller (root `null`) after step 13, so it already deals cards as they enter the screen. On mobile, this step only checks two things: the deal starts after a turn ends (order 3 → 1), and the threshold is 0.2, as in the prototype.
@@ -170,7 +171,7 @@ No change: the suites are API-only (RequestsLibrary, no browser library in `code
   - "Back to defaults" button.
 - Every change applies live; the left page (user card) stays.
 
-> **To do (1.16.0):** the small card shows icon and value only on desktop, the editor loses its intro text, rows and pills are adjusted (6.13).
+> **Built in 1.16.0, waiting for owner's test:** the small card shows icon and value only on desktop, the editor loses its intro text, rows and pills are adjusted (6.13).
 
 ### 6.10 react-game — cookie banner, policies, i18n
 - `consent/cookieConsent.js`: one new "strictly necessary" row in EN and IT:
@@ -181,83 +182,105 @@ No change: the suites are API-only (RequestsLibrary, no browser library in `code
   - Add one sentence to `modals.privacy.dataBody`: display preferences stay in the browser and are never sent to our servers.
   - Add the key to the browser-storage list in `modals.cookies.necessaryBody`.
   - Set both `updated` lines to the release month. This is not a material change: no re-consent.
+- New key `tips.bonuses` (EN and IT): an intro tip shown only on the page variant with `entityType` `bonuses` (the Attributes page): the values that define the chosen character, adding up the character, class, traits and difficulty.
 - New `preferences.*` keys in EN and IT: title, change, intro, the row names, the theme, size and speed names, full/simple, on/off, deck under/over, the reduced-motion note, back to defaults and the badge labels. They sit in one top-level namespace so step 17's `react-i18next` move is a rename only.
-- **To do (1.16.0):** key `preferences.intro` is removed (EN and IT) and `preferences.deck.over` becomes "Over" / "Sopra" (6.13).
+- **Built in 1.16.0:** `home.heroTitle` in `en.json` is now "Epic Adventures" (was "Epic Adventures Await"; Italian unchanged).
+- **Built in 1.16.0:** key `preferences.intro` is removed (EN and IT) and `preferences.deck.over` becomes "Over" / "Sopra" (6.13).
 
-### 6.11 react-game — single start-match page (to do, 1.16.0)
-Analysed with the owner, **not developed yet**. No backend, API, OpenAPI or Robot change (Robot suite 23 is API only).
+### 6.11 react-game — single start-match page (built in 1.16.0, waiting for owner's test)
+Built in 1.16.0, waiting for owner's test. No backend, API, OpenAPI or Robot change (Robot suite 23 is API only).
 
-Today Play goes through three routes of the same "story" book: `/story/:id` (`StartBook`: loadout) → `/start-match/:id` (`StartMatchFlow`: antibot, terms, start) → `/play/:id`. Target: one step, `/start-match/:id`, then `/play/:id`.
+Before 1.16.0 Play went through `/story/:id` (`StartBook`: loadout) → `/start-match/:id` (`StartMatchFlow`: antibot, terms, start) → `/play/:id`. Now: one step, `/start-match/:id`, then `/play/:id`.
+
+**Files:** `features/start-match/StartMatchFlow.jsx` is the whole page (detail load, picker and preview, antibot gate, phases); new `features/start-match/useMatchStart.js` (phases and retry); new `features/start-book/loadoutConfig.js` (loadout rules); `ConfigView.jsx` now renders only the 4 loadout cards. `StartBook.jsx` and `MatchStatus.jsx` are deleted.
 
 **Routes and navigation**
-- One component owns the detail load, the loadout config, the picker and preview (from `StartBook`) and the antibot gate and phases (from `StartMatchFlow`).
+- `StartMatchFlow` owns the detail load, the loadout config, the picker and preview (formerly `StartBook`) and the antibot gate and phases.
 - Home Play, `TutorialButton` and the `GamePage` redirect (direct load without `matchUuid`) go to `/start-match/:id`. A direct load works: the page loads the story detail itself and `StartMatchPage` no longer redirects.
-- `/story/:id` stays only as a backward-compatible redirect (`REDIRECT_STATE`) to `/start-match/:id`.
+- `pages/StoryPage.jsx` is only a redirect from `/story/:id` to `/start-match/:id`; the story from router state is passed on.
 - `bookSwap` `ROUTE_BOOKS` ranks: `/start-match` 1, `/play` 2 (both book `story`). `/start-match` → `/play` stays a page turn, not a book change. Back from the game now lands on the Home.
-- Removed: `handleStartGame`, `goBackToBook`, `fromStory`, `initialConfig`.
+- Removed: `handleStartGame`, `goBackToBook`, `fromStory`, `initialConfig`, `StartBook`, `MatchStatus`.
 
 **Cards (confirm phase), in order**
 1. Class, 2. character, 3. trait, 4. difficulty: same Change / (i) behaviour as today's `ConfigView` ("Change" turns forward to `OptionPicker` with the left preview; a single option has only (i)).
 5. Player / login: the three current variants (Google user "Logged" with (i) to the player page; guest with Google enabled with a "Login" button; Google disabled, locked guest). "Login" shows on the left page the Google login button (today's login preview, autoStart, privacy OK); on success the page closes and the card becomes "Logged". The unasked guest login page on the left is removed: the left page always shows the story card.
 6. Terms: as today (accept toggle, (i) opens the Terms policy book).
-7. "Character" stats card: life / energy / sad and trait cost badges with icon and value only, no label (`bonusBadgeListLittleIntoImage`, `BonusBadgeList` little version). Its (i) opens the full attributes page (every non-zero attribute and trait cost, today on bonuses1's (i)). It hosts the Start action.
+7. "Character" stats card: every non-zero character attribute (life, energy, sad, dexterity, intelligence, constitution, weight, exp; `statistics`) as icon and value badges, no label and no trait cost badges (`bonusBadgeListLittleIntoImage`, `BonusBadgeList` little version). The badges are bigger, scoped by class `pg-card--loadout-stats` (`main.css`: font 0.85rem, padding 2px 4px, margin 2px, gap 5px; other badges unchanged). Its (i) is the small icon-only button like the terms card (new `Card` / `CardButtons` prop `previewIconOnly`, default false) and opens the Attributes page (every non-zero attribute and the trait cost). It hosts the Start action.
 - Removed cards: story (with Back), gameType, bonuses1.
 
 **Start action (card 7)**
-- Antibot checking: hidden (no action, not locked). Antibot in error: locked, label "Locked" (existing i18n key). Terms not accepted: locked. Otherwise: action.
+- Antibot checking: hidden (no action, not locked). Antibot in error: locked, label "Locked" (existing i18n key). Terms not accepted: locked, label "Locked" too, tooltip "Accept the terms first". Otherwise: action.
 
 **Antibot**
-- Moves from the right footer into the text of the left story card (`afterDescription`, like the Home intro `antibotResult`): widget, "verifying", error with retry button, "Success! You are human." (`useAntibotSuccess`).
+- Moves from the right footer into the text of the left story card (`afterDescription`, like the Home intro `antibotResult`; `Card.jsx` shows `afterDescription` even with no description, so the antibot always mounts): widget, "verifying", error with retry button, "Success! You are human." (`useAntibotSuccess`).
 - The Turnstile widget must stay mounted the whole flow (an unmount stops the auto-refresh and the 300 s token expires before the create POST). The left story card stays mounted and `hidden` under a preview or the login page (as today's `hidden={gate.phase==='ready'}`); page-turn clones already replace iframes with an empty box (`pageTurn.js`).
 
 **Back arrow** on the left story card (`Card` `onClose`, `page-back`, as `GamePage`): picker open → closes the picker; confirm phase → `navigate('/')` (book change to the Home); hidden from the moment Start is pressed (phases and error). The navbar remains to leave.
 
 **After Start**
-- The same `DealtList` keeps the 7 cards (same keys, no re-deal), locked with `fas fa-spinner fa-spin` and label "Starting"; on an error they show a lock icon and stay locked. The 3 phase cards (creating / joining / running) are appended below. The future multiplayer search/create step plugs in here.
-- A `useEffect` on the active phase index scrolls the active phase card into view (`scrollIntoView({ block: 'nearest' })`, smooth, `auto` with reduced motion; desktop scrolls `.start-match-cards`, phones the window; skipped while the mobile turn is busy). Needed also because `useDeal` deals a card only when it enters the screen (threshold 0.2).
+- The same `DealtList` keeps the 7 cards (same keys, no re-deal), locked with `fas fa-spinner fa-spin` and label "Starting"; on an error they show a lock icon and the label "Locked" (`book.locked`) and stay locked. The 3 phase cards (creating / joining / running) are appended below. The future multiplayer search/create step plugs in here.
+- A `useEffect` on the active phase index scrolls the active phase card into view (`scrollIntoView({ block: 'nearest' })`, smooth, `auto` with reduced motion; desktop scrolls `.start-match-cards`, phones the window; skipped while the mobile turn is busy). Needed also because `useDeal` deals a card only when it enters the screen (threshold 0.2, a partly visible card is still dealt).
 
 **Phase error and retry**
 - The failed phase card shows ⚠ and "Failed" with a Retry button via `actionsList` (`CardButtons` renders secondary buttons on a locked face; no `Card` change; testId `match-retry`). The error text is shown in the left card text, where the antibot is. `MatchStatus` (right footer error block) is removed.
-- Retry resumes from the failed phase (frontend only): keep `match` (created uuid) and `failedPhase`.
-  - creating: fresh antibot, then from scratch (as today).
+- Retry resumes from the failed phase (frontend only, `useMatchStart`): keep `match` (created uuid) and `failedPhase`. `ALREADY_JOINED` and `MATCH_NOT_STARTABLE` count as success on any attempt.
+  - creating: fresh antibot (a spinner wait shows while it runs), then from scratch.
   - joining: no antibot; `joinMatch(match.uuid)` again, then start; `409 ALREADY_JOINED` counts as success.
   - running: `startMatch` again; `409 MATCH_NOT_STARTABLE` counts as success (already RUNNING).
   - Codes are identical in Java, Python and AWS. Known limit: create succeeded server-side but the answer was lost → retry gets `ACTIVE_MATCH_ALREADY_EXISTS`, message as today.
 
-**Language change after Start:** no detail reload and no config reset (today `StartBook` returns a `LoadingCard` on reload, which would kill the widget and hide the phase cards). The loading page shows only on the first load.
+**Language change:** before Start the story reloads quietly (no loading page, widget kept) and the player's choices are kept; after Start there is no reload and no reset. The loading page shows only on the first load.
 
 CSS: `.start-match-*` in `main.css` / `mobile.css` updated (cards list, left-card antibot text, footer block removed).
 
-### 6.12 react-game — phone shrink page turn (to do, 1.16.0)
-Analysed with the owner, **not developed yet**. Changes the 1.15.0 decision "no page turn on phones" ([Step 15](./Step15_PlayAndPageTurn.md) to-do 10). No backend, API, OpenAPI or Robot change.
-- **Today:** on `MOBILE_MQ` `pickStrategy` (`components/book/pageTurn.js`) always returns `mobile`; `mobileStrategy` (`mobileTurn.js`, `wants: request !== 'fade'`) runs `runShuffle` in both turn modes, a fade release runs `runFade`. Only a book change shrinks (`phoneCover` in `bookSwap.js`: cover −90 → 0, zoom to `SWAP_SMALL` 0.62, slide, grow with `GROW_EASE`, open; left-edge hinge by the re-centred scale `translateX((1−s)·w/2)`). Moves and actions look "disabled" on phones: the held copy is taken after the play landed (other cards `.is-discarded`, the played one `.is-played`; `leavingCards` skips both), so only a fade is seen. Plays that do not move get direction `fade` (`turnOf`, `useGameplayResults.js`).
-- **New `runShrinkTurn`** in `mobileTurn.js`, used on phones in `full` turn mode; `simple` mode keeps today's shuffle (both selectable in Preferences). Sequence: land → table backdrop (`.m-blocker` modifier with the body background) → copy of the new slice under the old one → zoom 1 → s → forward: the old sheet turns 0 → −90° on its left edge with flip shade and cast shadow; back: the new sheet comes −90 → 0 over the small old one → the new sheet grows s → 1 (`GROW_EASE`) → copies removed. The deal starts after the turn (`useBookTurning` waits).
-- Same existing parameters: `SWAP_SMALL` 0.62 and the existing `zoom` and `sheet` timings; no new parameter, no cap. The edge tabs shrink with the page (slice as `swapSlice`). The pose helper (left hinge, re-centred scale) is shared with `phoneCover`; the small factor lives where both import it without a cycle (`mobileTurn.js` or `constants/animations.js`). CSS in `animations.css`.
-- Applies to every phone page change: tabs, lists, plays, route turns (start-match → play included).
-- **Plays that do not move** (Do without movement, Sleep, a choice): on phones only, the held copy always turns (forward; item use and training back). Desktop keeps step 15's fade. One-line change in `run`.
-- Tests (Vitest): `mobileTurn.test.js` (phases, scale and rotate keyframes, layers added and removed, back direction, hold release, flag off and reduced motion → no layers, jsdom path), `BookPages`, `GameBookTurns` (phone cases), `RouteBook` / `bookSwap` (shared helper), `useGameplayResultsPlay`.
-- Risks: reverses the owner-approved 1.15.0 decision; two full-slice copies with a 3D turn may be slow on low-end phones; images in the new copy may pop in; old and new slices can differ in height; at the default ¼× speed a turn lasts about 5 s and locks the input.
+### 6.12 react-game — phone page fade (built in 1.16.0, waiting for owner's test)
+Built in 1.16.0, waiting for owner's test. Changes the 1.15.0 decision "no page turn on phones" ([Step 15](./Step15_PlayAndPageTurn.md) to-do 10). No backend, API, OpenAPI or Robot change. A first 1.16.0 build used a shrink → turn → grow turn; the owner replaced it with the fade below (section 8).
+- **Before 1.16.0:** on `MOBILE_MQ` `pickStrategy` (`components/book/pageTurn.js`) always returns `mobile`; `mobileStrategy` (`mobileTurn.js`, `wants: request !== 'fade'`) runs `runShuffle` in both turn modes. Only a book change shrinks (`phoneCover` in `bookSwap.js`: cover −90 → 0, zoom to `SWAP_SMALL` 0.62, slide, grow, open; left-edge hinge `hingePose`). Plays that do not move got direction `fade` (`turnOf`, `useGameplayResults.js`).
+- **`runFade`** in `components/book/mobileTurn.js`: in `run()`, `turnMode !== 'simple' || direction === 'fade'` → fade. On phones in `full` mode (the default) every page change (tabs, lists, plays including non-moving ones, route turns, start-match → play) is a fade: the snapshot (the old `visibleSlice`, copied on a sheet on `<body>`, no tabs) stays over the new page; after the commit and the instant jump to the top it fades out (opacity 1 → 0, `timings.fade`), then the copy is removed. The deal starts after the fade (`useBookTurning` waits).
+- `simple` mode keeps the 1.15.0 shuffle (`runShuffle`); both modes are selectable in Preferences. `snapshot(bookEl, request)` no longer takes the turn mode and always copies `visibleSlice`.
+- **Unchanged:** the phone BOOK CHANGE (`phoneCover`, `SWAP_SMALL` 0.62, `hingePose`, `phaseRun`, `swapSlice`; kept in `mobileTurn.js` and re-exported by `bookSwap.js`, no import cycle).
+- **Removed:** `runShrinkTurn`, `shrinkTurn`, `poseTo`, `overlay`, `TURN_EASE`, the CSS `.m-blocker--table` and the `.m-sheet > .flip-shade/.turn-shadow` rule. No new parameter.
+- Tests (Vitest, see 7.1): `mobileTurn.test.js` (fade layer added and removed, snapshot always the slice, shuffle in `simple`, flag off and reduced motion → no layers, jsdom path), `BookPages`, `GameBookTurns` (phone cases), `bookSwap`, `RouteBook`, `useGameplayResultsPlay`.
+- Risks: reverses the owner-approved 1.15.0 decision; a full-slice copy on `body` may be slow on low-end phones; images in the new page may pop in; old and new slices can differ in height; the fade lasts `--t-fade` 800 / 400 / 200 ms at ¼× / ½× / 1× (`BASE_TIMINGS.fade` 200 in `constants/animations.js`) and locks the input meanwhile.
 
-### 6.13 react-game — preferences card fixes (to do, 1.16.0)
-Analysed with the owner, **not developed yet**. Touches 6.9 and 6.10. Breakpoints: phone = `MOBILE_MQ`, tablet 768–1120 px, desktop ≥ 1121 px (`mobileView.js`).
-- **Small card (desktop only, ≥ 1121 px):** hide the badge labels, icon and value only (`.preferences-card .bonus-badge > span { display: none }`; the tooltip stays via `title`). Phone and tablet keep the labels. CSS only, not unit-testable.
+### 6.13 react-game — preferences card fixes (built in 1.16.0, waiting for owner's test)
+Built in 1.16.0, waiting for owner's test. Touches 6.9 and 6.10. Code: `features/preferences/PreferencesEditor.jsx`, `i18n/en.json` / `it.json`, `styles/preferences.css`. Breakpoints: phone = `MOBILE_MQ`, tablet 768–1120 px, desktop ≥ 1121 px (`mobileView.js`).
+- **Small card (desktop only, ≥ 1121 px):** the badge labels are hidden, icon and value only (the tooltip stays via `title`). Phone and tablet keep the labels. CSS only (`preferences.css`), not unit-tested.
 - **Big card (page):**
-  - The intro text is removed (`description: t('preferences.intro')` in `PreferencesEditor.jsx`) and the key `preferences.intro` is deleted (EN and IT).
-  - `.pref-row__name` colour becomes `var(--color-gold-super-deep)` (#5c3700).
+  - The intro text is removed from `PreferencesEditor.jsx` and the key `preferences.intro` is deleted (EN and IT).
+  - `.pref-row__name` colour is the dark gold `var(--color-gold-super-deep)` (#5c3700).
   - `preferences.deck.over` becomes "Over" / "Sopra"; "Under the book" stays.
-  - Outside `MOBILE_MQ` the buttons stay on the label's row (`flex-wrap: nowrap`, options `min-width: 0`). Below 1120 px (tablet) the name wraps on two lines in a 7rem column, the pills get smaller padding and font, and the Size row shows S / M / L (existing `sizeShort` keys). Desktop keeps the full labels.
-- Tests: `PreferencesCards.test.jsx` (intro gone, "Over" pill, short size labels on tablet if testable) and EN/IT key parity.
+  - Outside `MOBILE_MQ` the buttons stay on the label's row (`flex-wrap: nowrap`, options `min-width: 0`). Below 1120 px (tablet) the name wraps on two lines in a 7rem column, the pills get smaller padding and font, and the Size row shows S / M / L (existing `sizeShort` keys, done in code; the full name stays as accessible label and tooltip). Desktop keeps the full labels.
+- Tests: `PreferencesCards.test.jsx` (intro gone, "Over" pill, short size labels on tablet) and EN/IT key parity.
 - Risks accepted: #5c3700 near the spine has about 3.2:1 contrast; "Large" may still overflow on tablets (ellipsis fallback).
 
-### 6.14 react-game — top CardButtons on phone right-page big cards (to do, 1.16.0)
-Analysed with the owner, **not developed yet**. No backend change.
-- **Today:** `Card.jsx` renders title, stats overlay, image, description, extra and then `CardButtons` once, at the bottom. A Card does not know its page side; `isMobileViewport()` is not reactive. `CardButtons` keeps its own `actionStarted`; test ids `<testId>-info/-select/-action`; `beginPlay` uses `closest('.pg-card, .book-page-content')`.
+### 6.14 react-game — top CardButtons on phone right-page big cards (built in 1.16.0, waiting for owner's test)
+Built in 1.16.0, waiting for owner's test. No backend change.
+- **Before 1.16.0:** `Card.jsx` renders title, stats overlay, image, description, extra and then `CardButtons` once, at the bottom. A Card does not know its page side; `isMobileViewport()` is not reactive. `CardButtons` keeps its own `actionStarted`; test ids `<testId>-info/-select/-action`; `beginPlay` uses `closest('.pg-card, .book-page-content')`.
 - **Rule:** only on phones, only big cards (`variant="page"`) on the right page (shown below on phones). A future extension means widening one condition.
-- **Pieces:** a `PageSideContext` provided by `BookPageLeft` ('left') and `BookPageRight` ('right'); a reactive `useMobileViewport()` hook in `mobileView.js` (matchMedia change, `addListener` fallback). `Card` renders a second `<CardButtons position="top">` right after the title, class `book-page-buttons book-page-buttons--top`, **only when there is a clickable action** (select, action or secondary buttons). A lock label or an (i)-only bar is not repeated on top.
-- **Shared state:** `actionStarted` is lifted into `Card` and shared by both bars (one spinner, no double API call); `CardButtons` keeps its own state when none is passed.
+- **Pieces:** new `components/book/PageSide.js` (side context), provided by `BookPageLeft` ('left') and `BookPageRight` ('right'); `features/gameplay/js/mobileView.js` adds `useMediaQuery`, `useMobileViewport` (reactive) and `TABLET_MQ`. `Card` renders a second `<CardButtons position="top">` right after the title, class `book-page-buttons book-page-buttons--top`, **only when there is a clickable action** (`hasClickableAction` in `CardButtons`: select, action or secondary buttons). A lock label or an (i)-only bar is not repeated on top.
+- **Shared state:** `Card` lifts the in-progress state (`actionStarted`) and shares it with both bars (one spinner, no double API call); `CardButtons` keeps its own state when none is passed.
 - **Test ids:** the top bar adds the suffix `-top` (`<testId>-top-action`, `-top-select`, `-top-info`; secondary `<a.testId>-top`). Robot is not affected; `cleanClone` strips ids from the turn copies.
-- Tests: `Card` / `CardButtons` (shared state, single call on double tap; top bar only on right page + phone + big card + clickable action, never on the left page, desktop, small cards, lock-only or (i)-only; suffixed ids), `mobileView` hook. The phone-mocked suites (`GameBook*`, `PlayerBookMobile`, `StartMatch*`, `StartBookCoverage`) must be fixed for duplicated button names; the owner said all tests are fixed together.
+- Tests (see 7.1): `Card` / `CardButtons` (shared state, single call on double tap; top bar only on right page + phone + big card + clickable action, never on the left page, desktop, small cards, lock-only or (i)-only; suffixed ids), `mobileView` hook. The phone-mocked suites were fixed for duplicated button names.
 - Risk: touches right-page cards that 6.11 changes.
+
+### 6.15 react-game — phone page focus (1.16.0)
+Built in 1.16.0, waiting for owner's test (analysed and approved by the owner). No backend, API, OpenAPI, DB or Robot change.
+- **Goal:** on phones the left page is shown above the right one; when the right page holds a card with a page arrow, the left page is hidden so the player sees only that card.
+- **Scope:** phones only (`MOBILE_MQ`); tablets and desktop unaffected. All books: game, start-match, player page, end game, error pages.
+- **Flag:** new env key `VITE_PHONE_PAGE_FOCUS`, **active by default**, also when missing (only an explicit false turns it off). Parsed by `readPhonePageFocus(env)` in `constants/features.js` (`parseFlag(value, true)`; `false`, `0`, `off`, `no` turn it off), exported as `PHONE_PAGE_FOCUS`, and added to the react-game `code/frontend/react-game/.env.example`. `Book` also takes a per-book prop `pageFocus` (default `PHONE_PAGE_FOCUS`), like `showBookmarks`. It is not in the player Preferences: no privacy or cookie text change and the `pathsgames.preferences` storage list is untouched.
+- **Rule:** when the right page holds a page-variant card (`variant="page"`) with ANY page arrow (back `onClose` or forward `onForward`, e.g. chained news), the left page is hidden. It comes back automatically when no such card remains (back, an action whose answer replaces the card, tab or route change). A tap alone does not reveal it; inner controls (pills, tip, links, (i)) never count.
+- **Scroll:** when the left page hides and when it comes back the screen goes to the very top (`scrollBookToTop`; `scrollMobileIntoView` lands at the top while focused).
+- **Exception:** on the start-match page, while the antibot is checking or in error, the left story card (Turnstile widget, or error and retry) is never hidden.
+- **Built:**
+  - `components/book/PageFocus.js` (new): `PageFocusContext` (null outside a Book), `usePageFocus(active)` and `usePageFocusBlock(active)` (both register in a layout effect) and the component `<PageFocusBlock active>`.
+  - `Card.jsx`: new prop `pageFocus = true`; registers when `pageFocus && isPage && side === 'right' && (onClose || onForward)` (side from `PageSide`, 6.14).
+  - `Book.jsx`: counts focus and block registrations; the provider wraps `BookPages`; `solo = pageFocus && focus > 0 && blocks === 0 && !chapter` sets the class `book-wrapper--solo`; every change of `solo` calls `scrollBookToTop()`. The class is set on every screen size, only the phone CSS uses it.
+  - `features/gameplay/js/mobileView.js`: `scrollMobileIntoView` lands at the very top inside `.book-wrapper--solo`.
+  - `StartMatchFlow.jsx`: `<PageFocusBlock active={gate.phase !== 'ready'} />` in the left page, so the left page is never hidden while the antibot checks or fails.
+  - `styles/mobile.css` (phone media query only): `.book-wrapper--solo > .book-page-left` is absolute, inset 0, `visibility:hidden`, `overflow:hidden`, no pointer events (never `display:none`, iframes keep running); the right page gets 12px rounding and 0.5rem top and bottom borders.
+- **Deviations from the analysis (approved):** (1) the react-game `.env.example` got `VITE_PHONE_PAGE_FOCUS=true` with a comment line; (2) `LocationCard.jsx` opts out with `pageFocus={false}`: the map's right page shows the current location card with a forward "enter" arrow, and under the "any arrow" rule it would hide the map on phones.
+- Risks: see section 8.
 
 ## 7. Tests
 
@@ -280,16 +303,17 @@ Analysed with the owner, **not developed yet**. No backend change.
   - forward and back with a mocked `Element.animate` (layers added and removed, scroll locked and restored); the plain path in jsdom;
   - landing: page top when the left page changed, right page top otherwise; `data-tip` stripped from the snapshot.
 - One-tree books (part A, developed with 6.3): tests of `GameBook`, the player page, the story set-up, `StartMatchFlow` (one Turnstile), `EndGameBook` and `PolicyBook` are rewritten without `.book-mobile-layout`. `GameBookMobile.test.jsx`, `StartBookMobile.test.jsx` and `GuestUserModalMobile.test.jsx` are removed or rewritten. `Book.test.jsx`: one home tab (no mobile copy), last of the merged row, both rows inside one `.book-bookmarks-row`. The Card suites (`Card`, `CardVariants`, `CardButtons`, `CardCreditsBar`, `BonusBadgeList`) stay green with every test id.
-- **To do (6.11), Vitest, coverage > 96% of new code.** Update: `StartBook*`, `StartMatch*` (Flow, Page, RateLimited, LoginCard, TurnstileRetry, FlowCoverage), `StoryPage`, `routes`, `bookSwap`, `RouteBook`, `HomePage`, `HomeResumeDirect`, `GamePage`, `TutorialButton`, `Navbar*`, `PagesCoverage`, `Step42AlphaLaunch`, `LoadingCard`, `MatchLogCard`, `useAntibot`. Cover:
-  - routes: `/story/:id` redirects to `/start-match/:id`; Play, tutorial and `GamePage` redirect target `/start-match/:id`; direct load fetches the detail, no redirect; `bookSwap` ranks.
-  - cards: the 7 cards in order; Change / (i) / single option; stats card without labels, its (i) opens the full attributes; the three login variants; Login shows the Google button on the left and closes on success; terms toggle.
-  - Start: hidden while the antibot checks, "Locked" on antibot error and without terms, active when ready.
-  - antibot text in the left card; the widget stays mounted under a preview and the login page; error plus retry.
-  - Back arrow: closes the picker, goes Home in confirm phase, hidden after Start.
-  - after Start: the 7 cards keep their keys, locked with "Starting" and spinner, lock icon on error; the 3 phase cards appended; scroll of the active phase (smooth, `auto` with reduced motion, skipped while the turn is busy).
-  - retry per phase: creating (fresh antibot), joining (`ALREADY_JOINED` = success, no antibot), running (`MATCH_NOT_STARTABLE` = success); `ACTIVE_MATCH_ALREADY_EXISTS` message; `match-retry` test id.
-  - language change after Start: no reload, no reset; loading page only on the first load.
-- **To do (6.12, 6.13, 6.14), Vitest, coverage > 96% of new code:** `mobileTurn`, `BookPages`, `GameBookTurns` (phone cases), `RouteBook`, `bookSwap`, `useGameplayResultsPlay` (6.12); `PreferencesCards` and EN/IT parity without `preferences.intro` (6.13); `Card`, `CardButtons`, `mobileView` hook, plus the phone-mocked suites fixed for duplicated button names (6.14). Details in each section.
+- **Built in 1.16.0 (6.11-6.14), Vitest:** 196 files, 2334 passed, 0 failed, 3 skipped; build OK. `mobileTurn.js` and `bookSwap.js` at 100% coverage.
+  - New suites: `StartMatchLoadout`, `CardTopButtons`, `loadoutConfig`, `useMatchStart`, `AttributesTip`, and the fixture `fixtures/startMatch.js`. `StartBook.test` and `StartBookCoverage.test` are deleted (their cases moved).
+  - Updated: `StartMatch*`, `StoryPage`, `routes`, `bookSwap`, `RouteBook`, `HomePage`, `HomeResumeDirect`, `GamePage`, `TutorialButton`, `Navbar*`, `PagesCoverage`, `LoadingCard`, `useAntibot`, `mobileTurn`, `BookPages`, `GameBookTurns`, `DealtList`, `StartMatchFlowCoverage`, `MobileView`, `PreferencesCards`, `Card`, `CardButtons`; EN/IT key parity without `preferences.intro`.
+  - Covered (6.11): `/story/:id` redirect and the new Play targets; the 7 cards, Change / (i) / single option, the three login variants, terms toggle; Start hidden, "Locked" on antibot error and without terms; antibot text in the left card, widget kept mounted; Back arrow; "Starting" cards, phase scroll; retry per phase (`ALREADY_JOINED`, `MATCH_NOT_STARTABLE`, `ACTIVE_MATCH_ALREADY_EXISTS`, `match-retry`); quiet reload on a language change before Start, none after.
+  - Covered (6.11): Character card badges (all non-zero attributes, no trait cost), icon-only (i), Attributes tip only for `bonuses`; deal clip layer (`DealtList`).
+  - Covered (6.12-6.14): phone fade in `full` mode, shuffle in `simple`, plays that do not move on phones; "Over" pill and no intro; top button bar rules (`-top` ids, shared single call, `useMobileViewport`). Desktop-only hidden badge labels (6.13) are CSS only and not unit-tested.
+  - No backend, OpenAPI, DB or Robot change; Robot not run. The owner's test list is in `test/Step16_MobileBookAndPreferences.md`.
+- **Built (1.16.0, 6.15), Vitest:**
+  - New `PageFocus.test.jsx` (18): `usePageFocus` / `usePageFocusBlock` register and unregister; `PageFocusBlock`; flag parsing (missing or empty = active, `false`/`0`/`off`/`no` = off); `Card` registers only for `isPage` + right side + (`onClose` or `onForward`) and `pageFocus`; `Book` `book-wrapper--solo` rules (removed at zero, absent under a policy chapter, while blocked, or with the flag or prop off); `scrollBookToTop` on each change; `scrollMobileIntoView` lands at the top while focused.
+  - New `PageFocusBooks.test.jsx` (8, real `Book` + `Card`): game previews, close card, chained forward-only news, map node and map location card excluded, error page, start-match detail blocked while the antibot checks or fails, Turnstile stays mounted, story-not-found error.
+  - Full Vitest: 198 files, 2360 passed, 0 failed, 3 skipped; build OK. New code 100% covered (`PageFocus.js`, `Book.jsx`, `mobileView.js`, `LocationCard.jsx`; all new lines in `Card.jsx`, `features.js`, `StartMatchFlow.jsx`). CSS is not unit-tested.
 - `cookieConsent.test.js`: the new key in both languages, `REVISION` still 2. `policyPages.test.js` stays green. EN/IT key parity of `preferences.*`.
 
 ### 7.2 Robot and manual checks
@@ -301,16 +325,25 @@ Analysed with the owner, **not developed yet**. No backend change.
   - a long press on a pill and on the home tab shows the tooltip and opens nothing; a tap opens the tab;
   - no stuck hover after a tap; vibration on Android only;
   - preferences survive a reload; reduced motion switched on in the OS.
-- **To do (6.11), manual checks by the owner:** Play on the Home opens the single page with the 7 cards; Change / (i) on class, character, trait, difficulty; Login on card 5 shows the Google button on the left and the card becomes "Logged"; Start hidden while the antibot checks, locked without terms; the Back arrow goes Home and disappears after Start; after Start the cards show "Starting" and the active phase scrolls into view (desktop and phone); a forced failure shows ⚠ "Failed" with Retry, the error text on the left, and the retry resumes from the failed phase; a language change after Start does not reset anything; direct load of `/start-match/:id` and the old `/story/:id` link work; Start turns the page into the game and Back lands on the Home.
-- **To do (6.12, 6.13, 6.14), manual checks by the owner:** on a phone in `full` mode every page change shrinks, turns and grows (tabs, lists, a play that moves, Do without movement, Sleep, a choice, item use and training turning back, start-match → play); `simple` mode still shuffles; reduced motion or turns off show no copies; no slowdown or image pop-in on a low-end phone. Preferences: desktop small card shows icon and value only (tooltip kept), tablet and phone keep labels; the editor has no intro, darker row names, "Over" pill, buttons on the label's row on desktop and tablet, S / M / L on tablet. Phone right-page big cards show a second button bar under the title only with a clickable action, one spinner and one API call on double tap, none on the left page, desktop, small cards or lock-only / (i)-only cards.
+- **Waiting for owner's test (6.11), manual checks:** Play on the Home opens the single page with the 7 cards; Change / (i) on class, character, trait, difficulty; Login on card 5 shows the Google button on the left and the card becomes "Logged"; Start hidden while the antibot checks, "Locked" without terms (tooltip "Accept the terms first"); the Back arrow goes Home and disappears after Start; after Start the cards show "Starting" and the active phase scrolls into view (desktop and phone); a forced failure shows ⚠ "Failed" with Retry, the seven cards show a lock and "Locked", the error text on the left, and the retry resumes from the failed phase; a language change before Start reloads the story quietly and keeps the choices, after Start nothing resets; direct load of `/start-match/:id` and the old `/story/:id` link work; Start turns the page into the game and Back lands on the Home.
+- **Waiting for owner's test (6.12, 6.13, 6.14), manual checks:** on a phone in `full` mode every page change is a fade of the old page over the new one (tabs, lists, a play that moves, Do without movement, Sleep, a choice, item use, start-match → play), with no shrink or turn; a book change still shrinks and slides; `simple` mode still shuffles; reduced motion or turns off show no copies; no slowdown or image pop-in on a low-end phone. Preferences: desktop small card shows icon and value only (tooltip kept), tablet and phone keep labels; the editor has no intro, darker row names, "Over" pill, buttons on the label's row on desktop and tablet, S / M / L on tablet. Phone right-page big cards show a second button bar under the title only with a clickable action, one spinner and one API call on double tap, none on the left page, desktop, small cards or lock-only / (i)-only cards.
+- **Waiting for owner's test (1.16.0 refinements), manual checks:** (6.11) the Character card shows every non-zero attribute without trait cost badges, with bigger badges and a small icon-only (i); its Attributes page opens with the tip text and no other page shows that tip. (Deal) on desktop and tablet a card half hidden at the list edge flies under the book and the table and is never seen whole over the book; phones deal inside the page as before. (Width) on a desktop ≥ 1121 px the book is wider (up to 1360px); tablets and phones unchanged; between about 1121 and 1700 px the table piles sit partly under the cover (accepted).
+- **Waiting for owner's test (1.16.0, 6.15), manual checks on phones (390 px, 320 px, landscape):** open a card with a back arrow (event, news, item, character) and the left page disappears with the screen at the top; a forward arrow (chained news) keeps it hidden until the last back; it returns, screen at the top, after back, after an action that replaces the card, and after a tab or route change; a tap alone and the pills, tip, links and (i) do not bring it back; start-match: the Turnstile card and the error with retry stay visible while the antibot checks or fails; player page, end game and error pages behave the same; the right page has full rounding and no gap; with `VITE_PHONE_PAGE_FOCUS=false` nothing hides; the map's location card with the "enter" arrow does not hide the map; tablet and desktop unchanged; iframes on the hidden page keep running.
 
 ## 8. Doubts
 
 No open doubts. **Part 6.11 (single start-match page, 1.16.0):** all doubts answered by the owner: one page `/start-match/:id` with `/story/:id` kept as a redirect; 7 cards (story, gameType and bonuses1 removed; stats card with unlabeled badges hosts Start); Start hidden while the antibot checks, locked on error or without terms; antibot inside the left card text with the widget always mounted; login only on demand on the left page; Back arrow Home, hidden after Start; cards stay locked with spinner after Start and the phases are appended with auto-scroll; Retry on the failed phase card with error text on the left, resuming from the failed phase (`ALREADY_JOINED` / `MATCH_NOT_STARTABLE` = success); no reload on language change; `/start-match` → `/play` stays a page turn. The owner accepted all seven recommendations (development order, status card, landing, theme and size, animation rows, columns, language buttons); they are recorded in sections 1, 3 and 6. Built in 1.14.0, waiting for owner's test: part A with step 15, part B after it; phone scroll jumps use `behavior: 'instant'` (the page-wide smooth scroll made the turn land wrongly); the language buttons are only in the Preferences editor, and `SHOW_MOBILE_CARD_CHARACTERISTICS` defaults to false. Later decisions (home tab pinned at the end of the row, long-press tooltip on the pills, vertical book graphics, card components and sizes kept, no table pile on phones, Deck row) are in 3, 6.3, 6.4 and 6.9.
 
-**Parts 6.12, 6.13, 6.14 (1.16.0):** all doubts answered by the owner: (A1) two turn modes on phones, `full` = shrink turn, `simple` = today's shuffle; (A2) plays that do not move turn on phones, desktop keeps the fade; (A3) same existing shrink factor and timings, no new parameter; (B4) tablet shortening as in 6.13 (two-line names, smaller pills, S / M / L), desktop keeps full labels; (C5) the top bar appears only with a clickable action.
+**Parts 6.12, 6.13, 6.14 (1.16.0):** all doubts answered by the owner: (A1) two turn modes on phones, `full` = page change, `simple` = today's shuffle; (A2) plays that do not move change the page on phones too, desktop keeps the fade; (A3) no new parameter; (B4) tablet shortening as in 6.13 (two-line names, smaller pills, S / M / L), desktop keeps full labels; (C5) the top bar appears only with a clickable action.
 - Answered: (6) in `simple` mode phones keep the shuffle, so plays still show only a fade there (the light mode); `full` stays the default (`VITE_ANIM_TURN_MODE=full`, `parseTurnMode`).
+- Decided by the owner after the first 1.16.0 build (6.12): the shrink → turn → grow turn is replaced by a fade of the old page over the new one on phones in `full` mode; the book change is unchanged. Also decided: the Character card shows all non-zero attributes without trait cost, with bigger badges and an icon-only (i) (6.11); the Attributes page has the `tips.bonuses` tip (6.10); a deal flight from the table pile is clipped to the list's visible window and passes under the book (`.deal-clip`, `useDeal.js`; threshold stays 0.2); the desktop book max width grows from 1080px to 1360px from 1121 px (`book.css`).
 - Answered: (7) development order in one step 16 pass: 6.11 single start-match page, then 6.12, 6.13, 6.14, with all tests fixed together at the end.
+- Decided by the owner after development (6.11): (a) after a phase error the seven cards show a lock and the label "Locked" (`book.locked`); (b) with the terms not accepted, Start shows "Locked" too, with the tooltip "Accept the terms first"; (c) a language change before Start reloads the story quietly (no loading page, widget kept) and keeps the player's choices, after Start there is no reload.
+
+**Part 6.15 (phone page focus, 1.16.0):** analysed and approved by the owner; built, waiting for owner's test.
+- Decided: phones only; flag `VITE_PHONE_PAGE_FOCUS` active by default and by omission, not a player preference (no privacy or cookie text change); any page arrow (back or forward) on a right-page page card hides the left page; it returns when none remains; a tap alone never reveals it; inner controls never count; the screen goes to the top on hide and on return; all books, except the start-match left story card while the antibot checks or fails; the left page stays mounted (`visibility:hidden`); no backend, OpenAPI, DB or Robot change.
+- Accepted risks: the left page disappears without animation and the screen jumps to the top; context is lost (the event card is hidden during option previews; the new location is hidden under news until the last back); CSS is checked only by hand on phones (390 / 320 px, landscape).
+- Decided during development: `LocationCard` opts out of page focus (`pageFocus={false}`). The map's right page shows the current location card with a forward "enter" arrow; under the "any arrow" rule the map (left page) would be hidden on phones. The map node card (selected node) was already excluded.
 
 > Owner's decision, November 26, 2026 (1.15.0): the phone sticky pills row (6.4) became icon-only tabs on the book's top edge, with the home tab under its bottom-right corner and `--book-pills-h` removed ([Step 15](./Step15_PlayAndPageTurn.md) section 9 point 3); the preferences editor has a new "Book cover" row (`anim.cover`, env `VITE_ANIM_COVER`).
 
@@ -322,7 +355,7 @@ No open doubts. **Part 6.11 (single start-match page, 1.16.0):** all doubts answ
   | 1.13.0 | Phone book, preferences, deck setting and bookmark note | November 24, 2026 |
   | 1.14.0 | Developed; waiting for owner's test | November 25, 2026 |
   | 1.15.0 | Phone tabs on book edges; book cover preference | November 26, 2026 |
-  | 1.16.0 | Single start page, phone page turn, preferences fixes analysed | November 30, 2026 |
+  | 1.16.0 | Single start page, phone page fade, preferences fixes, page focus | November 30, 2026 |
 
 - **Last Updated**: November 30, 2026 (v1.16.0)
 

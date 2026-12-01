@@ -83,11 +83,11 @@ describe('HomePage — Resume without the player modal (VITE_RESUME_WITHOUT_MODA
     expect(mockNavigate).not.toHaveBeenCalled()
   })
 
-  it('opens the story page when there is nothing to resume', async () => {
+  it('v1.16.0 — opens the start page when there is nothing to resume', async () => {
     listMatches.mockResolvedValue([{ uuid: 'm4', storyUuid: 's1', status: 'ENDED' }])
     render(<MemoryRouter><HomePage /></MemoryRouter>)
     fireEvent.click(await screen.findByText('Forest Path'))
-    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/story/s1', { state: { story: STORY_A } }))
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/start-match/s1', { state: { story: STORY_A } }))
     expect(mockOpenPlayerPage).not.toHaveBeenCalled()
   })
 })

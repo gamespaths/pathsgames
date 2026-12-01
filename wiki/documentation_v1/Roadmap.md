@@ -43,7 +43,7 @@ Shared references for this version: [Game Rules](../GameRules.md),
 | 13 | [Book layout without modals](./Step13_BookLayoutWithoutModals.md) | ✅ | In-flow books, `/player` and `/story` routes, policy chapter, navbar close button. |
 | 14 | [Home book and card faces](./Step14_HomeBookAndCardFaces.md) | ✅ | Home as a book, card backs, deal animation settings. |
 | 15 | [Play and page turn](./Step15_PlayAndPageTurn.md) | ✅ | Card play flight, page turns, book change between routes, bookmarks per screen, played pile, deal copy. |
-| 16 | [Mobile book and preferences](./Step16_MobileBookAndPreferences.md) | 🔧 | Developed 1.15.0, waiting for owner's test: one book tree, vertical phone book, player preferences; 1.16.0 to do: single start-match page, phone shrink turn, preferences fixes, top card buttons. |
+| 16 | [Mobile book and preferences](./Step16_MobileBookAndPreferences.md) | 🔧 | Developed 1.15.0, waiting for owner's test: one book tree, vertical phone book, player preferences; 1.16.0 built, waiting for owner's test: single start-match page, phone page fade, preferences fixes, top card buttons, phone page focus. |
 
 
 

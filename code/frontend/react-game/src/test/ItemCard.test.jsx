@@ -420,6 +420,14 @@ describe('ItemCard', () => {
       expect(capturedProps.actionListClass).toBe('display-grid2')
     })
 
+    it('v1.16.0 — too few units with the bin: only the (i) and the bin (item-too-few-row hides the lock word and icon)', () => {
+      render(<ItemCard item={{ ...ITEM, amount: 1, amountUse: 2 }} story={STORY} onPreview={vi.fn()} playerStats={OVER} />)
+      expect(capturedProps.locked).toBe(true)
+      expect(capturedProps.lockInfo).toBe('game.item.reason.ITEM_NOT_ENOUGH')
+      expect(capturedProps.actionsList).toHaveLength(1)
+      expect(capturedProps.actionListClass).toBe('item-too-few-row')
+    })
+
     it('takes the word "use" off the (i) to make room for the bin', () => {
       render(<ItemCard item={ITEM} story={STORY} onPreview={vi.fn()} playerStats={OVER} />)
       // The label is hidden, not removed: it stays the preview button's aria-label.

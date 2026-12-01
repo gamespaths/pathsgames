@@ -94,7 +94,9 @@
 }
 /* v1.15.0 — from the table deck the flight runs on a fixed copy on <body> (the page clipped it): the card waits hidden. */
 .pg-card[data-deal="flying"][data-deal-copy] { opacity: 0; animation: none; }
-body > .pg-card.deal-copy { position: fixed; z-index: 1600; margin: 0; max-width: none; pointer-events: none; transition: none; }
+body > .pg-card.deal-copy, .deal-clip > .pg-card.deal-copy { position: fixed; z-index: 1600; margin: 0; max-width: none; pointer-events: none; transition: none; }
+/* v1.16.0 — the flight's layer: clipped (useDeal) to its list window, under the book and the table around it. */
+.deal-clip { position: fixed; inset: 0; z-index: 1600; pointer-events: none; }
 /* The list's own slide-in would fight the deal. */
 .pg-dealt[data-deal-list="on"] { animation: none; }
 /* A dealt list never clips (a short one cut the flight and the hover shadow): its scrolling parent does. */

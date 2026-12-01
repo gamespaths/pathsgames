@@ -2,11 +2,51 @@ import { DONE, canAnimate, cleanClone, handleOf, px } from './pageTurn'
 import { setMobileTurnBusy } from '@/features/gameplay/js/mobileView'
 
 /* mobileTurn — step 16: the phone page change. The visible slice of the book is copied on a fixed sheet on <body>;
-   the scroll jumps under it. v1.15.0: no page turn, its cards spin into the page deck while the rest fades (shuffle). */
+   the scroll jumps under it. v1.15.0: the shuffle (`simple` since v1.16.0); v1.16.0 `full`: the old page fades out. */
 
 // Cards of the copy that get their own delay: the ninth leaves with the eighth.
 export const GATHER_MAX_STAGGER = 8
 const GATHER_EASE = 'cubic-bezier(.5,.05,.6,1)'
+// v1.15.0 — the closed book's scale while it slides (the phone book change: bookSwap imports it with the helpers below).
+export const SWAP_SMALL = 0.62
+export const PERSPECTIVE = 'perspective(1400px)'
+export const ZOOM_EASE = 'ease-in-out'
+// The grow back settles with a light overshoot.
+export const GROW_EASE = 'cubic-bezier(.3,1.35,.6,1)'
+
+/** A fixed sheet hinged on its left edge (`.m-sheet` origin): moved by `x`, its scale `s` re-centred, turned by `deg`. */
+export function hingePose(width, x, s, deg = 0) {
+  return { transform: `${PERSPECTIVE} translateX(calc(${x} + ${((1 - s) * width) / 2}px)) scale(${s}) rotateY(${deg}deg)` }
+}
+
+/** A run of phases: `step(animations)` waits for them (false once stopped); `end()` stops, cleans up once, settles. */
+export function phaseRun(cleanup) {
+  let over = false
+  let settle
+  const finished = new Promise(resolve => { settle = resolve })
+  const live = new Set()
+  const end = () => {
+    if (over) return
+    over = true
+    live.forEach(a => { try { a.cancel() } catch { /* gone with its element */ } })
+    live.clear()
+    cleanup()
+    settle()
+  }
+  return {
+    finished,
+    finish: end,
+    end,
+    async step(animations) {
+      if (over) return false
+      const list = animations.filter(Boolean)
+      list.forEach(a => live.add(a))
+      await Promise.all(list.map(a => a.finished)).catch(() => {})
+      list.forEach(a => live.delete(a))
+      return !over
+    },
+  }
+}
 
 /** The top of the free screen: under the sticky navbar (step 15: the tabs stand on the book, outside the slice). */
 export function viewTop() {
@@ -24,6 +64,27 @@ export function visibleSlice(bookEl) {
   const right = Math.min(book.right, window.innerWidth)
   if (bottom <= top || right <= left) return null
   return { left, top, width: right - left, height: bottom - top, book }
+}
+
+/** Phones: the visible part of the book under the navbar, the tabs over its cover included (v1.16.0: from bookSwap). */
+export function swapSlice(bookEl) {
+  if (!bookEl) return null
+  const book = bookEl.getBoundingClientRect()
+  let top = book.top
+  let bottom = book.bottom
+  bookEl.querySelectorAll(':scope > .book-bookmarks-row > .book-bookmarks').forEach(group => {
+    const r = group.getBoundingClientRect()
+    if (r.height > 0) {
+      top = Math.min(top, r.top)
+      bottom = Math.max(bottom, r.bottom)
+    }
+  })
+  const from = Math.max(top, viewTop())
+  const to = Math.min(bottom, window.innerHeight)
+  const left = Math.max(book.left, 0)
+  const right = Math.min(book.right, window.innerWidth)
+  if (to <= from || right <= left) return null
+  return { left, top: from, width: right - left, height: to - from, book }
 }
 
 /** A copy of the whole book cut to `slice`, on a fixed sheet: no id, test id, tooltip or iframe; hidden and inert. */
@@ -61,9 +122,11 @@ function addLayer(shot, el) {
   return el
 }
 
+/** A sheet of `slice` on <body>, on top. */
 function addSheet(shot, bookEl, slice) {
   const { sheet, scrolls } = sheetOf(bookEl, slice)
-  addLayer(shot, sheet)
+  document.body.appendChild(sheet)
+  shot.layers.push(sheet)
   scrolls.forEach(({ el, top, left }) => { el.scrollTop = top; el.scrollLeft = left })
   return sheet
 }
@@ -92,7 +155,7 @@ function snapshot(bookEl, request = 'forward') {
   shot.dispose = () => release(shot)
   document.documentElement.classList.add('is-turning')
   setMobileTurnBusy(true)
-  addLayer(shot, layerEl('m-blocker'))
+  shot.blocker = addLayer(shot, layerEl('m-blocker'))
   shot.slice = visibleSlice(bookEl)
   if (shot.slice) shot.sheet = addSheet(shot, bookEl, shot.slice)
   return shot
@@ -175,7 +238,7 @@ function runShuffle(shot, bookEl, direction, timings) {
   return handleOf([...leaving, ...arriving], shot.dispose)
 }
 
-/** A held copy released with a fade (a play that did not move): the jump to the top under it, then it fades out. */
+/** The old page's copy fades out over the new page (`full`; `simple`: a play that did not move), after the jump to the top. */
 function runFade(shot, timings) {
   land()
   if (!shot.sheet || !canAnimate(shot.sheet)) {
@@ -187,10 +250,10 @@ function runFade(shot, timings) {
   return handleOf([anim], shot.dispose)
 }
 
-/** After the commit; v1.15.0: phones shuffle in both turn modes, the fade direction keeps the copy's fade. */
-function run({ snapshot: shot, bookEl, direction, timings }) {
+/** After the commit. v1.16.0: `full` fades every phone change (the old page out); `simple` shuffles, a still play fades. */
+function run({ snapshot: shot, bookEl, direction, timings, turnMode }) {
   if (!shot) return DONE
-  if (direction === 'fade') return runFade(shot, timings)
+  if (turnMode !== 'simple' || direction === 'fade') return runFade(shot, timings)
   return runShuffle(shot, bookEl, direction, timings)
 }
 

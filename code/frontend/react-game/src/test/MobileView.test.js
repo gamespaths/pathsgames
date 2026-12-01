@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
+import { act, renderHook } from '@testing-library/react'
 import {
-  MOBILE_MQ, SIDE_TABS_MQ, isMobileViewport, isSideTabsViewport, scrollMobileIntoView, scrollBookToTop,
-  setMobileTurnBusy, mobileTurnBusy,
+  MOBILE_MQ, SIDE_TABS_MQ, TABLET_MQ, isMobileViewport, isSideTabsViewport, scrollMobileIntoView, scrollBookToTop,
+  setMobileTurnBusy, mobileTurnBusy, useMediaQuery, useMobileViewport,
 } from '@/features/gameplay/js/mobileView'
 
 describe('mobileView — when the stacked mobile layout is on', () => {
@@ -101,5 +102,49 @@ describe('mobileView v1.13.0 — the document scrolls, not .book-overlay', () =>
     expect(mobileTurnBusy()).toBe(false)
     scrollMobileIntoView('.book-page-right')
     expect(scrollIntoView).toHaveBeenCalledOnce()
+  })
+})
+
+describe('mobileView — v1.16.0 live media-query hooks', () => {
+  afterEach(() => { delete window.matchMedia })
+
+  it('TABLET_MQ is the 768–1120 px band', () => {
+    expect(TABLET_MQ).toBe('(min-width: 768px) and (max-width: 1120px)')
+  })
+
+  it('useMediaQuery follows the change event, and stops listening on unmount', () => {
+    let listener = null
+    const remove = vi.fn()
+    window.matchMedia = vi.fn(() => ({ matches: false, addEventListener: (_, fn) => { listener = fn }, removeEventListener: remove }))
+    const { result, unmount } = renderHook(() => useMediaQuery('(x)'))
+    expect(result.current).toBe(false)
+    act(() => { listener({ matches: true }) })
+    expect(result.current).toBe(true)
+    unmount()
+    expect(remove).toHaveBeenCalledWith('change', listener)
+  })
+
+  it('the old addListener API, a bare { matches } and no matchMedia at all', () => {
+    let listener = null
+    const removeListener = vi.fn()
+    window.matchMedia = vi.fn(() => ({ matches: true, addListener: fn => { listener = fn }, removeListener }))
+    const old = renderHook(() => useMediaQuery('(x)'))
+    expect(old.result.current).toBe(true)
+    act(() => { listener({ matches: false }) })
+    expect(old.result.current).toBe(false)
+    old.unmount()
+    expect(removeListener).toHaveBeenCalledWith(listener)
+    window.matchMedia = vi.fn(() => ({ matches: true }))
+    expect(renderHook(() => useMediaQuery('(x)')).result.current).toBe(true)
+    window.matchMedia = vi.fn(() => null)
+    expect(renderHook(() => useMediaQuery('(x)')).result.current).toBe(false)
+    delete window.matchMedia
+    expect(renderHook(() => useMediaQuery('(x)')).result.current).toBe(false)
+  })
+
+  it('useMobileViewport asks MOBILE_MQ', () => {
+    window.matchMedia = vi.fn(q => ({ matches: q === MOBILE_MQ }))
+    expect(renderHook(() => useMobileViewport()).result.current).toBe(true)
+    expect(window.matchMedia).toHaveBeenCalledWith(MOBILE_MQ)
   })
 })

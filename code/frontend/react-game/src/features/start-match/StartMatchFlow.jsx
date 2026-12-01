@@ -1,113 +1,116 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useState, useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/i18n/context'
 import { useGuestUser } from '@/features/guest-user/GuestUserContext'
 import usePlayerPage from '@/features/guest-user/usePlayerPage'
 import GoogleSignInButton from '@/features/guest-user/GoogleSignInButton'
 import { authErrorText } from '@/features/guest-user/UserAccountPanel'
 import { usePolicyBook } from '@/context/PolicyBookContext'
+import { useAnimationSettings } from '@/context/AnimationContext'
 import Book from '@/components/book/Book'
+import { PageFocusBlock } from '@/components/book/PageFocus'
 import Card from '@/components/layout/Card'
-import TurnstileWidget from '@/components/ui/TurnstileWidget'
-import useAntibot, { useAntibotSuccess } from '@/hooks/useAntibot'
-import AntibotSuccess from '@/components/ui/AntibotSuccess'
-import { TURNSTILE_APPEARANCE } from '@/utils/turnstile'
-import { isRateLimited, rateLimitMessage, retryAfterSeconds } from '@/utils/rateLimit'
-import { buildCharacterAttributesCard, buildGameTypeCard, buildGoogleLoginCard, buildLoginCard, buildPhaseCard, buildStatisticsCard, buildTermsCard } from '@/utils/loadoutCards'
-import { createMatch, joinMatch, startMatch } from '@/api/matches'
-import MatchStatus from './MatchStatus'
-import { buildConfigStatistics } from '@/utils/bonusStats'
-import { traitBudgetItems } from '@/utils/traitBudget'
-import { scrollBookToTop } from '@/features/gameplay/js/mobileView'
+import LoadingCard from '@/components/layout/LoadingCard'
+import ErrorCard from '@/components/layout/ErrorCard'
 import DealtList from '@/components/layout/DealtList'
 import FadeIn, { previewKey } from '@/components/layout/FadeIn'
+import TurnstileWidget from '@/components/ui/TurnstileWidget'
+import AntibotSuccess from '@/components/ui/AntibotSuccess'
+import useAntibot, { useAntibotSuccess } from '@/hooks/useAntibot'
 import useBookTurn from '@/hooks/useBookTurn'
+import { TURNSTILE_APPEARANCE } from '@/utils/turnstile'
+import { getStoryDetail } from '@/api/stories'
+import {
+  buildCharacterAttributesCard, buildErrorCard, buildGoogleLoginCard, buildLoginCard, buildPhaseCard,
+  buildStatisticsCard, buildTermsCard,
+} from '@/utils/loadoutCards'
+import { buildConfigStatistics, getNonZeroStats } from '@/utils/bonusStats'
+import { traitBudgetItems, traitCostItems } from '@/utils/traitBudget'
+import { mobileTurnBusy, scrollBookToTop } from '@/features/gameplay/js/mobileView'
+import ConfigView from '@/features/start-book/ConfigView'
+import OptionPicker from '@/features/start-book/OptionPicker'
+import { getOptionsForType, selectedEntityForType } from '@/features/start-book/startBookOptions'
+import { applyOptionChoice, buildInitialConfig, remapConfig } from '@/features/start-book/loadoutConfig'
+import useMatchStart, { PHASES, activePhaseIndex } from './useMatchStart'
 
-/**
- * StartMatchFlow — the single match-setup surface, reached from the start book's
- * "Start". A book (story card left, the fixed gameType / login / terms
- * cards right) with the status area pinned to the page bottom, driving the
- * setup phases:
- *   1. antibot — Cloudflare Turnstile (fresh token sent to the backend).
- *   2. confirm — accept terms, then Start (the action of the last bonuses card,
- *      locked until the gate passed). Single-player only for now; the future
- *      multiplayer JOIN/lobby plugs in here.
- *   3. starting — countdown, then create / join / start the match (one card each).
- *   4. created  — no card, no API call: enter the game at once.
- * Once Start is pressed the six cards give way to the story and the two statistics cards
- * (checked) and one card per API phase (creating / joining / running), each spinning while it
- * runs and checked once done; `created` has no card and enters the game at once.
- * Countdown length comes from `VITE_MATCH_START_DELAY` (seconds, default 20).
- * Step 15 — an (i) preview fades in on the left page (phones: the top card), with a back arrow; phases never turn.
- */
+/* StartMatchFlow — v1.16.0: the single start page (detail load, loadout picker, antibot, seven cards, Start); after
+   Start the seven stay locked ("Starting") and the three phase cards follow (useMatchStart). */
 
-const DEFAULT_DELAY_SECONDS = 20
-
-/** The phase cards, one per API call, in order; 'starting' counts down on the first one. */
-const PHASES = ['creating', 'joining', 'running']
-
-/** Index of the phase card the flow is on (-1 before Start; past the last once created). */
-function activePhaseIndex(phase) {
-  const i = PHASES.indexOf(phase)
-  if (i >= 0) return i
-  if (phase === 'starting') return 0
-  return phase === 'created' ? PHASES.length : -1
-}
-
-const PHASE_STATUS_ICON = {
+const PHASE_STATUS_ICON = Object.freeze({
   pending: 'fas fa-hourglass-half',
   inProgress: 'fas fa-spinner fa-spin',
   complete: 'fas fa-check',
   failed: 'fas fa-exclamation-triangle',
-}
+})
 
-/** Resolve the configured wait, falling back to the 20s default. */
-function delaySeconds() {
-  const raw = Number(import.meta.env.VITE_MATCH_START_DELAY)
-  return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_DELAY_SECONDS
-}
-
-export default function StartMatchFlow({ story, config, storyId }) {
+export default function StartMatchFlow({ storyId = null, story: hint = null }) {
   const navigate = useNavigate()
-  const location = useLocation()
-  const { t } = useTranslation()
+  const { t, lang } = useTranslation()
+  const anim = useAnimationSettings()
   const { openPolicyBook } = usePolicyBook()
   const { user, isGoogleUser, googleEnabled, authError } = useGuestUser()
   const { openPlayerPage } = usePlayerPage()
-  // Always challenge (cookie:false): the backend consumes a fresh single-use
-  // token on match creation.
+  // Always challenge (cookie:false): the backend consumes a fresh single-use token on match creation.
   const gate = useAntibot({ cookie: false })
-  // Step 15 — as on the Home: "Success! You are human." under the left card's text for 4 s after a passed check.
   const successShown = useAntibotSuccess(gate.phase)
-
-  // phase: 'confirm' → 'starting' → 'creating' → 'joining' → 'created' | 'error'
-  const [phase, setPhase] = useState('confirm')
-  const [termsAccepted, setTermsAccepted] = useState(true)
-  const [countdown, setCountdown] = useState(delaySeconds())
-  const [match, setMatch] = useState(null)
-  const [errorMsg, setErrorMsg] = useState('')
-  // The phase whose call failed: its card reads "failed", the ones before it stay done.
-  const [failedPhase, setFailedPhase] = useState(null)
-  const [preview,setPreview] = useState(false)
-  // Retry pending a fresh Turnstile token (the failed one is already burnt).
-  const [retryPending, setRetryPending] = useState(false)
-  // Read through a ref so an auto-refreshed token never restarts the countdown.
-  const tokenRef = useRef(gate.token)
-  useEffect(() => { tokenRef.current = gate.token }, [gate.token])
   const { pageKey, direction, turnTo } = useBookTurn()
+  const uuid = storyId ?? hint?.uuid ?? null
 
-  // The (i) lens: the card on the left page (phones: the top card, the screen back to the very top), faded in.
-  function handleSelectionPreview(card, entityType , lockedReason , statItemsToPageContent, loginPage = false) {
-    setPreview(card ? { card, entityType, lockedReason, statItemsToPageContent, loginPage } : null)
-    turnTo('fade')
-    if (card) scrollBookToTop()
-  }
-  function closePreview() {
-    setPreview(null)
-    turnTo('fade')
-  }
+  const [detail, setDetail] = useState(null)
+  const [loadingDetail, setLoadingDetail] = useState(true)
+  const [failed, setFailed] = useState(false)
+  const [config, setConfig] = useState(() => buildInitialConfig(hint))
+  const [selectionType, setSelectionType] = useState(null) // the picker on the right page
+  const [detailType, setDetailType] = useState(null) // a single option's detail on the right page
+  const [preview, setPreview] = useState(null) // { card, entity?, type, lockedReason?, statItemsToPageContent?, loginPage? }
+  const [termsAccepted, setTermsAccepted] = useState(true)
+  const activeStory = detail ?? hint
+  const flow = useMatchStart({ story: activeStory, config, user, gate, t })
+  const { phase, started } = flow
+  const startedRef = useRef(started)
+  startedRef.current = started
+  const loadedRef = useRef(false)
+  const rightRef = useRef(null)
 
-  // v1.8.0 — the Google login page is done once the guest became a Google user: back to the story page
+  // The detail: the loading page on the first load only; a language change remaps before Start, nothing after it.
+  useEffect(() => {
+    if (!uuid) {
+      setFailed(true)
+      setLoadingDetail(false)
+      return undefined
+    }
+    if (startedRef.current) return undefined
+    let cancelled = false
+    const first = !loadedRef.current
+    const apply = data => {
+      if (cancelled) return
+      if (!first) {
+        if (data && !startedRef.current) {
+          setDetail(data)
+          setConfig(prev => remapConfig(prev, data))
+        }
+        return
+      }
+      // The Home's summary is enough to start; a direct load has nothing to show.
+      const source = data ?? hint
+      if (!source) {
+        setFailed(true)
+        return
+      }
+      setDetail(source)
+      setConfig(buildInitialConfig(source))
+    }
+    getStoryDetail(uuid, lang)
+      .then(apply, () => apply(null))
+      .finally(() => {
+        if (cancelled) return
+        loadedRef.current = true
+        setLoadingDetail(false)
+      })
+    return () => { cancelled = true }
+  }, [uuid, lang]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // v1.8.0 — the Google login page is done once the guest became a Google user: the story card again.
   const loginPageOpen = Boolean(preview?.loginPage)
   useEffect(() => {
     if (!isGoogleUser || !loginPageOpen) return
@@ -115,322 +118,255 @@ export default function StartMatchFlow({ story, config, storyId }) {
     turnTo('fade')
   }, [isGoogleUser, loginPageOpen, turnTo])
 
-  // v1.13.0 — back to the story page with this loadout: one step back when it is the previous entry, else a replace.
-  const cameFromStory = Boolean(location.state?.fromStory)
-  const goBackToBook = useCallback(() => {
-    if (cameFromStory) navigate(-1)
-    else navigate(`/story/${storyId}`, { replace: true, state: { story, config } })
-  }, [navigate, cameFromStory, storyId, story, config])
-
-  // Drive a visible countdown for `seconds`, resolving when it reaches 0. Used
-  // to pace the creating → joining → running steps so each phase message is
-  // shown with its own countdown.
-  const waitWithCountdown = useCallback((seconds) => new Promise(resolve => {
-    let remaining = seconds
-    setCountdown(remaining)
-    const id = setInterval(() => {
-      remaining -= 1
-      setCountdown(remaining > 0 ? remaining : 0)
-      if (remaining <= 0) {
-        clearInterval(id)
-        resolve()
-      }
-    }, 1000)
-  }), [])
-
-  const runCreateMatch = useCallback(async () => {
-    let step = 'creating'
-    setPhase('creating')
-    try {
-      // The selected loadout is reused for both create (stored on the match)
-      // and the Step 21 join (instantiates the character from it).
-      // Step 23 — every selected trait is sent; the backend validates the
-      // class restrictions and the difficulty cost budgets.
-      const selectedTraits = Array.isArray(config.traits)
-        ? config.traits
-        : (config.trait ? [config.trait] : [])
-      const loadout = {
-        characterTemplateUuid: config.character?.uuid ?? null,
-        classUuid: config.class?.uuid ?? null,
-        traitUuids: selectedTraits.map(tr => tr?.uuid).filter(Boolean),
-      }
-      const payload = {
-        storyUuid: story.uuid,
-        difficultyUuid: config.difficulty?.uuid ?? null,
-        name: story.title ?? story.name ?? null,
-        ...loadout,
-        singlePlayer: 1,
-        turnstileToken: tokenRef.current,
-      }
-      const created = await createMatch(payload, user?.accessToken, user?.csrfToken)
-      setMatch(created)
-      await waitWithCountdown(delaySeconds())
-      // Step 21 — auto-join: materialise the character in the freshly created
-      // match before entering the game.
-      step = 'joining'
-      setPhase('joining')
-      await joinMatch(created.uuid, loadout, user?.accessToken)
-      await waitWithCountdown(delaySeconds())
-      // Step — transition the match CREATED → RUNNING so gameplay actions
-      // (sleep / pass-turn) are accepted; without this they 409 MATCH_NOT_RUNNING.
-      step = 'running'
-      setPhase('running')
-      await startMatch(created.uuid, user?.accessToken)
-      await waitWithCountdown(delaySeconds())
-      setPhase('created')
-    } catch (e) {
-      const apiError = e?.response?.data?.error
-      // v0.32.1 — the backend refuses a second match on a story the player is
-      // already playing. It is a rule, not a failure: say it in plain words
-      // instead of showing the raw error code.
-      // v0.41.0 — a 429 (per-IP or per-guest limit) reads as a sentence with the wait.
-      setErrorMsg(apiError === 'ACTIVE_MATCH_ALREADY_EXISTS'
-        ? t('startMatch.errorActiveMatch')
-        : isRateLimited(e)
-          ? rateLimitMessage(t, 'startMatch.errorRateLimited', retryAfterSeconds(e))
-          : (apiError || e?.message || ''))
-      setFailedPhase(step)
-      setPhase('error')
-    }
-  }, [story, config, user, waitWithCountdown, t])
-
-  // 'starting' counts down then creates the match; 'created' (no card, no API call) enters the game at once.
+  // Created: into the game, replacing this entry (Back from the game lands on the Home).
   useEffect(() => {
-    if (phase === 'created') {
-      // Replace: Back from the game lands on the story page, never on a spent start-match page.
-      navigate(`/play/${storyId}`, { replace: true, state: { matchUuid: match?.uuid } })
-      return undefined
-    }
-    if (phase !== 'starting') return undefined
-    let remaining = delaySeconds()
-    setCountdown(remaining)
-    const id = setInterval(() => {
-      remaining -= 1
-      setCountdown(remaining > 0 ? remaining : 0)
-      if (remaining <= 0) {
-        clearInterval(id)
-        runCreateMatch()
-      }
-    }, 1000)
-    return () => clearInterval(id)
-  }, [phase, runCreateMatch, navigate, storyId, match])
+    if (phase !== 'created') return
+    navigate(`/play/${uuid}`, { replace: true, state: { matchUuid: flow.match?.uuid } })
+  }, [phase]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // A retry never reuses `gate.token`: Turnstile tokens are single-use, so a
-  // second POST with the same one always fails. Re-challenge, then resume.
-  function handleRetry() {
-    setErrorMsg('')
-    setFailedPhase(null)
-    setRetryPending(true)
-    gate.retry()
+  // The active phase card in view (desktop: the cards' scroller, phones: the window); it is dealt only once on screen.
+  const activeIndex = activePhaseIndex(phase, flow.failedPhase)
+  useEffect(() => {
+    const key = PHASES[activeIndex]
+    if (!key || mobileTurnBusy()) return
+    const card = rightRef.current?.querySelector(`.start-match-phase--${key}`)
+    card?.scrollIntoView?.({ block: 'nearest', behavior: anim.reduced ? 'auto' : 'smooth' })
+  }, [activeIndex, anim.reduced])
+
+  if (loadingDetail || failed) {
+    const left = hint?.card
+      ? <Card variant="page" card={hint.card} loading={false} story={hint} entityType="story" />
+      : failed
+        ? <Card variant="page" card={buildErrorCard(t)} entityType="error" loading={false} />
+        : <LoadingCard story={null} />
+    const right = failed
+      ? <ErrorCard message={t('errors.storyNotFound')} onClose={() => navigate('/')} />
+      : <LoadingCard story={hint} />
+    return <Book left={left} right={right} pageKey={pageKey} direction={direction} coverTitle={hint?.title} />
   }
 
-  useEffect(() => {
-    if (retryPending && gate.phase === 'ready') {
-      setRetryPending(false)
-      setPhase('starting')
-    }
-  }, [retryPending, gate.phase])
+  /** The (i) lens: the page on the left (phones: the top card, the screen back to the very top), faded in. */
+  function openPreview(next) {
+    setPreview(next)
+    turnTo('fade')
+    if (next) scrollBookToTop()
+  }
 
-  // The (i) lens on the terms card opens the Terms & Conditions book.
-  const openTermsModal = () => openPolicyBook('terms')
+  /** Any back or close: out of the picker, the single-option detail or the preview, back to the cards. */
+  function closeSubPage() {
+    const picker = Boolean(selectionType)
+    setPreview(null)
+    setSelectionType(null)
+    setDetailType(null)
+    turnTo(picker ? 'back' : 'fade')
+  }
 
-  //statistics — first card: characteristics + carry; second: pools + trait cost used/max.
-  // The (i) of the first opens the attributes page (every non-zero attribute, then that cost).
-  const statistics = buildConfigStatistics(config, t);
-  const statisticsCard= buildStatisticsCard(t, statistics , story);
-  const selectedTraitsForBadges = Array.isArray(config.traits) ? config.traits : (config.trait ? [config.trait] : [])
-  const budgetItems = traitBudgetItems(config.difficulty, selectedTraitsForBadges, t)
-  const statisticCard1 = statistics.filter(cat => ['dexterity', 'intelligence', 'constitution', 'weight'].includes(cat.key)) ;
-  const statisticCard2 = statistics.filter(cat => ['life', 'energy', 'sad'].includes(cat.key)).concat(budgetItems) ;
-  const attributesCard = buildCharacterAttributesCard(t)
+  /** A trait's page badges: its budgeted cost first, then its stats (the picker's order). */
+  function traitPageStats(trait) {
+    return traitCostItems(trait, t, config.difficulty).concat(getNonZeroStats(trait, 'trait', t))
+  }
+
+  // "Change" (or its (i)): the picker on the right, the selected option previewed on the left (traits: the first).
+  function handleChangeFromConfig(type) {
+    setSelectionType(type)
+    turnTo('forward')
+    const entity = selectedEntityForType(type, config)
+    setPreview(entity
+      ? { card: entity.card, entity, type, statItemsToPageContent: type === 'trait' ? traitPageStats(entity) : undefined }
+      : null)
+  }
+
+  // The (i) of a single option: its detail on the right page, in place of the cards.
+  function handleInfoFromConfig(type) {
+    if (!selectedEntityForType(type, config)) return
+    setDetailType(type)
+    turnTo('fade')
+  }
+
+  function handlePickerPreview(entity, type, lockedReason, statItemsToPageContent) {
+    openPreview(entity ? { card: entity.card, entity, type, lockedReason, statItemsToPageContent } : null)
+  }
+
+  // Step 23 — traits toggle and the list stays open; any other pick closes the picker.
+  function handleSelect(opt) {
+    const type = selectionType
+    setConfig(prev => applyOptionChoice(prev, type, opt, activeStory))
+    if (type === 'trait') return
+    setSelectionType(null)
+    setPreview(null)
+    turnTo('back')
+  }
+
+  const statistics = buildConfigStatistics(config, t)
+  const statisticsCard = buildStatisticsCard(t, statistics, activeStory)
+  const selectedTraits = Array.isArray(config.traits) ? config.traits : []
+  const budgetItems = traitBudgetItems(config.difficulty, selectedTraits, t)
   const attributesStats = statistics.concat(budgetItems)
 
-  // "Start" is the action of the last bonuses card: locked while the antibot gate is still
-  // checking, while the terms are not accepted, and again once the match is being created.
-  const startReady = gate.phase === 'ready' && termsAccepted && phase === 'confirm'
-  const startLockReason = gate.phase !== 'ready' ? t('antibot.verifying')
-    : !termsAccepted ? t('startMatch.acceptTermsFirst')
-    : t('startMatch.starting')
+  // After Start the seven cards stay (same keys, no new deal), locked: a spinner while starting, a lock on an error.
+  const startedLock = started ? {
+    locked: true,
+    lockedIcon: phase === 'error' ? 'fas fa-lock' : 'fas fa-spinner fa-spin',
+    lockInfo: { kind: 'phase', label: t(phase === 'error' ? 'book.locked' : 'startMatch.phaseStarting') },
+    onPreview: undefined, onAction: undefined, onSelect: undefined, flagInformationCard: false,
+  } : null
 
-  // v1.2.0 — login card: a Google user is "Logged" (its (i) opens the user book); a guest gets a
-  // Login button while Google sign-in is on (v1.8.0: it opens the guest page with the Google button).
+  // Start: hidden while the antibot checks, "Locked" after an antibot error and until the terms are accepted.
+  let startProps = {}
+  if (gate.phase === 'error') {
+    startProps = { locked: true, lockInfo: { kind: 'start', label: t('book.locked') }, lockedReason: t('antibot.error') }
+  } else if (gate.phase === 'ready' && !termsAccepted) {
+    startProps = { locked: true, lockInfo: { kind: 'start', label: t('book.locked') },
+      lockedReason: t('startMatch.acceptTermsFirst') }
+  } else if (gate.phase === 'ready') {
+    startProps = { onAction: flow.start, actionLabel: t('book.start'), actionIcon: 'fa-play' }
+  }
+
+  // The player card: Google user "Logged", guest Login (v1.16.0: Google button on the left, on demand), else locked.
   const authErrorMessage = authErrorText(t, authError)
-  const googleLoginPanel = (autoStart) => <>
-    {/* keyed: the Login click turns the unasked page into the started one, a fresh mount */}
-    <GoogleSignInButton key={autoStart ? 'auto' : 'click'} autoStart={autoStart} />
-    {authErrorMessage && (
-      <p className="user-account-panel__error" role="alert">
-        <i className="fas fa-exclamation-triangle me-1" />{authErrorMessage}</p>
-    )}
-  </>
-  // v1.8.0 — the guest page wears the story artwork; a guest sees it on the left page until a preview
-  const guestPageCard = { ...buildLoginCard(t), urlImage: story.card?.urlImage ?? null,
-    styleImageLarge: story.card?.styleImageLarge, copyrightText: story.card?.copyrightText,
-    linkCopyright: story.card?.linkCopyright }
-  const guestLoginPage = !isGoogleUser && googleEnabled
-  const loginCard = isGoogleUser
-    // v1.8.0 — the Google user: name, picture and an (i) that opens the player page (v1.13.0)
-    ? <Card card={buildGoogleLoginCard(t, user)} entityType="login" label={t('book.login')} story={story}
-        onPreview={() => openPlayerPage()} flagInformationCard additionalCardClasses="pg-card--logged" />
-    : googleEnabled
-      // v1.8.0 — the small card is only the hint (no artwork, no (i)); Login opens its page with Google
-      ? <Card card={{ ...buildLoginCard(t), urlImage: null }} entityType="login" label={t('book.login')} story={story}
-          onSelect={() => handleSelectionPreview(guestPageCard, 'login', null, null, true)}
-          selectLabel={t('book.login')} selectIcon="fa-sign-in-alt" additionalCardClasses="pg-card--login-guest"
-          extraContent={<p className="start-match-account-hint" data-testid="account-hint">
-            <i className="fas fa-user-check me-1" />{t('startMatch.accountHint')}</p>} />
-      : <Card card={buildLoginCard(t)} entityType="login" label={t('book.login')}
-          onPreview={() => handleSelectionPreview(buildLoginCard(t),"login")} story={story} locked
-          lockInfo={{ kind: 'login', label: t('book.guestLock') }} />
+  const googleLoginPanel = (
+    <>
+      <GoogleSignInButton autoStart />
+      {authErrorMessage && (
+        <p className="user-account-panel__error" role="alert">
+          <i className="fas fa-exclamation-triangle me-1" />{authErrorMessage}</p>
+      )}
+    </>
+  )
+  const storyCard = activeStory?.card ?? {}
+  const guestPageCard = { ...buildLoginCard(t), urlImage: storyCard.urlImage ?? null,
+    styleImageLarge: storyCard.styleImageLarge, copyrightText: storyCard.copyrightText,
+    linkCopyright: storyCard.linkCopyright }
+  let loginCard
+  if (isGoogleUser) {
+    loginCard = <Card key="login" card={buildGoogleLoginCard(t, user)} entityType="login" label={t('book.login')}
+      story={activeStory} onPreview={() => openPlayerPage()} flagInformationCard additionalCardClasses="pg-card--logged"
+      {...startedLock} />
+  } else if (googleEnabled) {
+    loginCard = <Card key="login" card={{ ...buildLoginCard(t), urlImage: null }} entityType="login"
+      label={t('book.login')} story={activeStory}
+      onSelect={() => openPreview({ card: guestPageCard, type: 'login', loginPage: true })}
+      selectLabel={t('book.login')} selectIcon="fa-sign-in-alt" additionalCardClasses="pg-card--login-guest"
+      extraContent={<p className="start-match-account-hint" data-testid="account-hint">
+        <i className="fas fa-user-check me-1" />{t('startMatch.accountHint')}</p>}
+      {...startedLock} />
+  } else {
+    loginCard = <Card key="login" card={buildLoginCard(t)} entityType="login" label={t('book.login')}
+      story={activeStory} locked lockInfo={{ kind: 'login', label: t('book.guestLock') }}
+      onPreview={() => openPreview({ card: buildLoginCard(t), type: 'login' })} {...startedLock} />
+  }
 
-  // Fixed cards shown in EVERY phase: game type, login mode and the terms
-  // (the only interactive one — its toggle gates the Start action).
-  const cardsBlock = (
+  const phaseStatus = i => (phase === 'error' && PHASES[i] === flow.failedPhase ? 'failed'
+    : i < activeIndex ? 'complete' : i === activeIndex ? 'inProgress' : 'pending')
+  const phaseLabel = status => (status === 'inProgress' && flow.countdown > 0
+    ? `${t('startMatch.phaseInProgress')} (${flow.countdown})`
+    : t(`startMatch.phase${status.charAt(0).toUpperCase()}${status.slice(1)}`))
+
+  const cards = (
     <DealtList className="selection-list">
-      <Card card={story.card} entityType="story" label={t('book.story')} story={story} flagInformationCard={false} 
-        onPreview={() => handleSelectionPreview(story.card,"story")}
-        onAction={goBackToBook} actionLabel={t('book.back')} actionIcon="fa-arrow-left" />
-      <Card card={buildGameTypeCard(t)} entityType="gameType" label={t('book.single')} 
-        onPreview={() => handleSelectionPreview(buildGameTypeCard(t),"gameType")} story={story} locked
-        lockInfo={{ kind: 'gameType', label: t('book.singlePlayer') }} />
-      <Card card={statisticsCard} entityType="bonuses" 
-        onPreview={() => handleSelectionPreview(attributesCard,"bonuses", null ,attributesStats) }       
-        flagInformationCard={true}
-        statistics={statisticCard1} flagShowFullStatistics={true} 
-         />
+      <ConfigView config={config} story={activeStory} lock={startedLock}
+        onChangeClick={handleChangeFromConfig} onInfoClick={handleInfoFromConfig} />
       {loginCard}
-      <Card card={buildTermsCard(t)} entityType="terms" label={t('book.terms')} 
-        onPreview={openTermsModal}
+      <Card key="terms" card={buildTermsCard(t)} entityType="terms" label={t('book.terms')} story={activeStory}
+        onPreview={() => openPolicyBook('terms')}
         onSelect={() => setTermsAccepted(v => !v)}
         selectLabel={termsAccepted ? t('book.accepted') : t('book.accept')}
-        story={story}
-        selected={termsAccepted} testId="terms"
-      />
-      <Card card={statisticsCard} entityType="bonuses" 
-        onPreview={() => handleSelectionPreview(statisticsCard,"bonuses", null ,statisticCard2)}  
-        flagInformationCard={false}  hidePreview={true}
-        statistics={statisticCard2} flagShowFullStatistics={true}
-        onAction={startReady ? () => setPhase('starting') : undefined}
-        actionLabel={t('book.start')} actionIcon="fa-play" testId="match-start"
-        locked={!startReady} lockInfo={{ kind: 'start', label: t('book.start') }}
-        lockedReason={startLockReason}
-        lockedIcon={gate.phase === 'checking' ? 'fas fa-spinner fa-spin' : 'fas fa-lock'} />
-    </DealtList>
-  )
-
-  // After Start: the story and the two statistics cards (checked, "starting") then one card per
-  // phase, each locked under its own status — pending, spinning with the countdown, complete, or failed.
-  const startedLock = { locked: true, lockedIcon: 'fas fa-check', lockInfo: { kind: 'phase', label: t('startMatch.phaseStarting') },
-    additionalCardClasses: 'pg-card--phase pg-card--phase-complete' }
-  const activeIndex = phase === 'error' ? PHASES.indexOf(failedPhase) : activePhaseIndex(phase)
-  const phaseStatus = (i) => PHASES[i] === failedPhase ? 'failed'
-    : i < activeIndex ? 'complete' : i === activeIndex ? 'inProgress' : 'pending'
-  const phaseLabel = (status) => status === 'inProgress' && countdown > 0
-    ? `${t('startMatch.phaseInProgress')} (${countdown})`
-    : t(`startMatch.phase${status.charAt(0).toUpperCase()}${status.slice(1)}`)
-  const phasesBlock = (
-    <DealtList className="selection-list">
-      <Card card={story.card} entityType="story" label={t('book.story')} story={story} {...startedLock} />
-      <Card card={statisticsCard} entityType="bonuses" flagInformationCard={true}
-        statistics={statisticCard1} flagShowFullStatistics={true} {...startedLock} />
-      <Card card={statisticsCard} entityType="bonuses" flagInformationCard={false} hidePreview={true}
-        statistics={statisticCard2} flagShowFullStatistics={true} {...startedLock} />
-      {PHASES.map((p, i) => {
+        selected={termsAccepted} testId="terms" {...startedLock} />
+      <Card key="stats" card={statisticsCard} entityType="bonuses" story={activeStory}
+        statistics={statistics} flagShowFullStatistics bonusBadgeListLittleIntoImage flagInformationCard previewIconOnly
+        additionalCardClasses="pg-card--loadout-stats"
+        onPreview={() => openPreview({ card: buildCharacterAttributesCard(t), type: 'bonuses',
+          statItemsToPageContent: attributesStats })}
+        testId="match-start" {...startProps} {...startedLock} />
+      {started && PHASES.map((p, i) => {
         const status = phaseStatus(i)
+        const failedCard = status === 'failed'
         return (
-          <Card key={p} card={buildPhaseCard(p, t(`startMatch.phaseTitle.${p}`))} entityType="phase" story={story}
+          <Card key={p} card={buildPhaseCard(p, t(`startMatch.phaseTitle.${p}`))} entityType="phase" story={activeStory}
             locked lockedIcon={PHASE_STATUS_ICON[status]} lockInfo={{ kind: 'phase', label: phaseLabel(status) }}
-            lockedReason={status === 'failed' ? errorMsg || undefined : undefined}
-            additionalCardClasses={`pg-card--phase pg-card--phase-${status}`} />
+            lockedReason={failedCard ? flow.errorMsg || undefined : undefined}
+            actionsList={failedCard
+              ? [{ label: t('startMatch.retry'), icon: 'fa-sync-alt', onAction: flow.retry, testId: 'match-retry' }]
+              : []}
+            actionListClass={failedCard ? 'display-grid2' : null}
+            additionalCardClasses={`pg-card--phase pg-card--phase-${status} start-match-phase--${p}`} />
         )
       })}
     </DealtList>
   )
-  const boardBlock = phase === 'confirm' ? cardsBlock : phasesBlock
-  const antibotSuccess = successShown && <div className="home-intro-antibot"><AntibotSuccess /></div>
 
-  // The widget stays mounted for the whole flow (hidden once passed): unmounting
-  // it kills Turnstile's auto-refresh and the 300s token expires before the POST.
-  const antibotWidget = (
-    <div className="start-match-antibot" hidden={gate.phase === 'ready'}>
-      <TurnstileWidget
-        key={gate.attempt}
-        appearance={TURNSTILE_APPEARANCE.config}
-        onSuccess={gate.onSuccess}
-        onError={gate.onError}
-        onExpire={gate.onExpire}
-      />
-    </div>
-  )
-
-  // Bottom status area (pinned to the page bottom): antibot, or the error with its retry.
-  // Nothing while confirming (Start sits on its card) nor while the phase cards run.
-  let bottom = null
-  if (gate.phase === 'checking' || gate.phase === 'error') {
-    bottom = <AntibotBlock gate={gate} t={t} />
-  } else if (phase === 'error') {
-    bottom = (
-      <MatchStatus
-        phase={phase}
-        countdown={countdown}
-        errorMsg={errorMsg}
-        onRetry={handleRetry}
-        t={t}
-      />
+  let right
+  if (detailType) {
+    const entity = selectedEntityForType(detailType, config)
+    right = (
+      <div className="card-preview-overlay">
+        <Card variant="page" card={entity?.card} entity={entity} entityType={detailType} loading={false}
+          story={activeStory} onClose={closeSubPage} />
+      </div>
     )
+  } else if (selectionType) {
+    right = (
+      <OptionPicker type={selectionType} options={getOptionsForType(selectionType, activeStory)}
+        selected={selectionType === 'trait' ? config.traits : config[selectionType]}
+        story={activeStory} config={config} onSelect={handleSelect} onBack={closeSubPage}
+        onPreview={handlePickerPreview} />
+    )
+  } else {
+    right = <div className="start-match-right" ref={rightRef}><div className="start-match-cards">{cards}</div></div>
   }
 
-  return (
-    <Book
-      coverTitle={story?.title}
-      stageClass="start-match-stage"
-      wrapperClass="book-wrapper start-match-wrapper"
-      pageKey={pageKey}
-      direction={direction}
-      left={ preview
-        ? <FadeIn key={previewKey({ type: preview.entityType, card: preview.card })}>
-            <Card variant="page" loading={false}
-                card={preview.card}
-                entityType={preview.entityType}
-                story={story}
-                onClose={closePreview}
-                statItemsToPageContent={preview.statItemsToPageContent}
-                extraContent={preview.loginPage ? googleLoginPanel(true) : null}
-              />
-          </FadeIn>
-        : guestLoginPage
-          // a guest page shown unasked loads Google only on click (privacy rule): no autoStart here
-          ? <Card variant="page" card={guestPageCard} entityType="login" story={story} loading={false}
-              afterDescription={antibotSuccess} extraContent={googleLoginPanel(false)} />
-          : <Card variant="page" card={story.card} story={story} loading={false} afterDescription={antibotSuccess} />}
-      right={
-        <div className="start-match-right">
-          <div className="start-match-cards">{boardBlock}</div>
-          <div className="start-match-footer">{antibotWidget}{bottom}</div>
-        </div>
-      }
-    />
-  )
-}
-
-/** Antibot verification block (verifying spinner, or error + retry); the
- * Turnstile widget itself lives in the flow so it is never unmounted. */
-function AntibotBlock({ gate, t }) {
-  if (gate.phase === 'error') {
-    return (
-      <div className="start-match-status start-match-status--error">
-        <p><i className="fas fa-exclamation-triangle me-2" />{t('antibot.error')}</p>
-        <div className="start-match-actions">
-          <button className="btn-start-game" onClick={gate.retry}>
+  // Left card text: antibot (its widget always mounted: an unmount stops the token refresh), success line, start error.
+  const note = (
+    <div className="start-match-note" data-testid="start-match-note">
+      {gate.phase === 'checking' && (
+        <div className="turnstile-checking"><i className="fas fa-spinner fa-spin me-2" />{t('antibot.verifying')}</div>
+      )}
+      {gate.phase === 'error' && (
+        <div className="start-match-note__error" role="alert">
+          <p><i className="fas fa-exclamation-triangle me-2" />{t('antibot.error')}</p>
+          <button type="button" className="btn-start-game" onClick={gate.retry} data-testid="antibot-retry">
             <i className="fas fa-sync-alt me-2" />{t('startMatch.retry')}
           </button>
         </div>
+      )}
+      <div className="start-match-antibot" hidden={gate.phase === 'ready'}>
+        <TurnstileWidget key={gate.attempt} appearance={TURNSTILE_APPEARANCE.config}
+          onSuccess={gate.onSuccess} onError={gate.onError} onExpire={gate.onExpire} />
       </div>
-    )
-  }
-  return (
-    <div className="start-match-status">
-      <p><i className="fas fa-spinner fa-spin me-2" />{t('antibot.verifying')}</p>
+      {successShown && <AntibotSuccess />}
+      {phase === 'error' && (
+        <div className="start-match-note__error" role="alert" data-testid="match-error">
+          <p><i className="fas fa-exclamation-triangle me-2" />{t('startMatch.error')}</p>
+          {flow.errorMsg && <p className="start-match-error-detail">{flow.errorMsg}</p>}
+        </div>
+      )}
     </div>
+  )
+
+  // Back: out of the picker or detail, else Home; none from Start on (the navbar still leaves).
+  const onStoryBack = started ? undefined : (selectionType || detailType) ? closeSubPage : () => navigate('/')
+  // The story card stays mounted (hidden) under a preview or the login page: the widget lives in its text.
+  const left = (
+    <>
+      {/* v1.16.0 — phones keep the story card shown while it holds the antibot widget or its error (no page focus). */}
+      <PageFocusBlock active={gate.phase !== 'ready'} />
+      <div className="start-match-story" hidden={!!preview}>
+        <Card variant="page" card={activeStory.card} story={activeStory} entityType="story" loading={false}
+          onClose={onStoryBack} afterDescription={note} />
+      </div>
+      {preview && (
+        <FadeIn key={previewKey({ type: preview.type, card: preview.card })}>
+          <Card variant="page" loading={false} card={preview.card} entity={preview.entity} entityType={preview.type}
+            story={activeStory} onClose={closeSubPage} lockedReason={preview.lockedReason}
+            statItemsToPageContent={preview.statItemsToPageContent}
+            extraContent={preview.loginPage ? googleLoginPanel : null} />
+        </FadeIn>
+      )}
+    </>
+  )
+
+  return (
+    <Book coverTitle={activeStory?.title} stageClass="start-match-stage" wrapperClass="book-wrapper start-match-wrapper"
+      pageKey={pageKey} direction={direction} left={left} right={right} />
   )
 }

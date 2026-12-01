@@ -40,21 +40,20 @@ vi.mock('@/features/guest-user/GuestUserContext', () => ({
 }))
 vi.mock('@/features/guest-user/GoogleSignInButton', () => ({ default: () => <div data-testid="google-signin" /> }))
 vi.mock('@/api/matches', () => ({ createMatch: vi.fn(), joinMatch: vi.fn(), startMatch: vi.fn() }))
+vi.mock('@/api/stories', () => ({ getStoryDetail: vi.fn() }))
 
 import StartMatchPage from '../pages/StartMatchPage'
 import { createMatch, joinMatch, startMatch } from '@/api/matches'
+import { getStoryDetail } from '@/api/stories'
+import { DETAIL } from './fixtures/startMatch'
 
 const STORY = { uuid: 's1', title: 'The Lost Crown', card: { title: 'The Lost Crown' } }
-const CONFIG = {
-  character: { uuid: 'ch1', name: 'Ranger' },
-  class: { uuid: 'cl1', name: 'Mage' },
-  traits: [{ uuid: 'tr1', name: 'Brave' }],
-  difficulty: { uuid: 'df1', name: 'Normal' },
-}
 
-function renderPage(story = STORY) {
-  return render(
-    <MemoryRouter initialEntries={[{ pathname: '/start-match/s1', state: { story, config: CONFIG } }]}>
+// v1.16.0 — the page loads the story detail itself (the cards wait for it, the widget lives in the story card).
+async function renderPage(story = STORY) {
+  getStoryDetail.mockResolvedValue({ ...DETAIL, ...story })
+  const utils = render(
+    <MemoryRouter initialEntries={[{ pathname: '/start-match/s1', state: { story } }]}>
       <Routes>
         <Route path="/start-match/:storyId" element={<StartMatchPage />} />
         <Route path="/" element={<div>home-page</div>} />
@@ -62,6 +61,8 @@ function renderPage(story = STORY) {
       </Routes>
     </MemoryRouter>
   )
+  await act(async () => {})
+  return utils
 }
 
 const startButtons = () => screen.getAllByRole('button', { name: 'book.start' })
@@ -83,8 +84,8 @@ describe('StartMatchFlow — Turnstile token freshness', () => {
     vi.unstubAllEnvs()
   })
 
-  it('keeps the widget mounted (hidden) once the gate has passed', () => {
-    renderPage()
+  it('keeps the widget mounted (hidden) once the gate has passed', async () => {
+    await renderPage()
     expect(startButtons().length).toBeGreaterThan(0)
     expect(screen.getAllByTestId('turnstile-mock').length).toBeGreaterThan(0)
     const holders = document.querySelectorAll('.start-match-antibot')
@@ -94,7 +95,7 @@ describe('StartMatchFlow — Turnstile token freshness', () => {
 
   it('sends the refreshed token, not the one minted at mount', async () => {
     createMatch.mockResolvedValue({ uuid: 'm1', status: 'CREATED' })
-    renderPage()
+    await renderPage()
     const firstToken = ts.last
     // The widget refreshes its expired token while the player is still choosing.
     act(() => { fireEvent.click(screen.getAllByTestId('turnstile-mock')[0]) })
@@ -111,7 +112,7 @@ describe('StartMatchFlow — Turnstile token freshness', () => {
     createMatch
       .mockRejectedValueOnce({ response: { data: { error: 'TURNSTILE_VALIDATION_FAILED' } } })
       .mockResolvedValue({ uuid: 'm1', status: 'CREATED' })
-    renderPage()
+    await renderPage()
     clickStart()
     await act(async () => { await vi.advanceTimersByTimeAsync(3000) })
 
@@ -150,22 +151,22 @@ describe('StartMatchFlow — the success line (as on the Home)', () => {
 
   const pass = () => act(() => { fireEvent.click(screen.getAllByTestId('turnstile-mock')[0]) })
 
-  it('no line while checking; inside the left card\'s .book-page-desc after success; gone after 4 s', () => {
-    renderPage(STORY_DESC)
+  it('no line while checking; inside the left card\'s .book-page-desc after success; gone after 4 s', async () => {
+    await renderPage(STORY_DESC)
     expect(line()).toBeNull()
     pass()
     expect(line()).toHaveTextContent('antibot.success')
     expect(line().closest('.book-page-desc')).not.toBeNull()
     expect(leftPage().contains(line())).toBe(true)
-    expect(line().parentElement).toHaveClass('home-intro-antibot')
+    expect(line().parentElement).toHaveClass('start-match-note')
     act(() => { vi.advanceTimersByTime(3999) })
     expect(line()).not.toBeNull()
     act(() => { vi.advanceTimersByTime(1) })
     expect(line()).toBeNull()
   })
 
-  it('a new check (an expired token, a retry after an error) shows it again once passed', () => {
-    renderPage(STORY_DESC)
+  it('a new check (an expired token, a retry after an error) shows it again once passed', async () => {
+    await renderPage(STORY_DESC)
     pass()
     act(() => { vi.advanceTimersByTime(4000) })
     expect(line()).toBeNull()
@@ -185,21 +186,22 @@ describe('StartMatchFlow — the success line (as on the Home)', () => {
     expect(line()).not.toBeNull()
   })
 
-  it('on the guest login page too (a guest with Google on)', () => {
+  it('v1.16.0 — a guest with Google on: the story card (no unasked login page), the line in its text', async () => {
     guest.value = { user: { userUuid: 'u1', accessToken: 'tok-1' }, isGoogleUser: false, googleEnabled: true }
-    renderPage(STORY_DESC)
+    await renderPage(STORY_DESC)
     pass()
     expect(line()).not.toBeNull()
-    expect(leftPage().querySelector('[data-testid="google-signin"]')).not.toBeNull()
-    expect(line().closest('.book-page-desc')).not.toBeNull()
+    expect(leftPage().querySelector('[data-testid="google-signin"]')).toBeNull()
+    expect(line().closest('.start-match-story')).not.toBeNull()
   })
 
-  it('none behind an (i) preview, which covers the left card while the 4 s run', () => {
-    renderPage(STORY_DESC)
+  it('v1.16.0 — under an (i) preview the story card stays mounted but hidden, the line with it', async () => {
+    await renderPage(STORY_DESC)
     pass()
     expect(line()).not.toBeNull()
-    act(() => { fireEvent.click(screen.getAllByLabelText('card.info')[0]) })
-    expect(screen.getAllByTestId('page-back').length).toBeGreaterThan(0)
-    expect(line()).toBeNull()
+    // the stats card's (i): the attributes page on the left
+    act(() => { fireEvent.click(screen.getAllByLabelText('card.info').at(-1)) })
+    expect(screen.getAllByTestId('page-back').length).toBeGreaterThan(1)
+    expect(line().closest('.start-match-story')).toHaveAttribute('hidden')
   })
 })

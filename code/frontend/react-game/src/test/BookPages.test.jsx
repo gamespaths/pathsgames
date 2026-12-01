@@ -6,7 +6,9 @@ import RouteBook from '../components/book/RouteBook'
 
 // Step 15 — the turn engine of the Book: snapshot before the commit, strategy after it (WAAPI stubbed).
 
-const ANIM = { turn: true, reduced: false, turnMode: 'full', timings: { flip: 900, simple: 520, fade: 200, gather: 420, gatherStep: 60 } }
+const ANIM = { turn: true, reduced: false, turnMode: 'full',
+  timings: { flip: 900, simple: 520, fade: 200, gather: 420, gatherStep: 60 } }
+const SIMPLE = { ...ANIM, turnMode: 'simple' }
 
 function Turning() {
   return <span data-testid="turning">{String(useBookTurning())}</span>
@@ -127,7 +129,7 @@ describe('BookPages', () => {
     expect(turning()).toBe('false')
   })
 
-  it('mobile (step 16): the visible slice turns on a sheet on <body>; a fade never turns the Book (FadeIn does)', async () => {
+  it('mobile (v1.16.0 `full`): the old slice on a sheet on <body> fades out over the new page; a fade never turns', async () => {
     window.matchMedia = vi.fn(() => ({ matches: true }))
     const { rerender } = render(<Book pageKey={0} />)
     onPhone()
@@ -136,6 +138,9 @@ describe('BookPages', () => {
     expect(layer()).toBeEmptyDOMElement()
     expect(sheets()).toHaveLength(1)
     expect(sheets()[0].textContent).toContain('page 1')
+    expect(waapi.running()).toHaveLength(1)
+    expect(waapi.running()[0]).toMatchObject({ target: sheets()[0], keyframes: [{ opacity: 1 }, { opacity: 0 }],
+      options: { duration: 200 } })
     expect(document.documentElement).toHaveClass('is-turning')
     expect(turning()).toBe('true')
     await act(async () => { waapi.finishAll() })
@@ -148,7 +153,20 @@ describe('BookPages', () => {
     expect(turning()).toBe('false')
   })
 
-  it('mobile: the hold is the still sheet; the release shuffles it away; the 10 s safety and unmount take it away', async () => {
+  it('mobile `simple` (v1.15.0 shuffle): one sheet of the visible slice, gone once its parts faded', async () => {
+    window.matchMedia = vi.fn(() => ({ matches: true }))
+    const { rerender } = render(<Book pageKey={0} anim={SIMPLE} />)
+    onPhone()
+    rerender(<Book text="page 2" pageKey={1} direction="forward" anim={SIMPLE} />)
+    expect(sheets()).toHaveLength(1)
+    expect(sheets()[0]).not.toHaveClass('m-sheet--tabs')
+    expect(sheets()[0].textContent).toContain('page 1')
+    await act(async () => { waapi.finishAll() })
+    expect(sheets()).toHaveLength(0)
+    expect(turning()).toBe('false')
+  })
+
+  it('mobile: the hold is the still sheet; the release fades it out; safety and unmount take it away', async () => {
     window.matchMedia = vi.fn(() => ({ matches: true }))
     vi.useFakeTimers()
     const { rerender, unmount } = render(<Book pageKey={0} />)
@@ -157,14 +175,15 @@ describe('BookPages', () => {
     expect(sheets()).toHaveLength(1)
     expect(layer()).toBeEmptyDOMElement()
     expect(turning()).toBe('true')
+    const held = sheets()[0]
     rerender(<Book text="page 2" pageKey={2} direction="back" holdTurn={false} />)
-    // v1.15.0: no page turn on phones, the held copy's parts fade (no cards here) and the new page fades in
-    expect(sheets()).toHaveLength(1)
-    expect(waapi.running()[0].target.closest('.m-sheet')).toBe(sheets()[0])
+    // v1.16.0: back too, the held copy fades out over the new page
+    expect(sheets()).toEqual([held])
+    expect(waapi.running()).toHaveLength(1)
+    expect(waapi.running()[0].target).toBe(held)
     expect(waapi.running()[0].keyframes).toEqual([{ opacity: 1 }, { opacity: 0 }])
-    expect(waapi.running().at(-1).target.closest('.m-sheet')).toBeNull()
-    expect(waapi.running().at(-1).keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }])
     rerender(<Book text="page 3" pageKey={3} holdTurn />)
+    // a new hold finishes the running turn at once: only the new held copy stays
     expect(sheets()).toHaveLength(1)
     act(() => { vi.advanceTimersByTime(HOLD_SAFETY_MS) })
     expect(sheets()).toHaveLength(0)
@@ -175,6 +194,31 @@ describe('BookPages', () => {
     unmount()
     expect(sheets()).toHaveLength(0)
     expect(document.querySelector('.m-blocker')).toBeNull()
+  })
+
+  it('mobile `simple`: the release of a hold shuffles it away (its parts fade, the new page fades in)', () => {
+    window.matchMedia = vi.fn(() => ({ matches: true }))
+    const { rerender } = render(<Book pageKey={0} anim={SIMPLE} />)
+    onPhone()
+    rerender(<Book text="loading" pageKey={1} holdTurn anim={SIMPLE} />)
+    rerender(<Book text="page 2" pageKey={2} direction="back" holdTurn={false} anim={SIMPLE} />)
+    expect(sheets()).toHaveLength(1)
+    expect(waapi.running()[0].target.closest('.m-sheet')).toBe(sheets()[0])
+    expect(waapi.running()[0].keyframes).toEqual([{ opacity: 1 }, { opacity: 0 }])
+    expect(waapi.running().at(-1).target.closest('.m-sheet')).toBeNull()
+    expect(waapi.running().at(-1).keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }])
+  })
+
+  it('mobile with the turn flag off or reduced motion: no copies at all', () => {
+    window.matchMedia = vi.fn(() => ({ matches: true }))
+    const { rerender } = render(<Book pageKey={0} anim={{ ...ANIM, turn: false }} />)
+    onPhone()
+    rerender(<Book text="page 2" pageKey={1} direction="forward" anim={{ ...ANIM, turn: false }} />)
+    rerender(<Book text="page 3" pageKey={2} direction="back" anim={{ ...ANIM, reduced: true }} />)
+    rerender(<Book text="page 4" pageKey={3} holdTurn anim={{ ...ANIM, reduced: true }} />)
+    expect(sheets()).toHaveLength(0)
+    expect(document.querySelector('.m-blocker')).toBeNull()
+    expect(waapi.animations).toHaveLength(0)
   })
 
   // Step 15 §9 — every page change goes back to the very top on phones, also when no strategy runs.

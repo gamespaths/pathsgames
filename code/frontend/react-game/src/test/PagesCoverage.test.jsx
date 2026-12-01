@@ -78,7 +78,7 @@ const STORY = { uuid: 's1', title: 'Forest Path', card: { title: 'Forest Path' }
 
 function StoryStub() { return <div data-testid="story-page">{useLocation().state?.story?.title}</div> }
 const renderHome = () => render(<MemoryRouter>
-  <Routes><Route path="/" element={<HomePage />} /><Route path="/story/:storyId" element={<StoryStub />} /></Routes>
+  <Routes><Route path="/" element={<HomePage />} /><Route path="/start-match/:storyId" element={<StoryStub />} /></Routes>
 </MemoryRouter>)
 
 describe('HomePage — story click and story page', () => {
@@ -113,7 +113,7 @@ describe('HomePage — story click and story page', () => {
   })
 
   // v1.13.0 — the story is a page of its own: the catalog is left behind, the story in the state.
-  it('leaves the catalog for /story/:id with the clicked story', async () => {
+  it('v1.16.0 — leaves the catalog for /start-match/:id with the clicked story', async () => {
     listMatches.mockResolvedValue([])
     renderHome()
     fireEvent.click(await screen.findByText('Forest Path'))

@@ -16,7 +16,7 @@
     }
   },
   "home": {
-    "heroTitle": "Epic Adventures Await",
+    "heroTitle": "Epic Adventures",
     "heroSub": "Branching narratives. Infinite choices. Every decision opens a new path: explore living worlds, face their dangers and write a story that is yours alone.",
     "stories": "Stories",
     "loading": "Loading stories…",
@@ -511,6 +511,7 @@
       "description": "Organizing your gear will allow you to travel with readiness and order. On this book page you can see all your items and use them. <br /><br />On this page you can see the amount of basic resources (food, magic, and coins) and the amount of items found. Some items are consumable, while other items you cannot be consumed.",
       "open": "Backpack",
       "empty": "You are carrying nothing.",
+      "overweight": "You are carrying too much weight and cannot move: drop or use some items.",
       "back": "Back",
       "count": "carried",
       "capacity": "Capacity"
@@ -773,6 +774,7 @@
     "movement": "A path to a nearby place. Moving costs energy, more when the weather is bad or the place is unsafe.",
     "class": "Your class gives your character bonuses and decides some of the choices you can make.",
     "character": "Your character: life, energy and the other statistics every choice reads and changes.",
+    "bonuses": "Here are listed the values that define the character you chose. They add up the character, the class, the traits and the difficulty you picked.",
     "trait": "A trait changes your statistics for the whole match, for better or for worse.",
     "missions": "Missions are goals the story sets. Complete their steps to earn the reward.",
     "missionStep": "A step of the mission: complete it to move on to the next one. Only the next open step is shown, the ones after it stay hidden.",
@@ -868,7 +870,6 @@
   "preferences": {
     "title": "Preferences",
     "change": "Change",
-    "intro": "Your display choices for this device: they apply at once and stay in this browser, never on our servers.",
     "sections": {
       "display": "Display",
       "animations": "Animations"
@@ -913,7 +914,7 @@
     },
     "deck": {
       "under": "Under the book",
-      "over": "Over the book"
+      "over": "Over"
     },
     "on": "On",
     "off": "Off",

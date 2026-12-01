@@ -5,6 +5,7 @@ import it_ from '../i18n/it.json'
 import { PreferencesProvider } from '../preferences/PreferencesContext'
 import { PREFERENCES_KEY } from '../auth/devicePreferences'
 import { REDUCED_MOTION_MQ } from '../context/AnimationContext'
+import { MOBILE_MQ, TABLET_MQ } from '../features/gameplay/js/mobileView'
 
 // Step 16 — the preferences card of the player-page grid and the editing card that replaces the grid.
 
@@ -69,11 +70,12 @@ describe('PreferencesCard', () => {
 })
 
 describe('PreferencesEditor', () => {
-  it('a reading page with its title, intro and back arrow (back to the grid)', () => {
+  it('a reading page with its title and back arrow (back to the grid); v1.16.0: no intro text', () => {
     const onBack = vi.fn()
     withPrefs(<PreferencesEditor onBack={onBack} />)
     expect(screen.getByRole('heading', { name: /Preferences/ })).toBeInTheDocument()
-    expect(screen.getByText(en.preferences.intro)).toBeInTheDocument()
+    expect(document.querySelector('.book-page-desc')).toBeNull()
+    expect(screen.queryByText(/apply at once and stay in this browser/)).toBeNull()
     fireEvent.click(screen.getByTestId('page-back'))
     expect(onBack).toHaveBeenCalledOnce()
   })
@@ -98,7 +100,7 @@ describe('PreferencesEditor', () => {
     for (const flag of ['deal', 'dealFaceDown', 'play', 'turn', 'cover']) fireEvent.click(within(row(flag)).getByRole('radio', { name: /Off/ }))
     fireEvent.click(pill('turnMode', 'Simple'))
     fireEvent.click(pill('speed', '1×'))
-    fireEvent.click(pill('deck', 'Over the book'))
+    fireEvent.click(pill('deck', 'Over'))
     expect(stored()).toEqual({ v: 1, theme: 'parchment', size: 'small', columns: 2,
       anim: { deal: false, dealFaceDown: false, play: false, turn: false, cover: false, turnMode: 'simple', speed: 1,
         deck: 'over' } })
@@ -108,7 +110,7 @@ describe('PreferencesEditor', () => {
     expect(html).toHaveAttribute('data-pg-theme', 'parchment')
     expect(html).toHaveAttribute('data-pg-size', 'small')
     expect(html).toHaveAttribute('data-pg-cols', '2')
-    expect(pill('deck', 'Over the book')).toHaveAttribute('aria-checked', 'true')
+    expect(pill('deck', 'Over')).toHaveAttribute('aria-checked', 'true')
     // the checked pill does nothing
     fireEvent.click(pill('theme', 'Parchment'))
     expect(stored().theme).toBe('parchment')
@@ -177,7 +179,56 @@ describe('PreferencesEditor', () => {
   })
 })
 
+describe('PreferencesEditor — v1.16.0 tablet labels', () => {
+  const sizeTexts = () => within(row('size')).getAllByRole('radio').map(b => b.textContent)
+
+  it('desktop: the Size row keeps the full names, no extra label', () => {
+    withPrefs(<PreferencesEditor onBack={vi.fn()} />)
+    expect(sizeTexts()).toEqual(['Small', 'Normal', 'Large'])
+    expect(pill('size', 'Small')).not.toHaveAttribute('aria-label')
+  })
+
+  it('tablet (768–1120 px, not a phone): S / M / L, the full name as label and tooltip; it still writes', () => {
+    window.matchMedia = vi.fn(q => ({ matches: q === TABLET_MQ }))
+    withPrefs(<PreferencesEditor onBack={vi.fn()} />)
+    expect(sizeTexts()).toEqual(['S', 'M', 'L'])
+    expect(pill('size', 'Small')).toHaveAttribute('data-tip', 'Small')
+    expect(pill('size', 'Normal')).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(pill('size', 'Large'))
+    expect(stored()).toEqual({ v: 1, size: 'large' })
+    // the other rows keep their full names
+    expect(pill('theme', 'Medieval')).not.toHaveAttribute('aria-label')
+  })
+
+  it('a phone turned sideways inside the tablet width keeps the full names', () => {
+    window.matchMedia = vi.fn(q => ({ matches: q === TABLET_MQ || q === MOBILE_MQ }))
+    withPrefs(<PreferencesEditor onBack={vi.fn()} />)
+    expect(sizeTexts()).toEqual(['Small', 'Normal', 'Large'])
+  })
+
+  it('follows the screen live (matchMedia change)', () => {
+    const listeners = new Map()
+    window.matchMedia = vi.fn(q => ({
+      matches: false,
+      addEventListener: (_, fn) => listeners.set(q, fn),
+      removeEventListener: () => listeners.delete(q),
+    }))
+    withPrefs(<PreferencesEditor onBack={vi.fn()} />)
+    expect(sizeTexts()).toEqual(['Small', 'Normal', 'Large'])
+    act(() => { listeners.get(TABLET_MQ)({ matches: true }) })
+    expect(sizeTexts()).toEqual(['S', 'M', 'L'])
+  })
+})
+
 describe('preferences — i18n', () => {
+  it('v1.16.0: no intro key; the Deck pills read "Over" / "Sopra", "Under the book" unchanged', () => {
+    expect(en.preferences.intro).toBeUndefined()
+    expect(it_.preferences.intro).toBeUndefined()
+    expect(en.preferences.deck).toEqual({ under: 'Under the book', over: 'Over' })
+    expect(it_.preferences.deck).toEqual({ under: 'Sotto il libro', over: 'Sopra' })
+    expect(en.preferences.sizeShort).toEqual({ small: 'S', normal: 'M', large: 'L' })
+  })
+
   it('EN and IT carry the same preferences.* keys, none empty', () => {
     const keys = (obj, prefix = '') => Object.entries(obj).flatMap(([k, v]) =>
       (v && typeof v === 'object' ? keys(v, `${prefix}${k}.`) : [`${prefix}${k}`]))

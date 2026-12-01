@@ -67,9 +67,10 @@ html[data-pg-reduced] *::after {
   gap: 10px;
   text-align: left;
 }
+/* v1.16.0 — outside phones the pills stay on the name's row (they wrap inside their own column). */
 .pref-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 6px 10px;
 }
@@ -77,11 +78,12 @@ html[data-pg-reduced] *::after {
   flex: 0 0 9.5rem;
   font-family: var(--font-heading);
   font-size: 0.95rem;
-  color: var(--color-gold-light);
+  color: var(--color-gold-super-deep);
 }
 .pref-row__options {
   display: flex;
   flex-wrap: wrap;
+  min-width: 0;
   gap: 6px;
 }
 .pref-row .lang-btn,
@@ -101,6 +103,25 @@ html[data-pg-reduced] *::after {
   color: var(--color-parchment);
 }
 .pref-reset { align-self: flex-start; margin: 6px 0 0 !important; }
+/* v1.16.0 — tablets: the name on two lines in a narrower column, smaller pills (the Size row says S / M / L). */
+@media (min-width: 768px) and (max-width: 1120px) {
+  .pref-row__name { flex-basis: 7rem; overflow-wrap: anywhere; }
+  .pref-row .lang-btn,
+  .pref-row .language-list-wrap .lang-btn {
+    min-width: 0;
+    padding: 0.1rem 0.4rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
 @media (max-width: 767px), (max-width: 991px) and (orientation: landscape) and (max-height: 500px) {
+  .pref-row { flex-wrap: wrap; }
   .pref-row__name { flex-basis: 100%; }
+}
+
+/* v1.16.0 — the small Preferences card on desktop: icon and value only (the badge's tooltip keeps the name). */
+@media (min-width: 1121px) {
+  .preferences-card .bonus-badge > span { display: none; }
 }

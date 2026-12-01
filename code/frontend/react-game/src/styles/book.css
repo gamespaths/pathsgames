@@ -280,7 +280,7 @@
   }
   .book-shell {
     --home-bottom: 42px;
-    width: min(1080px, 100%);
+    width: min(1360px, 100%); /* v1.16.0 — wider desktop book (was 1080px) */
   }
   .book-bookmarks-row {
     position: absolute;

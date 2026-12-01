@@ -214,3 +214,25 @@ describe('CardButtons — step 14: inside the card front', () => {
   })
 })
 
+
+describe('CardButtons — v1.16.0 previewIconOnly', () => {
+  it('with an action: the (i) is the small icon button, no label', () => {
+    render(<CardButtons name="c" onPreviewClick={() => {}} onPreview={() => {}} flagInformationCard previewIconOnly
+      onAction={() => {}} actionLabel="Start" actionIcon="fa-play" testId="s" />)
+    const info = screen.getByTestId('s-info')
+    expect(info.className).toContain('gc-footer__btn--icon')
+    expect(info.querySelector('.gc-footer__btn-label')).toBeNull()
+  })
+  it('information card without an action: the small icon too; without the flag the labelled (i) stays', () => {
+    const { unmount } = render(<CardButtons name="c" onPreviewClick={() => {}} onPreview={() => {}}
+      flagInformationCard previewIconOnly testId="s" />)
+    expect(screen.getByTestId('s-info').className).toContain('gc-footer__btn--icon')
+    unmount()
+    render(<CardButtons name="c" onPreviewClick={() => {}} onPreview={() => {}} flagInformationCard testId="s" />)
+    expect(screen.getByTestId('s-info').className).not.toContain('gc-footer__btn--icon')
+  })
+  it('Card passes previewIconOnly down to its buttons', () => {
+    render(<Card card={{ title: 'Stats' }} onPreview={() => {}} flagInformationCard previewIconOnly testId="k" />)
+    expect(screen.getByTestId('k-info').className).toContain('gc-footer__btn--icon')
+  })
+})

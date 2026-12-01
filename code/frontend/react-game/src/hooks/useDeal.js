@@ -40,8 +40,8 @@ function placeCopy(node, box) {
   node.style.setProperty('--card-w', `${box.width}px`)
 }
 
-/** v1.15.0 — the card's copy on a fixed layer on <body> over its slot `box` (clean, inert): the flight from the table. */
-export function dealCopy(card, box) {
+/** v1.15.0 — the card's copy on a fixed layer (`parent`, default <body>) over its slot `box` (clean, inert). */
+export function dealCopy(card, box, parent = document.body) {
   const { node } = cleanClone(card)
   node.classList.add('deal-copy')
   const style = getComputedStyle(card)
@@ -50,8 +50,48 @@ export function dealCopy(card, box) {
     if (value) node.style.setProperty(name, value)
   })
   placeCopy(node, box)
-  document.body.appendChild(node)
+  parent.appendChild(node)
   return node
+}
+
+const rectPath = r => `M${Math.round(r.left)} ${Math.round(r.top)}H${Math.round(r.right)}V${Math.round(r.bottom)}H${Math.round(r.left)}Z`
+
+/** v1.16.0 — the clip of a flight under the book and the table around it: only the list's visible window shows. */
+export function underBookPath(shown) {
+  const open = shown && shown.right > shown.left && shown.bottom > shown.top
+  return open ? `path('${rectPath(shown)}')` : 'inset(50%)'
+}
+
+/** The part of the card's slot area left visible by its scrolling / clipping ancestors inside the book. */
+function shownWindow(clip) {
+  return clip.clippers.reduce((acc, el) => {
+    const r = el.getBoundingClientRect()
+    return { left: Math.max(acc.left, r.left), top: Math.max(acc.top, r.top),
+      right: Math.min(acc.right, r.right), bottom: Math.min(acc.bottom, r.bottom) }
+  }, clip.book.getBoundingClientRect())
+}
+
+/** Re-cuts a flight layer on the current window (the page may scroll during the flight). */
+function cutClip(clip) {
+  clip.layer.style.setProperty('clip-path', underBookPath(shownWindow(clip)))
+}
+
+/** v1.16.0 — a fixed layer clipping a table flight: under the book and the table, shown only where its slot shows. */
+export function dealClip(card) {
+  const book = card.closest('.book-shell')
+  if (!book) return null
+  const clippers = []
+  for (let el = card.parentElement; el && el !== book; el = el.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(el)
+    if (overflowX !== 'visible' || overflowY !== 'visible') clippers.push(el)
+  }
+  const layer = document.createElement('div')
+  layer.className = 'deal-clip'
+  layer.setAttribute('aria-hidden', 'true')
+  document.body.appendChild(layer)
+  const clip = { layer, book, clippers }
+  cutClip(clip)
+  return clip
 }
 
 const inDomOrder = (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
@@ -70,13 +110,16 @@ export default function useDeal(listRef, { hold = false } = {}) {
     // v1.15.0 — the copies in flight follow their slots while the page scrolls (a frame loop and window scrolls).
     const copies = new Map()
     let frame = 0
-    const follow = () => copies.forEach((copy, card) => placeCopy(copy, card.getBoundingClientRect()))
+    const follow = () => copies.forEach(({ copy, clip }, card) => {
+      placeCopy(copy, card.getBoundingClientRect())
+      if (clip) cutClip(clip)
+    })
     const tick = () => {
       follow()
       frame = requestAnimationFrame(tick)
     }
-    const track = (card, copy) => {
-      copies.set(card, copy)
+    const track = (card, copy, clip) => {
+      copies.set(card, { copy, clip })
       if (frame) return
       frame = requestAnimationFrame(tick)
       window.addEventListener('scroll', follow, { capture: true, passive: true })
@@ -104,7 +147,8 @@ export default function useDeal(listRef, { hold = false } = {}) {
         const i = Math.min(n, DEAL_MAX_STAGGER - 1)
         const r = card.getBoundingClientRect()
         // From the table the copy flies (the real card waits hidden in its slot); from the page deck the card itself.
-        const mover = origin.table ? dealCopy(card, r) : card
+        const clip = origin.table ? dealClip(card) : null
+        const mover = origin.table ? dealCopy(card, r, clip?.layer) : card
         mover.style.setProperty('--deal-i', String(i))
         mover.style.setProperty('--from-x', `${Math.round(origin.x - (r.left + r.width / 2))}px`)
         mover.style.setProperty('--from-y', `${Math.round(origin.y - (r.top + r.height / 2))}px`)
@@ -114,7 +158,7 @@ export default function useDeal(listRef, { hold = false } = {}) {
         if (mover !== card) {
           card.setAttribute('data-deal-copy', 'on')
           card.setAttribute('data-deal', 'flying')
-          track(card, mover)
+          track(card, mover, clip)
         }
         const onEnd = e => { if (e.target === mover) land(card) }
         mover.addEventListener('animationend', onEnd)
@@ -125,6 +169,7 @@ export default function useDeal(listRef, { hold = false } = {}) {
           if (mover === card) return
           untrack(card)
           mover.remove()
+          clip?.layer.remove()
           card.removeAttribute('data-deal-copy')
         })
       })

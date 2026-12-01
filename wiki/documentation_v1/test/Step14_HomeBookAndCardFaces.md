@@ -83,7 +83,7 @@ Desktop items run at 1440×900 unless a width is given. Default values everywher
 - [ DONE ] **1. Two pages, no home tab** (http://localhost:5174/)
   - Done: the Home is a book; the full-width hero banner and the category rows are gone.
   - Test: open the Home; in DevTools inspect the intro title.
-  - Expected: left page = intro card with the pathway photo, title "Epic Adventures Await" (an `h1.book-page-title`),
+  - Expected: left page = intro card with the pathway photo, title "Epic Adventures Await" (1.16.0: title shortened to "Epic Adventures") (an `h1.book-page-title`),
     text "Branching narratives. Infinite choices. Every decision opens a new path: explore living worlds, face their
     dangers and write a story that is yours alone." (about three lines). Right page = the story cards. No home tab (on
     `/story/<id>` it sits at the foot of the tab column right of the cover). The book sits 16px under the navbar, as on
@@ -327,11 +327,12 @@ Desktop items run at 1440×900 unless a width is given. Default values everywher
 ---
 
 # Version Control
-- **Document Version**: 1.15.0
+- **Document Version**: 1.16.0
 
   | Version | Description | Date |
   |---------|-------------|------|
   | 1.14.0 | Test list for the Home book and dealt cards | November 25, 2026 |
   | 1.15.0 | Items updated after book changes; tested and closed | November 27, 2026 |
+  | 1.16.0 | Home title text shortened | November 30, 2026 |
 
-- **Last Updated**: November 27, 2026 (v1.15.0)
+- **Last Updated**: November 30, 2026 (v1.16.0)

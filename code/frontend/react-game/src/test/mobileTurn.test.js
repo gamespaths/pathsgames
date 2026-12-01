@@ -1,14 +1,18 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { act } from '@testing-library/react'
 import {
   viewTop, visibleSlice, sheetOf, mobileStrategy, deckGoal, leavingCards, fadingParts, pageParts, GATHER_MAX_STAGGER,
+  SWAP_SMALL, GROW_EASE, ZOOM_EASE, hingePose, swapSlice,
 } from '../components/book/mobileTurn'
+import * as bookSwap from '../components/book/bookSwap'
 import { mobileTurnBusy, setMobileTurnBusy } from '../features/gameplay/js/mobileView'
 import { installWaapi } from './fixtures/waapi'
 
 // Step 16 — the phone turn: the visible slice of the book on a fixed sheet, the jump under it (WAAPI stubbed).
 // v1.15.0 — no page turn on phones: the cards of the copy gather into the page deck, the rest fades (shuffle).
+// v1.16.0 — that is the `simple` turn mode now; `full` (the default) fades the old page out.
 
-const TIMINGS = { sheet: 620, simple: 520, fade: 200, gather: 420, gatherStep: 60 }
+const TIMINGS = { simple: 520, fade: 200, gather: 420, gatherStep: 60 }
 const rect = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top })
 
 /** A phone book like Book renders it: wrapper > tab row (step 15: on the book's edge), pages, turn layer; plus the navbar. */
@@ -142,6 +146,24 @@ describe('mobileTurn — the strategy', () => {
     expect(scrollTo).toHaveBeenCalledTimes(3) // forward, back and the fade release all land at the top
   })
 
+  it('`simple`, the plain path (jsdom) and a book off the screen: the shuffle and the fade only jump and unlock', async () => {
+    const { book, layer } = makeBook()
+    for (const direction of ['forward', 'fade']) {
+      const shot = mobileStrategy.snapshot(book, direction === 'fade' ? 'hold' : direction)
+      await mobileStrategy.run({ snapshot: shot, bookEl: book, layer, direction, timings: TIMINGS, turnMode: 'simple' }).finished
+      expect(document.querySelector('.m-sheet, .m-blocker')).toBeNull()
+    }
+    waapi = installWaapi()
+    book.getBoundingClientRect = () => rect(0, 2000, 360, 1500)
+    for (const direction of ['forward', 'fade']) {
+      const shot = mobileStrategy.snapshot(book, direction === 'fade' ? 'hold' : direction)
+      expect(shot.sheet).toBeNull()
+      mobileStrategy.run({ snapshot: shot, bookEl: book, layer, direction, timings: TIMINGS, turnMode: 'simple' })
+    }
+    expect(waapi.animations).toHaveLength(0)
+    expect(html).not.toHaveClass('is-turning')
+  })
+
   it('a book off the screen: no sheet, the jump still lands and the lock goes', () => {
     waapi = installWaapi()
     const { book, layer } = makeBook({ bookTop: 2000 })
@@ -155,11 +177,12 @@ describe('mobileTurn — the strategy', () => {
   })
 
   // Step 15 §9 — a play that did not move: the jump to the top happens under the held sheet, which then fades.
-  it('a held sheet released with a fade: the jump to the top under it, then it fades out', async () => {
+  it('`simple`: a held sheet released with a fade: the jump to the top under it, then it fades out', async () => {
     waapi = installWaapi()
     const { book, layer } = makeBook()
     const shot = mobileStrategy.snapshot(book, 'hold')
-    const handle = mobileStrategy.run({ snapshot: shot, bookEl: book, layer, direction: 'fade', timings: TIMINGS })
+    const handle = mobileStrategy.run({ snapshot: shot, bookEl: book, layer, direction: 'fade', timings: TIMINGS,
+      turnMode: 'simple' })
     expect(waapi.animations[0].target).toBe(shot.sheet)
     expect(waapi.animations[0].keyframes).toEqual([{ opacity: 1 }, { opacity: 0 }])
     expect(waapi.animations[0].options.duration).toBe(200)
@@ -200,7 +223,7 @@ function makeGrid({ cards = 10 } = {}) {
   return made
 }
 
-describe('mobileTurn — v1.15.0 shuffle', () => {
+describe('mobileTurn — v1.15.0 shuffle (v1.16.0: the `simple` mode)', () => {
   afterEach(() => vi.restoreAllMocks())
 
   it('deckGoal: the sticky page deck centre, clamped to the bottom-right corner; the corner when not shown or off screen', () => {
@@ -235,7 +258,7 @@ describe('mobileTurn — v1.15.0 shuffle', () => {
     expect(shot.goal).toEqual({ x: 307, y: 640.5, width: 54 })
     setText(book, 'left', 'new left')
     const handle = mobileStrategy.run({ snapshot: shot, bookEl: book, layer, direction: 'forward', timings: TIMINGS,
-      turnMode: 'full' })
+      turnMode: 'simple' })
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' })
     const inCopy = a => !!a.target.closest('.m-sheet')
     const gathers = waapi.animations.filter(a => inCopy(a) && a.target.classList.contains('pg-card'))
@@ -295,7 +318,46 @@ describe('mobileTurn — v1.15.0 shuffle', () => {
     const { book, layer } = makeBook()
     book.querySelectorAll('.page-inner').forEach(p => p.replaceChildren())
     const shot = mobileStrategy.snapshot(book, 'forward')
-    mobileStrategy.run({ snapshot: shot, bookEl: book, layer, direction: 'forward', timings: TIMINGS })
+    mobileStrategy.run({ snapshot: shot, bookEl: book, layer, direction: 'forward', timings: TIMINGS, turnMode: 'simple' })
     expect(waapi.animations).toHaveLength(0)
+  })
+})
+
+describe('mobileTurn — v1.16.0 `full`: the phone page change fades', () => {
+  it('hingePose: the left-edge hinge re-centred by half the width the scale loses; shared with the book change', () => {
+    expect(hingePose(360, '0px', SWAP_SMALL, -90)).toEqual({
+      transform: 'perspective(1400px) translateX(calc(0px + 68.4px)) scale(0.62) rotateY(-90deg)' })
+    expect(hingePose(300, '-110vw', 1)).toEqual({
+      transform: 'perspective(1400px) translateX(calc(-110vw + 0px)) scale(1) rotateY(0deg)' })
+    expect(SWAP_SMALL).toBe(0.62)
+    expect([ZOOM_EASE, GROW_EASE]).toEqual(['ease-in-out', 'cubic-bezier(.3,1.35,.6,1)'])
+    expect(bookSwap.SWAP_SMALL).toBe(SWAP_SMALL)
+    expect(bookSwap.swapSlice).toBe(swapSlice)
+    expect(bookSwap.phaseRun).toBeTypeOf('function')
+  })
+
+  it('the snapshot keeps the visible slice, no tabs on the copy', () => {
+    const { book } = makeBook()
+    const shot = mobileStrategy.snapshot(book, 'forward')
+    expect(shot.sheet.classList.contains('m-sheet--tabs')).toBe(false)
+    shot.dispose()
+    expect(sheets()).toHaveLength(0)
+  })
+
+  it.each(['forward', 'back', 'fade'])('%s: the jump to the top under the copy, then the copy fades out and goes', async direction => {
+    waapi = installWaapi()
+    const { book, layer } = makeBook()
+    const shot = mobileStrategy.snapshot(book, direction === 'fade' ? 'hold' : direction)
+    const handle = mobileStrategy.run({ snapshot: shot, bookEl: book, layer, direction, timings: TIMINGS, turnMode: 'full' })
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' })
+    expect(waapi.animations).toHaveLength(1)
+    expect(waapi.animations[0].target).toBe(shot.sheet)
+    expect(waapi.animations[0].keyframes).toEqual([{ opacity: 1 }, { opacity: 0 }])
+    expect(waapi.animations[0].options.duration).toBe(200)
+    expect(sheets()).toHaveLength(1)
+    waapi.finishAll()
+    await handle.finished
+    expect(sheets()).toHaveLength(0)
+    expect(document.documentElement.classList.contains('is-turning')).toBe(false)
   })
 })

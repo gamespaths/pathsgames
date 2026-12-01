@@ -100,7 +100,7 @@ describe('PolicyBookProvider deep link', () => {
     expect(window.location.search).toBe('')
   })
 
-  it.each(['/player', '/story/s1', '/play/s1'])('v1.13.0 — opens the chapter in the book of %s too', path => {
+  it.each(['/player', '/start-match/s1', '/play/s1'])('v1.13.0 — opens the chapter in the book of %s too', path => {
     setUrl(`${path}?policy=cookies`)
     const { container } = render(
       <LanguageProvider><PolicyBookProvider>

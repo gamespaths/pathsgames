@@ -59,7 +59,7 @@ function wrap(storyId = 'abc', state = {}) {
     <MemoryRouter initialEntries={[{ pathname: `/play/${storyId}`, state }]}>
       <Routes>
         <Route path="/play/:storyId" element={<GamePage />} />
-        <Route path="/story/:storyId" element={<StoryStub />} />
+        <Route path="/start-match/:storyId" element={<StoryStub />} />
         <Route path="/" element={<div data-testid="home-page" />} />
       </Routes>
     </MemoryRouter>
@@ -122,22 +122,22 @@ describe('GamePage', () => {
       expect(getMatchInfo).toHaveBeenCalledWith('match-7', 'tok', 'en')
     })
 
-    it('no running match of that story: to /story/:storyId', async () => {
+    it('no running match of that story: (v1.16.0) to /start-match/:storyId', async () => {
       listMatches.mockResolvedValue([{ uuid: 'm1', storyUuid: 'abc', status: 'ENDED' }])
       wrap('abc')
-      expect(await screen.findByTestId('story-page')).toHaveTextContent('/story/abc')
+      expect(await screen.findByTestId('story-page')).toHaveTextContent('/start-match/abc')
       // Step 15 — a silent redirect: no book change, no turn
       expect(screen.getByTestId('story-page')).toHaveAttribute('data-redirected', 'true')
       expect(getMatchInfo).not.toHaveBeenCalled()
     })
 
-    it('a failed list: to /story/:storyId', async () => {
+    it('a failed list: to /start-match/:storyId', async () => {
       listMatches.mockRejectedValue(new Error('down'))
       wrap('abc')
-      expect(await screen.findByTestId('story-page')).toHaveTextContent('/story/abc')
+      expect(await screen.findByTestId('story-page')).toHaveTextContent('/start-match/abc')
     })
 
-    it('no session (a failed guest, or logged out with none to resume): to /story/:storyId', async () => {
+    it('no session (a failed guest, or logged out with none to resume): to /start-match/:storyId', async () => {
       guest.value = { user: null, error: 'guest-init-failed' }
       const { unmount } = wrap('abc')
       expect(await screen.findByTestId('story-page')).toBeInTheDocument()

@@ -120,10 +120,10 @@ describe('HomePage — tutorial button', () => {
 
   function StoryStub() { return <div data-testid="story-page">{useLocation().state?.story?.title}</div> }
   const renderHome = () => render(<HomeStatusProvider><MemoryRouter>
-    <Routes><Route path="/" element={<HomePage />} /><Route path="/story/:storyId" element={<StoryStub />} /></Routes>
+    <Routes><Route path="/" element={<HomePage />} /><Route path="/start-match/:storyId" element={<StoryStub />} /></Routes>
   </MemoryRouter></HomeStatusProvider>)
 
-  it('opens the story page of the first tutorial story when there is no match yet', async () => {
+  it('v1.16.0 — opens the start page of the first tutorial story when there is no match yet', async () => {
     listMatches.mockResolvedValue([])
     renderHome()
     const btn = await screen.findByTestId('tutorial-btn')

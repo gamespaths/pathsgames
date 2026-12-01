@@ -23,9 +23,6 @@
   .stat-badge{
     font-size: 1rem !important;
   }
-  .start-match-actions {
-    display: grid !important;
-  }
 
 }
 
@@ -139,6 +136,15 @@
   .end-game-wrapper .book-page-left > .page-corner-br::after { top: auto; bottom: 3px; }
   .end-game-wrapper .book-page-left > .page-corner-tl { top: auto; bottom: 5px; border-width: 0 0 2px 2px; border-radius: 0 0 0 8px; }
   .end-game-wrapper .book-page-left > .page-corner-tl::after { top: auto; bottom: 3px; }
+  /* v1.16.0 — page focus: the left page hides but stays mounted and laid out (iframes keep running), the right one is whole. */
+  .book-wrapper.book-wrapper--solo > .book-page-left {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .book-wrapper.book-wrapper--solo > .book-page-right { border-radius: 12px; border-top-width: 0.5rem; border-bottom-width: 0.5rem; }
   /* A scrolled-to page is not hidden under the sticky navbar. */
   .book-wrapper .book-page { scroll-margin-top: var(--navbar-h); }
 
@@ -275,10 +281,6 @@
   }
   .selection-title{
     color: var(--color-gold-light) !important;
-  }
-  .start-match-status{
-    color: var(--color-gold-light) !important;
-    font-size: 1.5rem;
   }
   .matches-list-title{
     color: var(--color-gold-light) !important;

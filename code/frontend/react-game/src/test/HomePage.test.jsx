@@ -76,7 +76,7 @@ function HomeErrorProbe() {
   return <span data-testid="home-error">{error ?? 'none'}</span>
 }
 
-// v1.13.0 — the story set-up book is the /story/:storyId page, reached with the story in its state.
+// v1.16.0 — Play opens the single start page /start-match/:storyId, the story in its state.
 function StoryPageStub() {
   const { pathname, state } = useLocation()
   return <div data-testid="story-page" data-path={pathname}>{state?.story?.title}</div>
@@ -88,7 +88,7 @@ function tree(ui) {
       <MemoryRouter>
         <Routes>
           <Route path="/" element={<>{ui}<HomeErrorProbe /></>} />
-          <Route path="/story/:storyId" element={<StoryPageStub />} />
+          <Route path="/start-match/:storyId" element={<StoryPageStub />} />
         </Routes>
       </MemoryRouter>
     </HomeStatusProvider>
@@ -122,14 +122,14 @@ describe('HomePage — story click with active match check', () => {
     expect(screen.queryByText('home.knownAccount')).toBeNull()
   })
 
-  it('v1.13.0 — opens /story/:storyId, the story in the router state, when no active match', async () => {
+  it('v1.16.0 — opens /start-match/:storyId, the story in the router state, when no active match', async () => {
     listMatches.mockResolvedValue([
       { uuid: 'm1', storyUuid: 's1', status: 'ENDED' },
     ])
     wrap(<HomePage />)
     fireEvent.click(await screen.findByText('Forest Path'))
     const page = await screen.findByTestId('story-page')
-    expect(page.dataset.path).toBe('/story/s1')
+    expect(page.dataset.path).toBe('/start-match/s1')
     expect(page).toHaveTextContent('Forest Path')
     expect(mockOpenPlayerPage).not.toHaveBeenCalled()
   })
@@ -139,7 +139,7 @@ describe('HomePage — story click with active match check', () => {
     render(
       <HomeStatusProvider>
         <MemoryRouter initialEntries={[{ pathname: '/', state: { reopenStory: STORY_B, reopenConfig: { class: { name: 'Mage' } } } }]}>
-          <Routes><Route path="/" element={<HomePage />} /><Route path="/story/:storyId" element={<StoryPageStub />} /></Routes>
+          <Routes><Route path="/" element={<HomePage />} /><Route path="/start-match/:storyId" element={<StoryPageStub />} /></Routes>
         </MemoryRouter>
       </HomeStatusProvider>,
     )

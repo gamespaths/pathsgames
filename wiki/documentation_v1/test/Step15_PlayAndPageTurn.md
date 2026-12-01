@@ -680,6 +680,8 @@ Books: the Home book (`/` rank 0, `/player` rank 1) and one story book per story
     badges stacked under it; every tab 74px wide (also those without badges); the house tab alone at the foot, its bottom
     42px above the cover's bottom; the deck pile just above the house tab, its lowest card a little behind it, and under
     every tab. The tabs touch the cover's right edge (deviation: they do not tuck under it).
+  - Changed in 1.16.0: from 1121px the desktop book is up to 1360px wide, not 1080px; see Step16 test item 100.
+
 - [ DONE ] **83. Desktop 1280×800 and 1200×700: smaller pile, house tab at the foot**
   - Test: the same board at 1280×800, then 1200×700; also 1440×900.
   - Expected: 1440×900: pile at full size. 1280×800 and 1200×700: the pile at 70% (`--pile-scale: 0.7`), partly under the
@@ -1016,7 +1018,7 @@ overshoot. Watch `div.book-swap` (desktop) or `div.m-sheet.m-cover` (phone) in E
 
 #### Phones: cards shuffle instead of a page turn (to-do 10)
 
-> Note (1.16.0): the phone shuffle checks (items 134–141) and the phone cases of items 14–18 and 57 will be rewritten when the shrink page turn is developed ([Step 16](../Step16_MobileBookAndPreferences.md) 6.12). Not rewritten yet.
+> Note (1.16.0): on phones the `full` turn mode (the default) now fades the old page out over the new one for every page change, plays included (see the [Step 16 test list](./Step16_MobileBookAndPreferences.md) items 78–85; the shrink → turn → grow of a first 1.16.0 build was removed). The shuffle items 134–141 apply only to the `simple` turn mode; the phone cases of items 14–18 and 57 are superseded by Step 16 items 78–85 (now the fade).
 
 `runShuffle` (`mobileTurn.js`): on the copy of the screen the small cards spin in their plane (240°, clockwise forward,
 counter-clockwise back) and shrink into the page deck one after the other; the page card and the headings fade; the page
@@ -1201,6 +1203,8 @@ deck, the card itself flies inside the page (no copy). At ¼× a card flies 2.48
     (`inert`, `aria-hidden="true"`, `data-deal-face="down"`); their real cards have `data-deal="flying"
     data-deal-copy="on"`, are invisible and keep their places (the grid does not shift). After the last landing:
     `document.querySelectorAll('.deal-copy').length` is 0 and every card `data-deal="landed"`.
+  - Changed in 1.16.0: a table flight is clipped to the list's visible window (`.deal-clip` layer, `dealClip` / `underBookPath` in `hooks/useDeal.js`); the copy passes under the book and the brown table around it and shows only where its slot shows, not whole; see Step16 test item 99.
+
 - [ DONE ] **157. Every scrolling grid** (1440×900)
   - Test: `/story/<id>` (the loadout cards, then each config page you open); `/start-match/<id>` (its phase cards); `/player`
     (the matches list); the game board `/play/<id>` (the location's action cards, then "Backpack" / "Zaino", "Missions" /
@@ -1217,6 +1221,8 @@ deck, the card itself flies inside the page (no copy). At ¼× a card flies 2.48
     tabs and, near the top, over the navbar; on landing the part of the card outside the list (or under the navbar)
     disappears at once, cut as the real card is (the copy is never clipped: see section 3). The navbar stays usable during
     the flights (the copies take no clicks).
+  - Changed in 1.16.0: a table flight is clipped to the list's visible window (`.deal-clip` layer, `dealClip` / `underBookPath` in `hooks/useDeal.js`); the copy passes under the book and the brown table around it and shows only where its slot shows, not whole; see Step16 test item 99.
+
 - [ DONE ] **159. Face up** (`VITE_ANIM_DEAL_FACEDOWN=false`, restart; or Preferences "Face-down deal" / "Distribuzione coperta"
   → "Off" / "Spento"; 1440×900)
   - Test: the Home, then `/story/<id>`.
@@ -1231,6 +1237,8 @@ deck, the card itself flies inside the page (no copy). At ¼× a card flies 2.48
   - Expected: 1366×768: the deck's left part is under the game tabs, but each copy is drawn over the tabs from its first
     frame. Tablet: the deck is mostly under the cover; the copies start at its top card, about 20px right of the cover's
     edge, drawn over the cover (not behind it), and fly to the slots; landing as item 156.
+  - Changed in 1.16.0: a table flight is clipped to the list's visible window (`.deal-clip` layer, `dealClip` / `underBookPath` in `hooks/useDeal.js`); the copy passes under the book and the brown table around it and shows only where its slot shows, not whole; see Step16 test item 99.
+
 - [ DONE ] **162. Scroll during a flight** (1440×900, ¼×)
   - Test: while copies fly on the Home or the loadout, roll the mouse wheel over the list (over a copy too).
   - Expected: the list scrolls (a copy never catches the wheel); the copies keep flying to where their slots were when they
@@ -1645,11 +1653,12 @@ a card flies 2.48 s, 0.44 s after the previous one: scroll steadily with the whe
 ---
 
 # Version Control
-- **Document Version**: 1.15.0
+- **Document Version**: 1.16.0
 
   | Version | Description | Date |
   |---------|-------------|------|
   | 1.14.0 | Test list for card play, page turns and phone book | November 25, 2026 |
   | 1.15.0 | Book change, bookmarks, fades, played pile, deal; tested and closed | November 27, 2026 |
+  | 1.16.0 | Notes for table clip and wider desktop book | November 30, 2026 |
 
-- **Last Updated**: November 27, 2026 (v1.15.0)
+- **Last Updated**: November 30, 2026 (v1.16.0)

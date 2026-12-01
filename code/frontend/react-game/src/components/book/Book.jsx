@@ -1,16 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useInRouterContext, useNavigate } from 'react-router-dom'
 import BookPages from './BookPages'
 import BookBookmarks from './BookBookmarks'
 import Deck from './Deck'
 import PlayedPile from './PlayedPile'
+import { PageFocusContext } from './PageFocus'
 import { usePolicyChapter } from './PolicyChapter'
 import { useRouteBook } from './RouteBook'
 import { useTranslation } from '@/i18n/context'
 import { useHomeButton } from '@/context/HomeButtonContext'
-import { SHOW_BOOK_BOOKMARKS } from '@/constants/features'
+import { PHONE_PAGE_FOCUS, SHOW_BOOK_BOOKMARKS } from '@/constants/features'
 import { useAnimationSettings } from '@/context/AnimationContext'
 import { usePlayState } from '@/features/gameplay/play/PlayContext'
+import { scrollBookToTop } from '@/features/gameplay/js/mobileView'
 
 /**
  * Book — v1.13.0: the in-flow book under the sticky navbar (stage > shell > wrapper); phones stack its pages (v1.14.0).
@@ -31,6 +33,7 @@ export default function Book({
   deck           = true,                // step 14: the decks the cards are dealt from (only while the deal is on)
   coverTitle     = null,                // step 15: the title on this book's cover when the book changes
   playedPile     = null,                // v1.15.0: `{ story, played }` of a match, the face-up pile under the deck
+  pageFocus      = PHONE_PAGE_FOCUS,    // v1.16.0: phones hide the left page while the right one holds a card with an arrow
 }) {
   const chapter = usePolicyChapter()
   const anim = useAnimationSettings()
@@ -47,6 +50,11 @@ export default function Book({
   const homeTabs = showHome || tabsRight.length > 0
   const noTabs = !homeTabs && tabsLeft.length === 0
   const covered = chapter ? 'book-content book-content--covered' : 'book-content'
+  // v1.16.0 — the content a chapter covers stays mounted: its cards never focus the page.
+  const focus = usePageFocusCounts()
+  const solo = pageFocus && focus.counts.focus > 0 && focus.counts.block === 0 && !chapter
+  useTopOnChange(solo)
+  const wrapper = solo ? `${wrapperClass} book-wrapper--solo` : wrapperClass
   // Step 15 — while a card is played or the pages turn, the book is inert, tabs included (the navbar stays live).
   // Step 15 — the stage says which groups show: phones make room over the book for either (v1.15.0).
   const stage = ['book-stage', stageClass, noTabs ? 'book-stage--no-tabs' : '',
@@ -56,7 +64,7 @@ export default function Book({
   return (
     <div className={stage} inert={busy ? '' : undefined} aria-busy={busy ? 'true' : undefined}>
       <div className="book-shell">
-        <div className={wrapperClass} data-page-key={chapter ? `policy:${chapter.kind}` : (pageKey ?? undefined)}
+        <div className={wrapper} data-page-key={chapter ? `policy:${chapter.kind}` : (pageKey ?? undefined)}
           data-direction={direction ?? undefined} data-cover-title={coverTitle || undefined}>
           <BookOrnaments />
           {/* Inside the wrapper: the tabs belong to the cover. Step 15: desktop side column, tablet top edge, phone edges (CSS). */}
@@ -68,16 +76,18 @@ export default function Book({
                 : tabsRight.length > 0 && <BookBookmarks items={tabsRight} side="right" />}
             </div>
           )}
-          <BookPages anim={anim} pageKey={pageKey} direction={direction} holdTurn={holdTurn}
-            chapterKind={chapter?.kind ?? null} deck={withDeck} onTurningChange={setTurning}
-            left={<>
-              {chapter && <div className="book-content book-content--chapter">{chapter.left}</div>}
-              <div className={covered} aria-hidden={chapter ? 'true' : undefined}>{left}</div>
-            </>}
-            right={<>
-              {chapter && <div className="book-content book-content--chapter">{chapter.right}</div>}
-              <div className={covered} aria-hidden={chapter ? 'true' : undefined}>{right}</div>
-            </>} />
+          <PageFocusContext.Provider value={focus.api}>
+            <BookPages anim={anim} pageKey={pageKey} direction={direction} holdTurn={holdTurn}
+              chapterKind={chapter?.kind ?? null} deck={withDeck} onTurningChange={setTurning}
+              left={<>
+                {chapter && <div className="book-content book-content--chapter">{chapter.left}</div>}
+                <div className={covered} aria-hidden={chapter ? 'true' : undefined}>{left}</div>
+              </>}
+              right={<>
+                {chapter && <div className="book-content book-content--chapter">{chapter.right}</div>}
+                <div className={covered} aria-hidden={chapter ? 'true' : undefined}>{right}</div>
+              </>} />
+          </PageFocusContext.Provider>
         </div>
         {/* Outside the wrapper on purpose: the piles lie on the table, under (or over) the cover. */}
         {withDeck && <Deck variant="table" />}
@@ -85,6 +95,27 @@ export default function Book({
       </div>
     </div>
   )
+}
+
+/** v1.16.0 — the page-focus cards and blocks registered inside this book; `api` stays the same object. */
+function usePageFocusCounts() {
+  const [counts, setCounts] = useState({ focus: 0, block: 0 })
+  const register = useCallback(kind => {
+    setCounts(c => ({ ...c, [kind]: c[kind] + 1 }))
+    return () => setCounts(c => ({ ...c, [kind]: c[kind] - 1 }))
+  }, [])
+  const api = useMemo(() => ({ register }), [register])
+  return { counts, api }
+}
+
+/** v1.16.0 — phones: the left page hid or came back, the screen goes to the very top (not under a turn). */
+function useTopOnChange(solo) {
+  const seen = useRef(solo)
+  useEffect(() => {
+    if (seen.current === solo) return
+    seen.current = solo
+    scrollBookToTop()
+  }, [solo])
 }
 
 /** Step 15 — tells the routes' book whether this book is busy (play, hold, turn), and not busy once unmounted. */

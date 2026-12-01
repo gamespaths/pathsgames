@@ -6,6 +6,7 @@ import {
   ANIM_FLAGS, COLUMN_OPTIONS, DECKS, SIZES, SPEEDS, THEMES, TURN_MODES, clampColumns, columnAllowed,
 } from '@/preferences/settings'
 import { canVibrate } from '@/utils/haptics'
+import { TABLET_MQ, useMediaQuery, useMobileViewport } from '@/features/gameplay/js/mobileView'
 import { speedLabel } from './PreferencesCard'
 
 /* PreferencesEditor — step 16: the right-page card that edits the device preferences; every choice applies at once.
@@ -22,6 +23,7 @@ export function OptionRow({ id, name, options, value, onChange, disabled = false
           return (
             <button key={String(option.value)} type="button" role="radio" aria-checked={checked}
               className={`lang-btn ${checked ? 'active' : ''}`} disabled={disabled || option.disabled}
+              aria-label={option.fullLabel} data-tip={option.fullLabel}
               onClick={() => { if (!checked) onChange(option.value) }}>
               {checked && <i className="fas fa-check me-1" />}
               {option.label}
@@ -40,6 +42,10 @@ function onOff(t) {
 export default function PreferencesEditor({ onBack }) {
   const { t } = useTranslation()
   const { prefs, effective, animDefaults, layout, setPreference, reset } = usePreferences()
+  // v1.16.0 — tablets: the Size row says S / M / L (the full name stays its label and tooltip).
+  const tabletWidth = useMediaQuery(TABLET_MQ)
+  const phone = useMobileViewport()
+  const shortSize = tabletWidth && !phone
   const reduced = effective.reducedMotion
   // The configured value (choice, else env); reduced motion only disables the rows.
   const animValue = key => prefs.anim?.[key] ?? animDefaults[key]
@@ -55,7 +61,9 @@ export default function PreferencesEditor({ onBack }) {
         options={THEMES.map(v => ({ value: v, label: t(`preferences.theme.${v}`) }))}
         onChange={v => setPreference('theme', v)} />
       <OptionRow id="size" name={t('preferences.rows.size')} value={effective.size}
-        options={SIZES.map(v => ({ value: v, label: t(`preferences.size.${v}`) }))}
+        options={SIZES.map(v => (shortSize
+          ? { value: v, label: t(`preferences.sizeShort.${v}`), fullLabel: t(`preferences.size.${v}`) }
+          : { value: v, label: t(`preferences.size.${v}`) }))}
         onChange={v => setPreference('size', v)} />
       <OptionRow id="columns" name={t('preferences.rows.columns')} value={shownColumns}
         options={COLUMN_OPTIONS.map(v => ({ value: v, label: v === 'auto' ? t('preferences.columnsAuto') : String(v),
@@ -89,7 +97,7 @@ export default function PreferencesEditor({ onBack }) {
   )
 
   return (
-    <Card variant="page" card={{ title: t('preferences.title'), description: t('preferences.intro'), urlImage: null }}
+    <Card variant="page" card={{ title: t('preferences.title'), urlImage: null }}
       loading={false} onClose={onBack} extraContent={rows} extraContentClassName="preferences-editor" hidePreview />
   )
 }

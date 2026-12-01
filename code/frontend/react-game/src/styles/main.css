@@ -1035,6 +1035,22 @@ html[data-pg-reduced] .home-antibot-success { animation: none; }
   font-size: 0.8rem !important;
   padding: 3px 6px !important;
 }
+/* v1.16.0 — an item with too few units and its bin: only the (i) and the bin, no lock word nor icon. */
+.gc-actions.item-too-few-row {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr);
+}
+.item-too-few-row > .gc-footer__cards-buttons { display: none; }
+/* v1.16.0 — the start-match Character card: bigger badges, scoped so no other card changes. */
+.pg-card--loadout-stats .config-total-bonus-little {
+  gap: 5px !important;
+  margin-top: 6px;
+}
+.pg-card--loadout-stats .config-total-bonus-little .bonus-badge-little-version {
+  font-size: 0.85rem !important;
+  padding: 2px 4px !important;
+  margin: 2px !important;
+}
 
 /* v0.37.1 — a mission badge carries a LABEL and a word, so it opts out of the little version
    (which renders no label at all) and is trimmed back down from the full 1rem. */
@@ -2432,14 +2448,14 @@ html[data-pg-reduced] .home-antibot-success { animation: none; }
   height: 100%;
 }
 
-/* Right page column: card grid (scrolls) above a pinned status block */
+/* Right page column: the card grid scrolls (v1.16.0: no status block under it, the left card says it). */
 .start-match-right {
   display: flex;
   flex-direction: column;
   height: 100%;
 }
 
-/* Fixed cards (gameType / login / terms) scroll; the action area is pinned below. */
+/* The seven cards, then the phase cards (v1.16.0). */
 .start-match-cards {
   flex: 1;
   min-height: 0;
@@ -2447,32 +2463,33 @@ html[data-pg-reduced] .home-antibot-success { animation: none; }
   overflow-x: hidden;
   padding: 4px 2px; /* padding: 10px 14px 16px; */  
 }
-.start-match-footer { flex-shrink: 0; }
 
-.start-match-status {
-  flex-shrink: 0;
-  margin-top: 8px;
-  padding-top: 10px;
-  border-top: 1px solid var(--color-brown-mid);
+/* v1.16.0 — the story card on the left stays mounted (the antibot widget lives in its text), hidden under a preview. */
+.start-match-story { display: contents; }
+.start-match-story[hidden] { display: none !important; }
+/* The antibot, its success line and the start error, in the story card's text (as the Home intro). */
+.start-match-note {
+  margin-top: 12px;
+  font-style: normal;
   text-align: center;
-  font-family: var(--font-heading);
-  font-size: 1.5rem;
-  color: var(--color-gold-super-deep);
 }
-.start-match-status p { margin: 4px 0; }
-.start-match-status--ok { color: var(--color-gold-deep); }
-.start-match-status--error { color: #c0392b; }
-.start-match-countdown { opacity: 0.65; }
+.start-match-note:empty { display: none; }
+.start-match-note .turnstile-checking {
+  margin-top: 0 !important;
+  font-size: 1.25rem;
+  color: var(--color-gold-super-deep) !important;
+}
+.start-match-note__error {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: #c0392b;
+}
+.start-match-note__error p { margin: 4px 0; }
+.start-match-note__error .btn-start-game { margin: 6px auto 0; }
 .start-match-error-detail {
   font-size: 1rem;
   font-weight: 400;
   color: var(--color-ash);
-}
-.start-match-actions {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  margin-top: 8px;
 }
 
 /* v1.14.0 — phones: the start-match book stacks like every other book (mobile.css). */
@@ -3135,6 +3152,14 @@ html[data-pg-reduced] .home-antibot-success { animation: none; }
 .match-card-cancelled-note { font-style: italic; }
 .pg-card--match-highlight > .pg-card__front { box-shadow: 0 0 0 3px var(--color-gold-deep), 0 0 14px var(--color-gold-deep); }
 .story-card-status--cancelled { opacity: 0.85; }
+/* v1.16.0 — the overweight card of the bag: text as the guest login card, a gold alert sign before it. */
+.items-overweight-hint {
+  margin: 0.025rem 0;
+  padding: 0 0.025rem;
+  font-family: var(--font-body);
+  color: var(--color-gold-super-deep);
+}
+.items-overweight-hint__icon { color: var(--color-gold-dark); }
 .start-match-account-hint {
   margin: 0.025rem 0;
   padding: 0 0.025rem;
@@ -3144,21 +3169,26 @@ html[data-pg-reduced] .home-antibot-success { animation: none; }
   color: var(--color-gold-super-deep);
   height:100%;
 }
-.book-page-extra:has(.start-match-account-hint){
+.book-page-extra:has(.start-match-account-hint),
+.book-page-extra:has(.items-overweight-hint){
   background: var(--book-page-background) !important;
   overflow: hidden;
 }
 /* v1.8.0 — guest login card: no artwork, the hint fills the card and its text follows the card width */
-.pg-card--login-guest > .pg-card__front { container-type: inline-size; }
-.pg-card--login-guest .gc-placeholder { display: none; }
-.pg-card--login-guest .book-page-extra {
+.pg-card--login-guest > .pg-card__front,
+.pg-card--overweight > .pg-card__front { container-type: inline-size; }
+.pg-card--login-guest .gc-placeholder,
+.pg-card--overweight .gc-placeholder { display: none; }
+.pg-card--login-guest .book-page-extra,
+.pg-card--overweight .book-page-extra {
   flex: 1 1 auto;
   margin-top: 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.pg-card--login-guest .start-match-account-hint {
+.pg-card--login-guest .start-match-account-hint,
+.pg-card--overweight .items-overweight-hint {
   height: auto;
   text-align: center;
   font-size: clamp(0.85rem, 11cqi, 1.7rem);
