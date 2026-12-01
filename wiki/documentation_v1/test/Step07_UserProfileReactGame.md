@@ -1,7 +1,11 @@
 # Step 7 — User profile react-game page: test list
 
-**Status: tested (October 23, 2026), developed in 1.7.0.** Step file: [Step07_UserProfileReactGame.md](../Step07_UserProfileReactGame.md).
-Moved here from the owner's old list `1_07_TESTED_Google.md` (items 22-25), translated (November 25, 2026).
+## Status
+
+- **State:** tested (October 23, 2026)
+- **Version:** developed in 1.7.0
+- **Step file:** [Step07_UserProfileReactGame.md](../Step07_UserProfileReactGame.md)
+- **Source:** owner's old lists `1_07_TESTED_Google.md` items 22-25 (translated)
 
 Legend: `[ ]` to do · `[ DONE ]` checked by the owner · `[ UNIT ]` unit tests · `[ ROBOT ]` Robot suites ·
 `[ NOT TESTABLE ]` with the reason. **Done** = what changed, **Test** = what to try, **Expected** = the result.

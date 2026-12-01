@@ -83,16 +83,25 @@ kept or shut down by the owner's choice. Details in [Environments](./Environment
   current version already has a row, no new row is added: at most its description is extended
   with a short phrase. Rows of previous versions are never changed.
 - Everything is written in English.
+- **Status block**: every step file and test list opens, right under its `#` title, with a
+  `## Status` section — a bullet list of at most 6 one-line items (max ~100 characters each),
+  no prose, no bold paragraph. It holds the current state only: on every update its bullets are
+  **replaced, never appended**, with one date (the last update). History of passes and fixes goes
+  in the file's notes section. Step file bullets: State, Version, Components, Tests, Test list,
+  Doubts. Test list bullets: State, Version, Step file, Changed / Unchanged, Automated, Env keys.
+  State words: `analysed` · `doubts open` · `ready for development` · `developed` · `to test` ·
+  `tested` · `closed`.
 
 # Version Control
-- **Document Version**: 0.40.0
+- **Document Version**: 1.16.0
 
   | Version | Description | Date |
   |---------|-------------|------|
   | 0.40.0 | First version of the rules shared by every version | September 25, 2026 |
   | 0.42.0 | Plain version numbers, one script aligns every component | October 13, 2026 |
+  | 1.16.0 | Short status list at the top of every step | December 1, 2026 |
 
-- **Last Updated**: October 13, 2026 (v0.42.0)
+- **Last Updated**: December 1, 2026 (v1.16.0)
 
 # &lt; Paths Games /&gt;
 All source code and informations in this repository are the result of careful and patient development work by developer team, who has made every effort to verify their correctness to the greatest extent possible. If part of the code or any content has been taken from external sources, the original provenance is always cited, in respect of transparency and intellectual property.

@@ -1,8 +1,12 @@
 # Step 11 — Admin user management pages: test list
 
-**Status: tested (October 23, 2026), developed in 1.7.0.** Step file: [Step11_AdminUserManagementPages.md](../Step11_AdminUserManagementPages.md).
-Moved here from the owner's old list `1_07_TESTED_Google.md` (items 33, 34, 38), translated (November 25, 2026).
-Ban, suspension, unblock and re-link are in the [Step 10 test list](./Step10_AdminUserManagementBackend.md).
+## Status
+
+- **State:** tested (October 23, 2026)
+- **Version:** developed in 1.7.0
+- **Step file:** [Step11_AdminUserManagementPages.md](../Step11_AdminUserManagementPages.md)
+- **Source:** owner's old lists `1_07_TESTED_Google.md` items 33, 34, 38 (translated)
+- **See also:** ban, suspension, unblock and re-link → [Step 10 test list](./Step10_AdminUserManagementBackend.md)
 
 Legend: `[ ]` to do · `[ DONE ]` checked by the owner · `[ UNIT ]` unit tests · `[ ROBOT ]` Robot suites ·
 `[ NOT TESTABLE ]` with the reason. **Done** = what changed, **Test** = what to try, **Expected** = the result.

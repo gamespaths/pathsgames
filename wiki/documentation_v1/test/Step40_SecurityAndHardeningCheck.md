@@ -1,9 +1,13 @@
 # Step 40 — Security and hardening check: test list
 
-**Status: early security review done in 1.10.0–1.11.0 and tested (October 29, 2026); the alpha rollout of the
-permissions boundary is still open. The step itself (recurring) is not analysed yet:** see [Roadmap](../Roadmap.md) step 40
-and [Security §10](../../Security.md). Moved here from the owner's old lists `1_10_TODO_TEST_1.10.0.md` and
-`1_11_TODO_TEST.1.11.0.md`, translated (November 25, 2026). Review fixes tied to a step are in that step's list:
+## Status
+
+- **State:** tested (October 29, 2026) — alpha rollout of the permissions boundary still open
+- **Version:** early security review in 1.10.0–1.11.0; the recurring step is not analysed yet
+- **Step file:** none yet — [Roadmap](../Roadmap.md) step 40 and [Security §10](../../Security.md)
+- **Source:** owner's old lists `1_10_TODO_TEST_1.10.0.md`, `1_11_TODO_TEST.1.11.0.md` (translated)
+
+Review fixes tied to a step are in that step's list:
 encoded admin path in [Step 10](./Step10_AdminUserManagementBackend.md), logout-all and cookies in
 [Step 12](./Step12_PaginationAndMultiDeviceContinuity.md), stale writes and owner-only join in
 [Step 8](./Step08_MatchConcurrencyMultiDevice.md), `?limit=` in [Step 9](./Step09_MatchListCancelledLastPlayed.md).

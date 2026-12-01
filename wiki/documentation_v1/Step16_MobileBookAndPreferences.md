@@ -1,6 +1,14 @@
 # Step 16 — Mobile book and preferences
 
-**Status: developed (November 25, 2026, version 1.14.0, react-game only, unit tests green): part A, the one-tree switch, with step 15; part B (vertical book graphics, 6.4–6.10) after it; waiting for owner's test; owner test list: [test/Step16_MobileBookAndPreferences.md](./test/Step16_MobileBookAndPreferences.md) (part A in [test/Step15_PlayAndPageTurn.md](./test/Step15_PlayAndPageTurn.md)).**
+## Status
+
+- **State:** developed — waiting for owner's test
+- **Version:** 1.16.0 (parts A and B built in 1.14.0; §6.11–6.15 built November 30, 2026)
+- **Components:** react-game only
+- **Tests:** unit + build green · manual checks to do
+- **Test list:** [test/Step16_MobileBookAndPreferences.md](./test/Step16_MobileBookAndPreferences.md) (part A in [test/Step15_PlayAndPageTurn.md](./test/Step15_PlayAndPageTurn.md))
+- **Doubts:** none open
+
 Roadmap line: *the same book on phones, and the player's own settings* ([Roadmap](./Roadmap.md) step 16).
 Prototype: [`website_concepts_v0/v1.13.0/`](./website_concepts_v0/v1.13.0/README.md) (mobile part of `demo.js` / `demo.css`).
 Sibling steps: `Step13_BookLayoutWithoutModals.md` (no modals, routes, page scroller, footer),

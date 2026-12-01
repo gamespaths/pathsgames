@@ -1,6 +1,14 @@
 # Step 1 — Version 1 launch (daily smoke test)
 
-**Status: sub-points 1-8 DONE (October 14, 2026); Robot suites green on Java, Python and AWS (1.10.0 run).** Developed October 13: AWS pytest 1475 passed; `lambda/smoke/` 100% lines, 99% branches. Owner confirmed Robot suites green on all three backends and the real deploy (test + alpha) with working smoke test.
+## Status
+
+- **State:** tested — sub-points 1–8 done; test list phases D and E still open
+- **Version:** 1.1.0 (done October 14, 2026); deployed on test and alpha, smoke test working
+- **Components:** AWS backend, `code/scripts/`; react-admin (§6.7); additive API on every backend (§6.8)
+- **Tests:** AWS pytest 1475 passed, `lambda/smoke/` 100% lines · Robot green on Java, Python, AWS (1.10.0)
+- **Test list:** [test/Step01_Version1Launch.md](./test/Step01_Version1Launch.md)
+- **Doubts:** none open
+
 Roadmap line: *V1 starts on top of the launched alpha* ([Roadmap](./Roadmap.md) step 1).
 Step 1 is released as `1.1.0` (bumped by the owner, never by an agent).
 Touches only the **AWS backend** (`code/backend/aws/`), `code/scripts/` and docs. **No API, OpenAPI,

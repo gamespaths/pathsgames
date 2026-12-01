@@ -38,7 +38,8 @@ and list them: do not guess.
 - Never change `.env` or `.env.test`; propose changes to the owner. `.env.example` may be updated.
 - Never touch the `.alnao` folder or NotebookLM.
 - Comments: at most one line; file headers at most two lines. Match the surrounding code style.
-- Do not edit documentation beyond the step file status; documentation is aligned afterwards with
+- Do not edit documentation beyond the step file `## Status` bullets (State, Version, Tests:
+  replace them, never append; rule in `wiki/VersionTemplate.md` §7); documentation is aligned afterwards with
   `/doc-update`.
 
 ## Output

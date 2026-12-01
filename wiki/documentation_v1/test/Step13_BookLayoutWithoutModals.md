@@ -1,8 +1,12 @@
 # Step 13 — Book layout without modals: test list
 
-**Status: tested and closed by the owner (November 25, 2026), version 1.13.0.** Step file: [Step13_BookLayoutWithoutModals.md](../Step13_BookLayoutWithoutModals.md).
-Developed in react-game only: Java, Python, AWS, react-admin and OpenAPI are unchanged. Automated
-tests are green; the manual checks below are done (item 17, IT/EN texts, still unticked).
+## Status
+
+- **State:** closed by the owner (November 25, 2026) — item 17 (IT/EN texts) still unticked
+- **Version:** 1.13.0
+- **Step file:** [Step13_BookLayoutWithoutModals.md](../Step13_BookLayoutWithoutModals.md)
+- **Changed:** react-game · **Unchanged:** Java, Python, AWS, react-admin, OpenAPI
+- **Automated:** unit tests green
 
 Legend: `[ ]` to do · `[ DONE ]` checked by the owner · `[ UNIT ]` covered by unit tests ·
 `[ ROBOT ]` covered by Robot suites · `[ NOT TESTABLE ]` with the reason.

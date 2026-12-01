@@ -1,6 +1,12 @@
 # Step 3 — Google SSO: backend flow
 
-**Status: developed in 1.2.0 (October 20, 2026) — unit tests green, Robot suites green on Java, Python and AWS (1.10.0 run), docs aligned.**
+## Status
+
+- **State:** tested (October 23, 2026)
+- **Version:** 1.2.0 (developed October 20, 2026, with steps 2–5)
+- **Tests:** unit green · Robot green on Java, Python, AWS (1.10.0 run) · docs aligned
+- **Test list:** [test/Step03_GoogleSsoBackendFlow.md](./test/Step03_GoogleSsoBackendFlow.md)
+
 Roadmap line: *login with Google on all three backends* ([Roadmap](./Roadmap.md) step 3).
 **Steps 2-5 are developed together** (intermediate releases get intermediate versions):
 [Step 2](./Step02_GoogleSsoIdentityModel.md) · [Step 3](./Step03_GoogleSsoBackendFlow.md) ·

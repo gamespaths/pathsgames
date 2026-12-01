@@ -1,6 +1,13 @@
 # Step 9 — Match list: cancelled matches, last played and merge rule
 
-**Status: developed (October 23, 2026) in version 1.7.0, together with steps 6-12. Robot suite `tests_v1/09_match_list` green on Java, Python and AWS (1.10.0 run). Analysis decisions below are kept; "Implementation notes" lists what shipped.**
+## Status
+
+- **State:** tested (October 29, 2026)
+- **Version:** 1.7.0 (developed October 23, 2026, with steps 6–12); fixes in 1.11.0
+- **Tests:** Robot `tests_v1/09_match_list` green on Java, Python, AWS (1.10.0 run)
+- **Test list:** [test/Step09_MatchListCancelledLastPlayed.md](./test/Step09_MatchListCancelledLastPlayed.md)
+- **Notes:** analysis decisions below are kept; "Implementation notes" lists what shipped
+
 Roadmap line: *match list after the merge* ([Roadmap](./Roadmap.md) step 9).
 Multi-device chain: [Step 6](./Step06_UserProfileBackend.md) · [Step 7](./Step07_UserProfileReactGame.md) · [Step 8](./Step08_MatchConcurrencyMultiDevice.md) · [Step 9](./Step09_MatchListCancelledLastPlayed.md) · [Step 12](./Step12_PaginationAndMultiDeviceContinuity.md). "Last played" is reliable thanks to the stamp on every write of step 6.
 

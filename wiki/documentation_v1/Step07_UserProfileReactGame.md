@@ -1,6 +1,13 @@
 # Step 7 — User profile: react-game page
 
-**Status: developed (October 23, 2026) in version 1.7.0, together with steps 6-12. Robot suite `tests_v1/07_user_profile_page` green on Java, Python and AWS (1.10.0 run). Analysis decisions below are kept; "Implementation notes" lists what shipped.**
+## Status
+
+- **State:** tested (October 23, 2026)
+- **Version:** 1.7.0 (developed October 23, 2026, with steps 6–12)
+- **Tests:** Robot `tests_v1/07_user_profile_page` green on Java, Python, AWS (1.10.0 run)
+- **Test list:** [test/Step07_UserProfileReactGame.md](./test/Step07_UserProfileReactGame.md)
+- **Notes:** analysis decisions below are kept; "Implementation notes" lists what shipped
+
 Roadmap line: *profile page in the user's book* ([Roadmap](./Roadmap.md) step 7).
 Multi-device chain (same Google account, same game state on every device): [Step 6](./Step06_UserProfileBackend.md) · [Step 7](./Step07_UserProfileReactGame.md) · [Step 8](./Step08_MatchConcurrencyMultiDevice.md) · [Step 9](./Step09_MatchListCancelledLastPlayed.md) · [Step 12](./Step12_PaginationAndMultiDeviceContinuity.md).
 

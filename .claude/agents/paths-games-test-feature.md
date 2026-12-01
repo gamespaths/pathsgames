@@ -36,8 +36,13 @@ recurring security step (`Step40_SecurityAndHardeningCheck.md`).
    `source .venv/bin/activate`) and write the real numbers. Never run Robot, never start servers,
    never run cloud/AWS/SAM/terraform commands: write the commands for the owner instead.
 4. Write the file with this structure:
-   - **Header**: title `# Step XX — <name>: test list`, status line (`to test`, date, version), link
-     to the step file, components touched and untouched, one line on automated vs manual state.
+   - **Header**: title `# Step XX — <name>: test list`, then `## Status` (rule in
+     `wiki/VersionTemplate.md` §7): max 6 one-line bullets, no prose, current state only —
+     `- **State:** to test — 0/N manual checks done` · `- **Version:** X.Y.Z (updated <date>)` ·
+     `- **Step file:** [link]` · `- **Changed:** … · **Unchanged:** …` ·
+     `- **Automated:** unit + build green` · `- **Env keys:** none | new keys (§0)`.
+     On a new pass **replace** the bullets, never append; what each pass added (item ranges,
+     changed items) goes as one bullet per pass in **3. Notes from development**.
    - **Legend**: `[ ]` to do · `[ DONE ]` checked by the owner · `[ UNIT ]` unit tests ·
      `[ ROBOT ]` Robot suites · `[ NOT TESTABLE ]` with the reason. Each point has **Done** (what
      changed), **Test** (what to try), **Expected** (the result).

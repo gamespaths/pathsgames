@@ -34,7 +34,10 @@ Update only for important edits; don't change styles, don't document little code
 - Story import format or validation changes → update `wiki/StoryFormat.md`.
 - Security, environments, stages, certificates or env variables change → `Security.md` / `Environments.md`.
 - New step work → the step file `wiki/documentation_vN/StepXX_Name.md` and the step status in
-  `wiki/documentation_vN/Roadmap.md`.
+  `wiki/documentation_vN/Roadmap.md`. Step files and test lists keep a `## Status` bullet list
+  under the title (max 6 one-line bullets, current state only, replaced never appended; history
+  goes in the notes; rule in `wiki/VersionTemplate.md` §7). Convert an old `**Status: …**`
+  paragraph to that list when you touch the file.
 - Feature moved between versions → the version roadmaps, `wiki/Roadmap.md` and `Backlog.md`.
 
 ## Hard rules

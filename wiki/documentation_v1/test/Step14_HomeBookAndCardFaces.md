@@ -1,9 +1,12 @@
 # Step 14 — Home book and card faces: test list
 
-**Status: tested and closed by the owner (November 27, 2026), version 1.15.0.** Step file: [Step14_HomeBookAndCardFaces.md](../Step14_HomeBookAndCardFaces.md).
-Developed in react-game only, plus seven lines in `.github/workflows/alpha-deploy-website.yml`. Java, Python,
-AWS, react-admin, OpenAPI and Robot suites are unchanged. Unit tests and build are green; the owner ran every manual
-check below (each item is `[ DONE ]`, `[ UNIT ]` or `[ NOT TESTABLE ]`).
+## Status
+
+- **State:** closed by the owner (November 27, 2026) — every item `[ DONE ]`, `[ UNIT ]` or `[ NOT TESTABLE ]`
+- **Version:** 1.15.0
+- **Step file:** [Step14_HomeBookAndCardFaces.md](../Step14_HomeBookAndCardFaces.md)
+- **Changed:** react-game, 7 lines of `alpha-deploy-website.yml` · **Unchanged:** Java, Python, AWS, react-admin, OpenAPI, Robot
+- **Automated:** unit + build green
 
 Legend: `[ ]` to do · `[ DONE ]` checked by the owner · `[ UNIT ]` covered by unit tests ·
 `[ ROBOT ]` covered by Robot suites · `[ NOT TESTABLE ]` with the reason.

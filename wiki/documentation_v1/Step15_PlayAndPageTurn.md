@@ -1,13 +1,21 @@
 # Step 15 — Play and page turn
 
-**Status: developed and tested, closed by the owner (November 27, 2026, version 1.15.0), react-game only; all section 9 to-dos (1–18) developed and tested (193 test files, 2303 passed, 0 failed, 3 skipped, build OK; `useDeal.js`, `bookSwap.js`, `RouteBook.jsx`, `PlayedPile.jsx`, `DealtList.jsx` at 100%); concept `website_concepts_v0/v1.15.0/`; owner test list: [test/Step15_PlayAndPageTurn.md](./test/Step15_PlayAndPageTurn.md).**
+## Status
+
+- **State:** closed by the owner (November 27, 2026) — §9 to-dos 1–18 developed and tested
+- **Version:** 1.15.0
+- **Components:** react-game only
+- **Tests:** 193 files, 2303 passed, 0 failed, 3 skipped · build OK · new files at 100%
+- **Test list:** [test/Step15_PlayAndPageTurn.md](./test/Step15_PlayAndPageTurn.md)
+- **Doubts:** none open
+
 Roadmap line: *choosing a card and changing page are animated* ([Roadmap](./Roadmap.md) step 15).
 Book UI chain: [Step 13](./Step13_BookLayoutWithoutModals.md) (layout, routes, no modals) ·
 [Step 14](./Step14_HomeBookAndCardFaces.md) (card faces, animation config, deal) · **Step 15** ·
 [Step 16](./Step16_MobileBookAndPreferences.md) (mobile book, preferences).
 Development order: step 13, step 16's one-tree mobile switch (each page rendered once, so this
 step animates one copy), then steps 14, 15, 16.
-Prototype: `website_concepts_v0/v1.13.0/` (`demo.js` `play`, `flyOut`, `discard`, `fullTurn`, `simpleTurn`).
+Prototype: `website_concepts_v0/v1.13.0/` (`demo.js` `play`, `flyOut`, `discard`, `fullTurn`, `simpleTurn`). Concept of 1.15.0: `website_concepts_v0/v1.15.0/`.
 
 ## 1. Scope
 

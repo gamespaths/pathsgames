@@ -1,8 +1,11 @@
 # Step 8 — Match concurrency on several devices: test list
 
-**Status: tested (October 29, 2026), developed in 1.7.0, fixes in 1.8.0, 1.10.0 and 1.11.0.** Step file: [Step08_MatchConcurrencyMultiDevice.md](../Step08_MatchConcurrencyMultiDevice.md).
-Moved here from the owner's old lists `1_07_TESTED_Google.md` (items 26-28), `1_10_TODO_TEST_1.10.0.md` and
-`1_11_TODO_TEST.1.11.0.md`, translated (November 25, 2026).
+## Status
+
+- **State:** tested (October 29, 2026)
+- **Version:** developed in 1.7.0; fixes in 1.8.0, 1.10.0, 1.11.0
+- **Step file:** [Step08_MatchConcurrencyMultiDevice.md](../Step08_MatchConcurrencyMultiDevice.md)
+- **Source:** owner's old lists `1_07_TESTED_Google.md` items 26-28, `1_10_TODO_TEST_1.10.0.md`, `1_11_TODO_TEST.1.11.0.md` (translated)
 
 Legend: `[ ]` to do · `[ DONE ]` checked by the owner · `[ UNIT ]` unit tests · `[ ROBOT ]` Robot suites ·
 `[ NOT TESTABLE ]` with the reason. **Done** = what changed, **Test** = what to try, **Expected** = the result.

@@ -1,27 +1,13 @@
 # Step 15 — Play and page turn: test list
 
-**Status: tested and closed by the owner (November 27, 2026), version 1.15.0.** Step file: [Step15_PlayAndPageTurn.md](../Step15_PlayAndPageTurn.md);
-also step 16 part A, the one-tree mobile switch ([Step16_MobileBookAndPreferences.md](../Step16_MobileBookAndPreferences.md) §6.3),
-built first in the same run because the book chain's development order asks for it. Part A of step 16 is tested in this list, so it is covered here.
-Version 1.14.0 built the step (items 1–48, some updated below); version 1.15.0 adds the four §9 to-dos: a fade instead of a
-turn when a play does not move (items 49–51), the book change between routes (items 52–81), the bookmarks per screen size
-(items 82–94) and the start-match success line (items 95–98). The §9 "Second round" (November 27, still 1.15.0) adds seven
-to-dos: map centred during a turn (items 99–103), phone single page (104–106), home tab per screen (107–111), piles centred
-beside the book (112–115), the face-up played pile (116–127), the book change zoom (128–133) and the phone shuffle
-(134–142), plus regressions (143); the older items it changes are listed before item 99. The §9 "Third round" (November 27,
-still 1.15.0) adds four to-dos: the deck still on the table during a book change (items 144–148), the deck lowered onto the
-played pile (149–152), a readable title on the played cards (153–155) and the deal flight from the table deck on a copy over
-the page (156–167), plus regressions (168); the older items it changes are listed before item 144. The §9 "Fourth round"
-(November 27, still 1.15.0) adds three to-dos: the piles inverted, the deck at the foot and the played pile on it (items
-169–175), the bookmarks only on an open book (176–186) and the dealt copy following its slot while the page scrolls
-(187–193), plus regressions (194); the older items it changes are listed before item 169.
-Developed in react-game only. Java, Python, AWS, react-admin, OpenAPI, Flyway and Robot suites are unchanged. 1.15.0 adds two
-env keys (`VITE_ANIM_COVER`, `VITE_ANIM_COVER_MAX_S`, in react-game `.env.example` and the alpha workflow) and two i18n keys
-(`book.coverSub`, `preferences.rows.cover`); the second round adds no env key and one i18n key (`game.playedPile.last`); the
-third round adds no env key and no i18n key (CSS, `useDeal.js` and tests only); the fourth round neither (`animations.css`,
-`bookSwap.js`, `RouteBook.jsx`, `useDeal.js` and tests only).
-Unit tests and build are green; the owner ran every manual check below (each item is `[ DONE ]`, `[ UNIT ]` or `[ NOT TESTABLE ]`). Step 14 is closed; step 16 is still to test: its list stays
-[Step16_MobileBookAndPreferences.md](./Step16_MobileBookAndPreferences.md) (to-do 3 replaces its sticky pills row, §3).
+## Status
+
+- **State:** closed by the owner (November 27, 2026) — every item `[ DONE ]`, `[ UNIT ]` or `[ NOT TESTABLE ]`
+- **Version:** 1.15.0
+- **Step file:** [Step15_PlayAndPageTurn.md](../Step15_PlayAndPageTurn.md) and step 16 part A, the one-tree switch (§6.3)
+- **Changed:** react-game · **Unchanged:** Java, Python, AWS, react-admin, OpenAPI, Flyway, Robot
+- **Automated:** unit + build green
+- **Env keys:** `VITE_ANIM_COVER`, `VITE_ANIM_COVER_MAX_S` (§0)
 
 Legend: `[ ]` to do · `[ DONE ]` checked by the owner · `[ UNIT ]` covered by unit tests ·
 `[ ROBOT ]` covered by Robot suites · `[ NOT TESTABLE ]` with the reason.
@@ -1530,6 +1516,24 @@ a card flies 2.48 s, 0.44 s after the previous one: scroll steadily with the whe
 
 ## 3. Notes from development
 
+- Passes (moved from the old status paragraph; each round lists the older items it changes before its first item):
+  - 1.14.0: the step, items 1–48 (some updated below). Step 16 part A was built first in the same run, as the book
+    chain's development order asks, and is tested in this list.
+  - 1.15.0, the four §9 to-dos: a fade instead of a turn when a play does not move (49–51), the book change between
+    routes (52–81), the bookmarks per screen size (82–94), the start-match success line (95–98). Env keys
+    `VITE_ANIM_COVER`, `VITE_ANIM_COVER_MAX_S` (react-game `.env.example`, alpha workflow); i18n keys `book.coverSub`,
+    `preferences.rows.cover`.
+  - Second round (November 27, 1.15.0): map centred during a turn (99–103), phone single page (104–106), home tab per
+    screen (107–111), piles centred beside the book (112–115), face-up played pile (116–127), book change zoom
+    (128–133), phone shuffle (134–142), regressions (143). No env key; i18n key `game.playedPile.last`.
+  - Third round (November 27, 1.15.0): deck still on the table during a book change (144–148), deck lowered onto the
+    played pile (149–152), readable title on the played cards (153–155), deal flight from the table deck on a copy
+    over the page (156–167), regressions (168). CSS, `useDeal.js` and tests only.
+  - Fourth round (November 27, 1.15.0): piles inverted, deck at the foot and played pile on it (169–175), bookmarks
+    only on an open book (176–186), dealt copy following its slot while the page scrolls (187–193), regressions (194).
+    `animations.css`, `bookSwap.js`, `RouteBook.jsx`, `useDeal.js` and tests only.
+  - Step 16 keeps its own list, [Step16_MobileBookAndPreferences.md](./Step16_MobileBookAndPreferences.md); to-do 3
+    replaces its sticky pills row (its §3).
 - Built first, step 16 part A (§6.3, one tree). Step 16 part B (vertical book graphics, mobile page turn, page deck,
   preferences) followed in the 1.14.0 commit and has its own list.
 - Deviation 1: the end game has no hold: after the card lands, the end pages and their forward turn go in one commit

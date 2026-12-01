@@ -1,9 +1,12 @@
 # Step 10 — Admin user management backend: test list
 
-**Status: tested (October 29, 2026), developed in 1.7.0, fixes in 1.10.0 and 1.11.0.** Step file: [Step10_AdminUserManagementBackend.md](../Step10_AdminUserManagementBackend.md).
-Moved here from the owner's old lists `1_07_TESTED_Google.md` (items 35-37, 39), `1_10_TODO_TEST_1.10.0.md` and
-`1_11_TODO_TEST.1.11.0.md`, translated (November 25, 2026). The admin pages (list, detail, reason dialog) are in the
-[Step 11 test list](./Step11_AdminUserManagementPages.md).
+## Status
+
+- **State:** tested (October 29, 2026)
+- **Version:** developed in 1.7.0; fixes in 1.10.0, 1.11.0
+- **Step file:** [Step10_AdminUserManagementBackend.md](../Step10_AdminUserManagementBackend.md)
+- **Source:** owner's old lists `1_07_TESTED_Google.md` items 35-37, 39, `1_10_TODO_TEST_1.10.0.md`, `1_11_TODO_TEST.1.11.0.md` (translated)
+- **See also:** admin pages (list, detail, reason dialog) → [Step 11 test list](./Step11_AdminUserManagementPages.md)
 
 Legend: `[ ]` to do · `[ DONE ]` checked by the owner · `[ UNIT ]` unit tests · `[ ROBOT ]` Robot suites ·
 `[ NOT TESTABLE ]` with the reason. **Done** = what changed, **Test** = what to try, **Expected** = the result.

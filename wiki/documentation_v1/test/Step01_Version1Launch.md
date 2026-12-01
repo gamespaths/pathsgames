@@ -1,8 +1,11 @@
 # Step 1 — Version 1 launch: test list
 
-**Status: alpha release 1.12.0 done (October 29, 2026); phase D (permissions boundary) and E (after the release) still open.**
-Step file: [Step01_Version1Launch.md](../Step01_Version1Launch.md). Moved here from the owner's old lists
-`1_12_TODO_ALPHA_1.12.0.md` and `1_07_TESTED_Google.md` (item 48), translated (November 25, 2026).
+## Status
+
+- **State:** to test — phase D (permissions boundary) and E (after the release) still open
+- **Version:** alpha release 1.12.0 done (October 29, 2026)
+- **Step file:** [Step01_Version1Launch.md](../Step01_Version1Launch.md)
+- **Source:** owner's old lists `1_12_TODO_ALPHA_1.12.0.md`, `1_07_TESTED_Google.md` item 48 (translated)
 
 Legend: `[ ]` to do · `[ DONE ]` checked by the owner · `[ UNIT ]` unit tests · `[ ROBOT ]` Robot suites ·
 `[ NOT TESTABLE ]` with the reason. **Done** = what changed, **Test** = what to try, **Expected** = the result.

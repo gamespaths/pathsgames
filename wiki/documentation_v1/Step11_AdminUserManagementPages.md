@@ -1,6 +1,13 @@
 # Step 11 — Admin tool: user management pages
 
-**Status: developed (October 23, 2026) in version 1.7.0, together with steps 6-12. Robot suite `tests_v1/11_admin_user_pages` green on Java, Python and AWS (1.10.0 run). Analysis decisions below are kept; "Implementation notes" lists what shipped.**
+## Status
+
+- **State:** tested (October 23, 2026)
+- **Version:** 1.7.0 (developed October 23, 2026, with steps 6–12)
+- **Tests:** Robot `tests_v1/11_admin_user_pages` green on Java, Python, AWS (1.10.0 run)
+- **Test list:** [test/Step11_AdminUserManagementPages.md](./test/Step11_AdminUserManagementPages.md)
+- **Notes:** analysis decisions below are kept; "Implementation notes" lists what shipped
+
 Roadmap line: *the react-admin side* ([Roadmap](./Roadmap.md) step 11). Backend: [Step 10](./Step10_AdminUserManagementBackend.md).
 
 ## 1. Goal

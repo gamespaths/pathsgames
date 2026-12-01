@@ -25,6 +25,9 @@ from the owner. If the step is not clear, ask before writing anything.
    `code/backend/java`), Python (`code/backend/python`), AWS (`code/backend/aws`),
    react-game, react-admin, OpenAPI specs, Flyway migrations, Robot suites. The code is the truth.
 4. Write the draft step file `wiki/documentation_vN/StepXX_Name.md` (English) with:
+   - `## Status` right under the title (rule in `wiki/VersionTemplate.md` §7): max 6 one-line
+     bullets, e.g. `- **State:** doubts open` · `- **Version:** 1.16.0 (analysed December 1, 2026)` ·
+     `- **Components:** …` · `- **Doubts:** 3 open (§8)`; replace them on updates, never append;
    - `## 1. Scope` — goals, what is in and out;
    - `## 2. Endpoint APIs` — new or changed endpoints (all backends, OpenAPI file name);
    - `## 3. DTOs and Domain Models`;

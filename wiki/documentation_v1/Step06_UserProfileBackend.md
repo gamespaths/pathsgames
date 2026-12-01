@@ -1,6 +1,13 @@
 # Step 6 — User profile: backend
 
-**Status: developed (October 23, 2026) in version 1.7.0, together with steps 6-12. Robot suite `tests_v1/06_user_profile` green on Java, Python and AWS (1.10.0 run). Analysis decisions below are kept; "Implementation notes" lists what shipped.**
+## Status
+
+- **State:** tested (October 23, 2026)
+- **Version:** 1.7.0 (developed October 23, 2026, with steps 6–12)
+- **Tests:** Robot `tests_v1/06_user_profile` green on Java, Python, AWS (1.10.0 run)
+- **Test list:** [test/Step06_UserProfileBackend.md](./test/Step06_UserProfileBackend.md)
+- **Notes:** analysis decisions below are kept; "Implementation notes" lists what shipped
+
 Roadmap line: *who am I, statistics and preferences* ([Roadmap](./Roadmap.md) step 6).
 **Owner goal of steps 6-12:** the same person uses the site from several devices (web and mobile) with the same Google account and finds the same game state: starts on device A, continues on B, then C, back on B finds C's progress, back on A finds B's. The steps are developed together, so placement between them is free.
 Steps 6-12 are developed together and released as 1.7.0, docs included. Chain: [Step 6](./Step06_UserProfileBackend.md) foundation · [Step 7](./Step07_UserProfileReactGame.md) · [Step 8](./Step08_MatchConcurrencyMultiDevice.md) · [Step 9](./Step09_MatchListCancelledLastPlayed.md) · [Step 12](./Step12_PaginationAndMultiDeviceContinuity.md).

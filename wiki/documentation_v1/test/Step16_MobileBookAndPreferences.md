@@ -1,26 +1,13 @@
 # Step 16 — Mobile book and preferences: test list
 
-**Status: to test (November 25, 2026, version 1.14.0; updated November 26, 2026 for 1.15.0; updated November 30, 2026 for
-1.16.0).** Step file: [Step16_MobileBookAndPreferences.md](../Step16_MobileBookAndPreferences.md),
-part B: the vertical book graphics (§6.3) and §6.4–6.10 (pills, sticky deck, mobile turn, touch, vibration, preferences,
-cookie and policy texts). Part A (§6.3, the one-tree switch) was built with step 15 and is tested in
-[Step15_PlayAndPageTurn.md](./Step15_PlayAndPageTurn.md) items 33–45: not repeated here (part B changes some of their phone
-expectations, item 52 and §3).
-Developed in react-game only. Java, Python, AWS, react-admin, OpenAPI, Flyway and Robot suites are unchanged; step 16 adds
-no env key (1.15.0 adds two for step 15, §0). Unit tests and build are green (unit tests run again on November 26); every
-manual check below is still to do (the developer opened no browser and no phone). Step 15's 1.15.0 to-dos (bookmarks per
-screen size, book change between routes, plays that do not move fade) replaced the phone pills row and changed several
-items; items 55–59 are new, placed in their groups (§3, last note). Steps 14 and 15 are still being tested: their lists stay
-[Step14_HomeBookAndCardFaces.md](./Step14_HomeBookAndCardFaces.md) and [Step15_PlayAndPageTurn.md](./Step15_PlayAndPageTurn.md).
-**1.16.0** (step file §6.11–6.14, react-game only; Java, Python, AWS, react-admin, OpenAPI, Flyway and Robot unchanged): the
-single start-match page (items 60–77), the phone page fade (78–85; a first build used a shrink → turn → grow, removed by the
-owner: the items were rewritten and say "Changed in 1.16.0 (fade)"), the Preferences fixes (86–89) and the top button bar on
-phone right-page big cards (90–94), regressions in 95. Second pass, same day: the "Character" card badges and (i) and the
-Attributes tip (96–98), the deal flight under the book (99), the wider desktop book (100), unit rules in 101, regressions in
-102. Older items that 1.16.0 changes say "Changed in 1.16.0" and point to the new item. Unit tests and build green (run by
-the tester on November 30, twice); no manual check done yet. Third pass, same day (§6.15, phone page focus): items
-103–118, one new env key `VITE_PHONE_PAGE_FOCUS` (§0); items 20, 57 and 62 say "Changed in 1.16.0 (page focus)"; unit
-tests and build green again (§1).
+## Status
+
+- **State:** to test — no manual check done yet
+- **Version:** 1.16.0 (updated November 30, 2026)
+- **Step file:** [Step16_MobileBookAndPreferences.md](../Step16_MobileBookAndPreferences.md) part B (§6.3–6.15); part A in [Step 15 list](./Step15_PlayAndPageTurn.md) items 33–45
+- **Changed:** react-game · **Unchanged:** Java, Python, AWS, react-admin, OpenAPI, Flyway, Robot
+- **Automated:** unit + build green (November 30, 2026)
+- **Env keys:** `VITE_PHONE_PAGE_FOCUS` new (§0)
 
 Legend: `[ ]` to do · `[ DONE ]` checked by the owner · `[ UNIT ]` covered by unit tests ·
 `[ ROBOT ]` covered by Robot suites · `[ NOT TESTABLE ]` with the reason.
@@ -1243,6 +1230,20 @@ items 60–77.
 
 ## 3. Notes from development
 
+- Passes (moved from the old status paragraph; older items a pass changes say "Changed in 1.16.0" and point to the new item):
+  - 1.14.0 (November 25, 2026): part B — the vertical book graphics (§6.3) and §6.4–6.10 (pills, sticky deck, mobile
+    turn, touch, vibration, preferences, cookie and policy texts). Part A items are not repeated here (part B changes
+    some of their phone expectations, item 52 and this section). Step 16 adds no env key.
+  - 1.15.0 (November 26, 2026): step 15's to-dos (bookmarks per screen size, book change between routes, plays that do
+    not move fade) replaced the phone pills row and changed several items; items 55–59 are new, placed in their groups
+    (last note of this section). Unit tests run again.
+  - 1.16.0 first pass (November 30, step file §6.11–6.14): single start-match page (60–77), phone page fade (78–85; a
+    first shrink → turn → grow build was removed by the owner, the items say "Changed in 1.16.0 (fade)"), Preferences
+    fixes (86–89), top button bar on phone right-page big cards (90–94), regressions (95).
+  - 1.16.0 second pass (same day): "Character" card badges and (i), Attributes tip (96–98), deal flight under the book
+    (99), wider desktop book (100), unit rules (101), regressions (102).
+  - 1.16.0 third pass (same day, §6.15 phone page focus): items 103–118, new env key `VITE_PHONE_PAGE_FOCUS`; items 20,
+    57 and 62 say "Changed in 1.16.0 (page focus)".
 - Deviations in the dev report, checked in the code:
   1. Phone scroll jumps (`scrollMobileIntoView`, `scrollBookToTop` in `mobileView.js`) default to `behavior: 'auto'` and are
      skipped while a sheet is up (`setMobileTurnBusy`). Fixed after risk 1: now `behavior: 'instant'`.

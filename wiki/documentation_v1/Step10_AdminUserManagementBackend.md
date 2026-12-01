@@ -1,6 +1,13 @@
 # Step 10 — Admin tool: user management backend
 
-**Status: developed (October 23, 2026) in version 1.7.0, together with steps 6-12. Robot suite `tests_v1/10_admin_users` green on Java, Python and AWS (1.10.0 run). Analysis decisions below are kept; "Implementation notes" lists what shipped.**
+## Status
+
+- **State:** tested (October 29, 2026)
+- **Version:** 1.7.0 (developed October 23, 2026, with steps 6–12); fixes in 1.10.0, 1.11.0
+- **Tests:** Robot `tests_v1/10_admin_users` green on Java, Python, AWS (1.10.0 run)
+- **Test list:** [test/Step10_AdminUserManagementBackend.md](./test/Step10_AdminUserManagementBackend.md)
+- **Notes:** analysis decisions below are kept; "Implementation notes" lists what shipped
+
 Roadmap line: *control users* ([Roadmap](./Roadmap.md) step 10). Pages: [Step 11](./Step11_AdminUserManagementPages.md); the log list and page: roadmap step 39.
 The intervention-log WRITER lives here because ban, suspend, unblock and the `IDENTITY_MISMATCH` actions need it; roadmap step 39 extends it to the other admin actions and adds the list and the page.
 

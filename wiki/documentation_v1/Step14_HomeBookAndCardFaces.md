@@ -1,6 +1,14 @@
 # Step 14 — Home book and card faces
 
-**Status: developed and tested (November 25, 2026, version 1.14.0, react-game only, unit tests green), closed by the owner (November 27, 2026, version 1.15.0); owner test list: [test/Step14_HomeBookAndCardFaces.md](./test/Step14_HomeBookAndCardFaces.md); analysed (1.13.0), owner's decisions recorded (Home left page, no heading over the cards, card components, page picture and text sizes kept, deck on the table beside the book, deck under or over the book), no open doubts.**
+## Status
+
+- **State:** closed by the owner (November 27, 2026)
+- **Version:** 1.14.0 (developed November 25, 2026); closed in 1.15.0
+- **Components:** react-game only (plus the alpha deploy workflow)
+- **Tests:** unit green · manual checks done
+- **Test list:** [test/Step14_HomeBookAndCardFaces.md](./test/Step14_HomeBookAndCardFaces.md)
+- **Doubts:** none open (owner decisions recorded in §6 and §8)
+
 Roadmap line: *the Home becomes a book and every card gets a back* ([Roadmap](./Roadmap.md) step 14).
 Concept: [`website_concepts_v0/v1.13.0/`](./website_concepts_v0/v1.13.0/README.md) (effect 1, deal; "Book position and deck": `demo.css` `.deck-pile`, `demo.js` `dealBatch`).
 Sibling steps: `Step13_BookLayoutWithoutModals.md` (in-page books, routes, footer),

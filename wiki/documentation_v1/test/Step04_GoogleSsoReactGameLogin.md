@@ -1,7 +1,11 @@
 # Step 4 — Google SSO react-game login: test list
 
-**Status: tested (October 23, 2026), developed in 1.4.0.** Step file: [Step04_GoogleSsoReactGameLogin.md](../Step04_GoogleSsoReactGameLogin.md).
-Moved here from the owner's old list `1_07_TESTED_Google.md` (items 11-14), translated (November 25, 2026).
+## Status
+
+- **State:** tested (October 23, 2026)
+- **Version:** developed in 1.4.0
+- **Step file:** [Step04_GoogleSsoReactGameLogin.md](../Step04_GoogleSsoReactGameLogin.md)
+- **Source:** owner's old lists `1_07_TESTED_Google.md` items 11-14 (translated)
 
 Legend: `[ ]` to do · `[ DONE ]` checked by the owner · `[ UNIT ]` unit tests · `[ ROBOT ]` Robot suites ·
 `[ NOT TESTABLE ]` with the reason. **Done** = what changed, **Test** = what to try, **Expected** = the result.

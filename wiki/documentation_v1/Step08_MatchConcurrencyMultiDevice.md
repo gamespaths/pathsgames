@@ -1,6 +1,13 @@
 # Step 8 — Match concurrency: multi-device
 
-**Status: developed (October 23, 2026) in version 1.7.0, together with steps 6-12. Robot suite `tests_v1/08_match_concurrency` green on Java, Python and AWS (1.10.0 run). Analysis decisions below are kept; "Implementation notes" lists what shipped.**
+## Status
+
+- **State:** tested (October 29, 2026)
+- **Version:** 1.7.0 (developed October 23, 2026, with steps 6–12); fixes in 1.8.0, 1.10.0, 1.11.0
+- **Tests:** Robot `tests_v1/08_match_concurrency` green on Java, Python, AWS (1.10.0 run)
+- **Test list:** [test/Step08_MatchConcurrencyMultiDevice.md](./test/Step08_MatchConcurrencyMultiDevice.md)
+- **Notes:** analysis decisions below are kept; "Implementation notes" lists what shipped
+
 Roadmap line: *the same match opened on two devices* ([Roadmap](./Roadmap.md) step 8; the guest merge is in [Step 3](./Step03_GoogleSsoBackendFlow.md)).
 Multi-device chain: [Step 6](./Step06_UserProfileBackend.md) (stamp on every write, `play_ms`) · [Step 7](./Step07_UserProfileReactGame.md) · [Step 8](./Step08_MatchConcurrencyMultiDevice.md) · [Step 9](./Step09_MatchListCancelledLastPlayed.md) · [Step 12](./Step12_PaginationAndMultiDeviceContinuity.md). This step builds on the reliable `ts_update` of step 6.
 

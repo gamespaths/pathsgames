@@ -1,9 +1,12 @@
 # Step 3 — Google SSO backend flow: test list
 
-**Status: tested (October 23, 2026), developed in 1.2.0–1.4.0.** Step file: [Step03_GoogleSsoBackendFlow.md](../Step03_GoogleSsoBackendFlow.md).
-Moved here from the owner's old list `1_07_TESTED_Google.md` (items 5-10), translated (November 25, 2026).
-The 1.10.0 security fixes on tokens and rate limits (mock tokens off on AWS test, `X-Forwarded-For`) are in the
-[Step 40 test list](./Step40_SecurityAndHardeningCheck.md).
+## Status
+
+- **State:** tested (October 23, 2026)
+- **Version:** developed in 1.2.0–1.4.0
+- **Step file:** [Step03_GoogleSsoBackendFlow.md](../Step03_GoogleSsoBackendFlow.md)
+- **Source:** owner's old lists `1_07_TESTED_Google.md` items 5-10 (translated)
+- **See also:** 1.10.0 token and rate-limit fixes (mock tokens off on AWS test, `X-Forwarded-For`) → [Step 40 test list](./Step40_SecurityAndHardeningCheck.md)
 
 Legend: `[ ]` to do · `[ DONE ]` checked by the owner · `[ UNIT ]` unit tests · `[ ROBOT ]` Robot suites ·
 `[ NOT TESTABLE ]` with the reason. **Done** = what changed, **Test** = what to try, **Expected** = the result.
