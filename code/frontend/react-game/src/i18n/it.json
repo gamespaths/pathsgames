@@ -155,6 +155,7 @@
     "retry": "Riprova",
     "acceptTermsFirst": "Accetta prima i termini",
     "phaseStarting": "Avvio",
+    "phaseChecking": "Verifica",
     "phasePending": "In attesa",
     "phaseInProgress": "In corso",
     "phaseComplete": "Completata",

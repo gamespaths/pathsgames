@@ -254,7 +254,7 @@ describe('GameBook — the turns of the board (step 15)', () => {
     expect(wrapper()).toHaveClass('end-game-wrapper')
     expect(key()).toBe('end:1')
     expect(direction()).toBe('forward')
-    expect(screen.getByText('The End')).toBeInTheDocument()
+    expect(screen.getAllByText('The End').length).toBeGreaterThan(0)
     expect(document.querySelector('.book-bookmarks--left')).toBeNull()
     expect(home.handler).toBeNull()
   })

@@ -127,12 +127,17 @@ describe('StartMatchFlow v1.16.0 — the seven cards', () => {
     expect(screen.getByTestId('action-bonuses')).toBeInTheDocument()
   })
 
-  it('Start hidden while the antibot checks (no action, no lock; the (i) stays); the left card says it', async () => {
+  it('while the antibot checks every card is locked "Checking" (no button at all); the left card says it', async () => {
     gate.value = makeGate('checking')
     await renderFlow()
-    expect(screen.queryByTestId('action-bonuses')).toBeNull()
-    expect(statsCard().dataset.locked).toBe('false')
-    expect(screen.getByTestId('preview-bonuses')).toBeInTheDocument()
+    expect(listCards()).toHaveLength(7)
+    listCards().forEach(card => {
+      expect(card.dataset).toMatchObject({ locked: 'true', lockIcon: 'fas fa-spinner fa-spin',
+        lockInfo: 'startMatch.phaseChecking' })
+      expect(card.querySelector('button')).toBeNull()
+    })
+    // Back to the Home stays: leaving never clashes with the widget.
+    expect(within(storyBlock()).getByTestId('page-back')).toBeInTheDocument()
     const note = within(storyBlock()).getByTestId('start-match-note')
     expect(note).toHaveTextContent('antibot.verifying')
     expect(note.querySelector('.start-match-antibot')).not.toHaveAttribute('hidden')
@@ -192,6 +197,86 @@ describe('StartMatchFlow v1.16.0 — the seven cards', () => {
       scrollTo.mockRestore()
       raf.mockRestore()
     }
+  })
+})
+
+// v1.16.0 — the antibot lives in the story card: Start, a check run again or a failed check bring it back on the left.
+describe('StartMatchFlow v1.16.0 — the story card back for the antibot', () => {
+  const book = () => screen.getByTestId('book')
+  const right = () => screen.getByTestId('right')
+  const leftPages = () => within(screen.getByTestId('left')).getAllByTestId('page-card')
+  const setGate = (rerender, phase) => { gate.value = makeGate(phase); rerender(page()) }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    gate.value = makeGate()
+    getStoryDetail.mockResolvedValue(DETAIL)
+    createMatch.mockResolvedValue({ uuid: 'm1' })
+    vi.stubEnv('VITE_MATCH_START_DELAY', '3')
+    Element.prototype.scrollIntoView = vi.fn()
+  })
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    delete Element.prototype.scrollIntoView
+  })
+
+  it('Start with the attributes page open: the page closes (fade), the story card and its note show, the phases follow', async () => {
+    await renderFlow()
+    fireEvent.click(screen.getByTestId('preview-bonuses'))
+    expect(storyBlock()).toHaveAttribute('hidden')
+    fireEvent.click(screen.getByTestId('action-bonuses'))
+    expect(storyBlock()).not.toHaveAttribute('hidden')
+    expect(leftPages()).toHaveLength(1)
+    expect(book().dataset).toMatchObject({ key: '2', direction: 'fade' })
+    expect(screen.getAllByTestId('cc-phase')).toHaveLength(3)
+  })
+
+  it('Start with nothing open: no turn', async () => {
+    await renderFlow()
+    fireEvent.click(screen.getByTestId('action-bonuses'))
+    expect(book().dataset.key).toBe('0')
+  })
+
+  it('the check running again with the picker open: the picker closes, the cards show locked "Checking"', async () => {
+    getStoryDetail.mockResolvedValue({ ...DETAIL, classes: [...DETAIL.classes,
+      { uuid: 'cl2', name: 'Thief', weightMax: 3, card: { title: 'Thief' } }] })
+    const { rerender } = await renderFlow()
+    fireEvent.click(screen.getByTestId('action-class'))
+    expect(screen.getByTestId('picker-class')).toBeInTheDocument()
+    setGate(rerender, 'checking')
+    expect(screen.queryByTestId('picker-class')).toBeNull()
+    expect(statsCard().dataset.lockInfo).toBe('startMatch.phaseChecking')
+    expect(storyBlock()).not.toHaveAttribute('hidden')
+    expect(book().dataset).toMatchObject({ key: '2', direction: 'fade' })
+  })
+
+  it('a failed check with a single option\'s detail open: the detail closes, the error and its retry show', async () => {
+    const { rerender } = await renderFlow()
+    fireEvent.click(screen.getByTestId('preview-class'))
+    expect(within(right()).getByTestId('page-card')).toBeInTheDocument()
+    setGate(rerender, 'error')
+    expect(within(right()).queryByTestId('page-card')).toBeNull()
+    expect(within(storyBlock()).getByTestId('antibot-retry')).toBeInTheDocument()
+  })
+
+  it('the check running again with a preview open: the preview closes; nothing open: no turn', async () => {
+    const { rerender } = await renderFlow()
+    fireEvent.click(screen.getByTestId('preview-bonuses'))
+    setGate(rerender, 'checking')
+    expect(storyBlock()).not.toHaveAttribute('hidden')
+    expect(leftPages()).toHaveLength(1)
+    expect(book().dataset.key).toBe('2')
+    setGate(rerender, 'ready')
+    setGate(rerender, 'error')
+    expect(book().dataset.key).toBe('2')
+  })
+
+  it('once failed, a preview opened afterwards stays open (only the change of the check closes)', async () => {
+    gate.value = makeGate('error')
+    await renderFlow()
+    fireEvent.click(screen.getByTestId('preview-bonuses'))
+    expect(storyBlock()).toHaveAttribute('hidden')
+    expect(leftPages()).toHaveLength(2)
   })
 })
 

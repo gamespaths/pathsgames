@@ -50,7 +50,7 @@ describe('EndGameBook', () => {
     expect(bookProps.last.wrapperClass).toBe('book-wrapper end-game-wrapper')
   })
 
-  it('renders both left (story) and right (end-game) book pages', () => {
+  it('renders both left (end-game) and right (story) book pages', () => {
     wrap()
     const pages = screen.getAllByTestId('book-page')
     expect(pages.length).toBeGreaterThanOrEqual(2)
@@ -68,9 +68,11 @@ describe('EndGameBook', () => {
     expect(bookProps.last.mobile).toBeUndefined()
   })
 
-  it('the missions branch keeps the plain wrapper (the end card goes on top on phones only at the ending)', () => {
+  it('v1.16.0 — with missions the ending still opens first: end card left, its home action on it', () => {
     wrap({ missions: [{ uuid: 'm1', status: 'OPEN', card: { title: 'M1' } }] })
-    expect(bookProps.last.wrapperClass ?? 'book-wrapper').toBe('book-wrapper')
+    expect(bookProps.last.wrapperClass).toBe('book-wrapper end-game-wrapper')
+    expect(screen.getAllByTestId('book-page')[0]).toHaveTextContent('Victory!')
+    expect(screen.getByTestId('page-action')).toHaveTextContent('game.endGameClose')
   })
 
   it('renders without endGameCard gracefully', () => {

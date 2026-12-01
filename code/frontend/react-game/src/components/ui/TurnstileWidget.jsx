@@ -5,7 +5,8 @@ import { CF_KEY } from '../../utils/turnstile'
  * Thin wrapper around the Cloudflare Turnstile widget with the shared dark
  * theme. Renders nothing when no site key is configured (dev bypass).
  */
-export default function TurnstileWidget({ appearance = 'always', size = 'flexible', onSuccess, onError, onExpire }) {
+export default function TurnstileWidget({ appearance = 'always', size = 'flexible', onSuccess, onError, onExpire,
+  onBeforeInteractive }) {
   if (!CF_KEY) return null
   return (
     <Turnstile
@@ -13,6 +14,7 @@ export default function TurnstileWidget({ appearance = 'always', size = 'flexibl
       onSuccess={onSuccess}
       onError={onError}
       onExpire={onExpire}
+      onBeforeInteractive={onBeforeInteractive}
       options={{
         theme: 'dark',
         size,

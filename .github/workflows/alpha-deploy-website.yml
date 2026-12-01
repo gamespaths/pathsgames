@@ -71,6 +71,7 @@ jobs:
           VITE_ANIM_DECK: ${{ vars.VITE_ANIM_DECK }}
           VITE_ANIM_COVER: ${{ vars.VITE_ANIM_COVER }}
           VITE_ANIM_COVER_MAX_S: ${{ vars.VITE_ANIM_COVER_MAX_S }}
+          VITE_PHONE_PAGE_FOCUS: ${{ vars.VITE_PHONE_PAGE_FOCUS }}
         run: |
           : > .env.alpha
           for key in $(sed -n 's/^\(VITE_[A-Za-z0-9_]*\)=.*/\1/p' .env.example | sort -u); do

@@ -120,12 +120,15 @@ describe('StartMatchPage v1.16.0 — the single start page', () => {
     expect(createMatch).not.toHaveBeenCalled()
   })
 
-  it('while the antibot checks, Start is not there and not locked: only the stats card (i)', async () => {
+  it('while the antibot checks, Start is not there and all seven cards are locked "Checking", no button', async () => {
     ts.behavior = 'pending'
     await renderPage()
     expect(startButton()).toBeNull()
-    expect(lockOf(list()[6])).toBeNull()
-    expect(within(list()[6]).getByRole('button', { name: 'card.info' })).toBeInTheDocument()
+    expect(list()).toHaveLength(7)
+    list().forEach(card => {
+      expect(lockOf(card)).toHaveTextContent('startMatch.phaseChecking')
+      expect(within(card).queryAllByRole('button')).toHaveLength(0)
+    })
     expect(storyCard()).toHaveTextContent('antibot.verifying')
   })
 

@@ -3,10 +3,10 @@
 ## Status
 
 - **State:** to test — no manual check done yet
-- **Version:** 1.16.0 (updated November 30, 2026)
+- **Version:** 1.16.0 (updated December 1, 2026)
 - **Step file:** [Step16_MobileBookAndPreferences.md](../Step16_MobileBookAndPreferences.md) part B (§6.3–6.15); part A in [Step 15 list](./Step15_PlayAndPageTurn.md) items 33–45
 - **Changed:** react-game · **Unchanged:** Java, Python, AWS, react-admin, OpenAPI, Flyway, Robot
-- **Automated:** unit + build green (November 30, 2026)
+- **Automated:** unit + build green (December 1, 2026): 198 files, 2376 passed, 3 skipped
 - **Env keys:** `VITE_PHONE_PAGE_FOCUS` new (§0)
 
 Legend: `[ ]` to do · `[ DONE ]` checked by the owner · `[ UNIT ]` covered by unit tests ·
@@ -124,6 +124,11 @@ For each point: **Done** = what changed, **Test** = what to try, **Expected** = 
 
 - [ UNIT ] **1. Unit tests** (green, run again only after a change)
   - `cd code/frontend/react-game && npx vitest run --coverage`
+  - Result on December 1 (1.16.0 end game ending first, dev report): 198 files, 2376 passed, 0 failed, 3 skipped;
+    `EndGameBook.jsx` 100% coverage. New tests items 125–130.
+  - Result on December 1 (1.16.0 antibot in view, dev report): 198 files, 2374 passed, 0 failed, 3 skipped. Coverage:
+    `StartMatchFlow.jsx` 100% lines, 96.89% branches; `TurnstileWidget.jsx` 100% lines (only the older no-site-key
+    branch uncovered). New tests item 124.
   - Result on November 30 (1.16.0 §6.15 phone page focus; dev report, run again by the tester with coverage, same
     numbers): 198 files, 2360 passed, 0 failed, 3 skipped. Coverage overall: statements 99.25%, branches 96.35%, functions
     99.56%, lines 99.74%. New `components/book/PageFocus.js` 7/7 lines, 5/5 branches, 5/5 functions; changed `Book.jsx`
@@ -216,7 +221,7 @@ story loadout", the same loadout cards are now on `/start-match/<id>` (typing th
 - [ ] **2. Book graphics on the other books**
   - Test: `/story/<id>`, `/start-match/<id>`, `/player`, a policy chapter (footer "Privacy"), the Home, an end game.
   - Expected: the same spine, headbands, edges, shading and ribbon on every book. On the end game the end card is on top
-    (rounded at the top) and the story card below it.
+    (rounded at the top) and the missions grid (or the story card, without missions) below it.
 
 ### Tabs on the book's edges (§6.4; the pills row was replaced by step 15's bookmarks per screen size, 1.15.0)
 
@@ -1146,11 +1151,11 @@ items 60–77.
     card back; the history "Match history" / "Storia della partita" alone, an entry's page alone, back to the log still
     alone, its back arrow brings the story card back above the grid.
 - [ ] **111. End game: a step page alone, the ending with both pages**
-  - Test: end a match that has missions ("End Game" / "Termina Partita"); on the missions page a mission's (i) and its
-    back arrow; open a mission, a step's (i) and its back arrow; the missions card's back arrow (the ending).
-  - Expected: missions page: the missions card above, the grid below (both); a mission's or a step's (i): its page alone
-    at the very top, its back arrow brings the upper card back, screen at the top. The ending: the end card on top and the
-    story card under it, both shown (the end card has no arrow, only "Close" / "Chiudi", which goes to the Home).
+  - Test: end a match that has missions ("End Game" / "Termina Partita"); a mission's (i) and its back arrow; open a
+    mission, a step's (i) and its back arrow. See also items 125–129 (ending first, 1.16.0).
+  - Expected: the ending: the end card above, the missions grid below (both shown; the end card has no arrow, only
+    "Close" / "Chiudi", which goes to the Home). A mission's or a step's (i): its page alone at the very top, its back
+    arrow brings the upper card back, screen at the top.
 - [ ] **112. Error pages show alone**
   - Test: A: type `http://localhost:5174/start-match/not-a-story`; press "Close" / "Chiudi". B: in a match open a
     movement's (i), stop the backend, press "Move" / "Muovi"; then "Close" / "Chiudi"; restart the backend and press the
@@ -1162,6 +1167,8 @@ items 60–77.
     back the movement's page, still alone (the preview stays open, §3); its back arrow brings the location back, screen
     at the very top.
 - [ ] **113. Start page: the story card stays while the antibot checks or fails**
+  - Changed in 1.16.0 (antibot in view): while the check runs the cards are locked (item 121), so B can no longer tap
+    "Info"; a sub-page open when the check turns "checking" or "error" closes (item 123).
   - Done: `StartMatchFlow.jsx` renders `<PageFocusBlock active={gate.phase !== 'ready'} />` in the left page: while the
     check runs or has failed the left page never hides.
   - Test: the single-option story. A: wait for "Start" / "Inizia" on card 7, tap the single option's "Info", search
@@ -1226,6 +1233,69 @@ items 60–77.
     Reduced motion: no animation, the card alone and the upper page back at once, still at the very top. Tablet and
     desktop: identical to before the page focus. Robot (API-only) green as in 1.15.0.
 
+- [ ] **119. Retry scrolls up to the antibot, then back to Creating** (phone 390×844, Turnstile site key set)
+  - Done: after a creating failure the Retry re-challenges; `StartMatchFlow.jsx` scrolls smoothly to the antibot note
+    (`scrollIntoView`, centre) and, once the check passes, back to the "Creating" card (nearest). Reduced motion: no
+    smooth scroll; skipped during a phone page turn.
+  - Test: force `TURNSTILE_VALIDATION_FAILED` (e.g. a wrong backend secret), press "Start", wait for Creating "Failed",
+    scroll down to it and press "Try again" / "Riprova".
+  - Expected: the screen scrolls smoothly up to the antibot widget in the left card; when the check passes it scrolls
+    back to Creating, its countdown runs and the match is created.
+- [ ] **120. Cloudflare asks for a click: the widget comes into view**
+  - Done: `TurnstileWidget` forwards `onBeforeInteractive`; the start page scrolls the antibot note to the centre, also
+    on the first check before "Start".
+  - Test: with an interactive Cloudflare challenge (if reproducible), open the start page scrolled down, or retry as in
+    item 119.
+  - Expected: the screen scrolls to the widget so it can be clicked.
+- [ ] **121. Cards locked while the first check runs**
+  - Done: before "Start", while the antibot is checking, all seven cards are locked with a spinner and "Checking" /
+    "Verifica" (new key `startMatch.phaseChecking`), no buttons; the story card's Back arrow stays active.
+  - Test: open the start page (Network "Slow 3G" helps) and try to tap every card during the first check.
+  - Expected: the seven cards show the spinner and "Checking" / "Verifica", no button works; after the pass they unlock
+    and "Start" appears on card 7. Back still goes Home.
+- [ ] **122. "Start" with a preview open brings the story card back**
+  - Done: pressing "Start" with the attributes page or the Google login page open closes it first (fade).
+  - Test: A: open the stats card's (i), scroll down, press "Start". B: as a guest with Google enabled, open "Login" on
+    card 5, press "Start".
+  - Expected: the page closes and the story card with its antibot note is visible; the phases run (the match is
+    created); in B the Google button is gone during creation.
+- [ ] **123. A failed or renewed check closes any sub-page**
+  - Done: when the antibot turns "checking" (expiry, retry) or "error", an open preview, picker or single-option detail
+    closes before paint (fade). One opened after the failed check stays open until the state changes again.
+  - Test: open a picker (Change) or a preview, then let the token expire or force a widget error (item 65 key).
+  - Expected: the sub-page closes and the widget, or its error with retry, is visible on the story card; a sub-page
+    opened afterwards stays until the check changes again (the retry closes it).
+- [ UNIT ] **124. Antibot in view rules** (`StartMatchTurnstileRetry` "the antibot in view": retry scroll to the note then
+  back to Creating, first-check click scroll, reduced motion and turn busy, cards locked "Checking" until passed, "Start"
+  with the Google login page open; `StartMatchFlowCoverage` "the story card back for the antibot", 6 tests; updated
+  `StartMatchPage` and `StartMatchFlowCoverage` "while the antibot checks" (all seven locked), `PageFocusBooks`
+  single-option detail closes on a failed check).
+
+- [ ] **125. End game with missions: the ending opens first**
+  - Done: `useEndGamePages` in `EndGameBook.jsx`: the end card is the left page, the missions grid the right page (the
+    missions card page is gone).
+  - Test: end a match that has missions ("End Game" / "Termina Partita") on desktop (1440×900).
+  - Expected: one forward turn to the ending: the end card ("Adventure Complete", "Close" / "Chiudi") on the left, the
+    missions grid on the right.
+- [ ] **126. A mission from the ending, and back**
+  - Test: on the missions grid tap a mission's (i), then its back arrow.
+  - Expected: the page turns forward: the mission card on the left, its steps on the right; the back arrow turns back to
+    the ending (end card left, missions grid right).
+- [ ] **127. A step's card on the right, and back to the steps**
+  - Test: open a mission, tap a step's (i), then the card's back arrow.
+  - Expected: the step's card fades in on the right in place of the steps (the mission card stays on the left); its back
+    arrow fades back to the steps.
+- [ ] **128. End game without missions**
+  - Test: end a match of a story without missions.
+  - Expected: the end card on the left, the story card on the right.
+- [ ] **129. End game on a phone (390×844)**
+  - Test: end a match with missions; open a mission and go back; press "Close" / "Chiudi".
+  - Expected: the end card stacked on top, the missions grid below (no reorder rule needed); a mission shows alone as in
+    item 111; "Close" goes to the Home.
+- [ UNIT ] **130. End-game ending-first rules** (`EndGameBookMissions` rewritten, +3 tests; `EndGameBook` 2 tests
+  updated; `GameBookTurns` uses `getAllByText('The End')`): ending first with missions, mission turn forward and back,
+  step card fade, no missions shows the story card, `enter()` resets to the ending. `EndGameBook.jsx` 100%.
+
 ---
 
 ## 3. Notes from development
@@ -1244,6 +1314,7 @@ items 60–77.
     (99), wider desktop book (100), unit rules (101), regressions (102).
   - 1.16.0 third pass (same day, §6.15 phone page focus): items 103–118, new env key `VITE_PHONE_PAGE_FOCUS`; items 20,
     57 and 62 say "Changed in 1.16.0 (page focus)".
+  - 1.16.0 fourth pass (December 1, 2026): antibot in view on the start page, items 119–124.
 - Deviations in the dev report, checked in the code:
   1. Phone scroll jumps (`scrollMobileIntoView`, `scrollBookToTop` in `mobileView.js`) default to `behavior: 'auto'` and are
      skipped while a sheet is up (`setMobileTurnBusy`). Fixed after risk 1: now `behavior: 'instant'`.
@@ -1372,6 +1443,6 @@ items 60–77.
   |---------|-------------|------|
   | 1.14.0 | Test list for phone book, pills and preferences | November 25, 2026 |
   | 1.15.0 | Phone tabs on the book, book cover, top landing | November 26, 2026 |
-  | 1.16.0 | Start page, phone fade and focus, preferences, buttons, wider book | November 30, 2026 |
+  | 1.16.0 | Start page, phone fade and focus, preferences, buttons, wider book, antibot scroll | December 1, 2026 |
 
-- **Last Updated**: November 30, 2026 (v1.16.0)
+- **Last Updated**: December 1, 2026 (v1.16.0)

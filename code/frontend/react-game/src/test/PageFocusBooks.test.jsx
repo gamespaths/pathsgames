@@ -157,12 +157,21 @@ describe('page focus — the start-match book', () => {
     expect(storyCard()).toBeInTheDocument()
     expect(within(storyCard()).getByTestId('turnstile-mock')).toBeInTheDocument()
 
+    // a failed check closes the detail: the story card with its error and retry, the cards again
     fireEvent.click(screen.getByTestId('ts-fail'))
     expect(screen.getByTestId('antibot-retry')).toBeInTheDocument()
+    expect(rightPage().querySelector('.card-preview-overlay')).toBeNull()
     expect(solo()).toBe(false)
+    // opened again while failed: it stays, both pages (the error blocks the focus)
+    fireEvent.click(screen.getByText('info-class'))
+    expect(rightPage().querySelector('.card-preview-overlay')).not.toBeNull()
+    expect(solo()).toBe(false)
+    // the retry checks again: closed once more
     fireEvent.click(screen.getByTestId('antibot-retry'))
+    expect(rightPage().querySelector('.card-preview-overlay')).toBeNull()
     expect(solo()).toBe(false)
     fireEvent.click(screen.getByTestId('ts-pass'))
+    fireEvent.click(screen.getByText('info-class'))
     expect(solo()).toBe(true)
 
     // the detail's back: the cards again, both pages

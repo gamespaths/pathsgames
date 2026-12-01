@@ -125,17 +125,6 @@
   .book-wrapper .book-page-left > .page-corner-br::after { top: 3px; bottom: auto; }
   .book-wrapper .book-page-right > .page-corner-tr { top: auto; bottom: 5px; border-width: 0 2px 2px 0; border-radius: 0 0 8px 0; }
   .book-wrapper .book-page-right > .page-corner-tr::after { top: auto; bottom: 3px; }
-  /* The ending: the end card on top, the story card below (the missions keep the normal order). */
-  .end-game-wrapper .book-page-right { order: -1; border-radius: 12px 12px 0 0; border-top-width: 0.5rem; border-bottom-width: 0; }
-  .end-game-wrapper .book-page-left  { border-radius: 0 0 12px 12px; border-top-width: 0; border-bottom-width: 0.5rem; }
-  .end-game-wrapper .book-page-right > .page-corner-tr { top: 5px; bottom: auto; border-width: 2px 2px 0 0; border-radius: 0 8px 0 0; }
-  .end-game-wrapper .book-page-right > .page-corner-tr::after { top: 3px; bottom: auto; }
-  .end-game-wrapper .book-page-right > .page-corner-bl { top: 5px; bottom: auto; border-width: 2px 0 0 2px; border-radius: 8px 0 0 0; }
-  .end-game-wrapper .book-page-right > .page-corner-bl::after { top: 3px; bottom: auto; }
-  .end-game-wrapper .book-page-left > .page-corner-br { top: auto; bottom: 5px; border-width: 0 2px 2px 0; border-radius: 0 0 8px 0; }
-  .end-game-wrapper .book-page-left > .page-corner-br::after { top: auto; bottom: 3px; }
-  .end-game-wrapper .book-page-left > .page-corner-tl { top: auto; bottom: 5px; border-width: 0 0 2px 2px; border-radius: 0 0 0 8px; }
-  .end-game-wrapper .book-page-left > .page-corner-tl::after { top: auto; bottom: 3px; }
   /* v1.16.0 — page focus: the left page hides but stays mounted and laid out (iframes keep running), the right one is whole. */
   .book-wrapper.book-wrapper--solo > .book-page-left {
     position: absolute;

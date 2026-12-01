@@ -155,6 +155,7 @@
     "retry": "Try again",
     "acceptTermsFirst": "Accept the terms first",
     "phaseStarting": "Starting",
+    "phaseChecking": "Checking",
     "phasePending": "Pending",
     "phaseInProgress": "In progress",
     "phaseComplete": "Complete",

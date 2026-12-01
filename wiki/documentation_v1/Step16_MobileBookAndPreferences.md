@@ -108,7 +108,7 @@ No change: the suites are API-only (RequestsLibrary, no browser library in `code
 | Home `/` | Step 14 intro card: picture, title, tutorial button, anti-bot check | All stories, in columns | Step 14 already renders the Home once on mobile; deal on scroll matters most here (long list) |
 | Story set-up `/story/:storyId` | Story card or preview, with its back arrow | Loadout (`ConfigView`), `OptionPicker`, single-option detail | The extra `.book-mobile-back` button and the hero-card gold CTA go: the left page carries the back arrow, as on desktop |
 | Start match `/start-match/:storyId` | Story card, preview or Google login page | Phase cards, anti-bot, status | One Turnstile instance |
-| End game | Story card | End card and the home button | `.end-game-wrapper .book-page-right { order: -1 }` keeps the end card on top, as today; the missions branch keeps the normal order |
+| End game | End card ("Adventure Complete", Close → Home) | Missions grid, or the story card without missions | Changed in 1.16.0 (6.16): the ending opens first; the end card is the left page, so phones stack it on top with no reorder rule |
 | Player `/player` | User card: name, avatar, account panel (no language buttons, 6.9) | Anti-bot, then the grid: stats card, **preferences card**, matches; or the missions or the editing card | Section 6.9 |
 | Policy chapter (step 13) | Manifesto card | Policy text, roadmap or credits | Tall pages: the visible-slice turn handles them |
 | Loading / error (step 13) | Unchanged | `LoadingCard` / `ErrorCard` | Below the left page, reached by the landing rule (6.5) |
@@ -241,6 +241,13 @@ Before 1.16.0 Play went through `/story/:id` (`StartBook`: loadout) → `/start-
 
 CSS: `.start-match-*` in `main.css` / `mobile.css` updated (cards list, left-card antibot text, footer block removed).
 
+**Antibot in view (1.16.0, fourth pass)**
+- Retry after a creating failure re-challenges (flow phase `antibot`): the page scrolls smoothly to the antibot note (`scrollIntoView`, `block: 'center'`); when the check passes it scrolls back to the "Creating" card (`block: 'nearest'`). Reduced motion: `auto`; skipped while `mobileTurnBusy`. Before, the scroll effect depended only on the active phase index, which stayed 0.
+- `TurnstileWidget` forwards `onBeforeInteractive`; the start page scrolls the note to the centre when Cloudflare asks for a click (also on the first check).
+- Before Start, while the antibot is `checking`, all seven cards are locked with a spinner and "Checking" (new i18n key `startMatch.phaseChecking`, EN/IT); Back stays active, Start stays hidden.
+- Start with a left preview open (attributes page, Google login page) closes it first; when the antibot turns `checking` or `error`, any open sub-page (preview, picker, single-option detail) closes before paint (`useLayoutEffect`, fade turn). A sub-page opened after a failed check stays until the state changes again.
+- Tests: 198 files, 2374 passed, 3 skipped; `StartMatchFlow.jsx` 100% lines / 96.89% branches. Manual checks: test list items 119–123.
+
 ### 6.12 react-game — phone page fade (built in 1.16.0, waiting for owner's test)
 Built in 1.16.0, waiting for owner's test. Changes the 1.15.0 decision "no page turn on phones" ([Step 15](./Step15_PlayAndPageTurn.md) to-do 10). No backend, API, OpenAPI or Robot change. A first 1.16.0 build used a shrink → turn → grow turn; the owner replaced it with the fade below (section 8).
 - **Before 1.16.0:** on `MOBILE_MQ` `pickStrategy` (`components/book/pageTurn.js`) always returns `mobile`; `mobileStrategy` (`mobileTurn.js`, `wants: request !== 'fade'`) runs `runShuffle` in both turn modes. Only a book change shrinks (`phoneCover` in `bookSwap.js`: cover −90 → 0, zoom to `SWAP_SMALL` 0.62, slide, grow, open; left-edge hinge `hingePose`). Plays that do not move got direction `fade` (`turnOf`, `useGameplayResults.js`).
@@ -290,6 +297,14 @@ Built in 1.16.0, waiting for owner's test (analysed and approved by the owner). 
 - **Deviations from the analysis (approved):** (1) the react-game `.env.example` got `VITE_PHONE_PAGE_FOCUS=true` with a comment line; (2) `LocationCard.jsx` opts out with `pageFocus={false}`: the map's right page shows the current location card with a forward "enter" arrow, and under the "any arrow" rule it would hide the map on phones.
 - Risks: see section 8.
 
+### 6.16 react-game — end-game book: ending first (1.16.0)
+Built in 1.16.0, waiting for owner's test. react-game only; no API, schema, backend, rule or Robot change.
+- **Before:** the end game opened on the missions (left: missions card, right: missions grid); the missions card's back arrow turned back to the ending (left: story card, right: end card). No missions: straight to the ending.
+- **Now:** the ending opens first: left = end card ("Adventure Complete", "Close" goes Home), right = missions grid. A mission's (i) turns forward to: left = mission card (its back arrow turns back to the ending), right = its steps. A step's (i) still fades its card in on the right in place of the steps; its back arrow fades back to the steps. No missions: the right page shows the story card. The missions card page is gone.
+- **Code:** `useEndGamePages` in `features/gameplay/EndGameBook.jsx`; `enter()` (called by `GameBook` at end game) resets to the ending with one forward turn. The wrapper class is `book-wrapper end-game-wrapper` on the ending, plain `book-wrapper` while a mission is open.
+- **CSS:** the `styles/mobile.css` rules that moved the end card from right to top on phones are removed: the end card is the left page, so phones stack it on top naturally.
+- **Tests:** `EndGameBookMissions.test.jsx` rewritten for the new flow (+3), `EndGameBook.test.jsx` 2 updated, `GameBookTurns.test.jsx` uses `getAllByText('The End')` (the turn renders the end card twice). Vitest 198 files, 2376 passed, 3 skipped; `EndGameBook.jsx` 100% coverage.
+
 ## 7. Tests
 
 ### 7.1 Unit tests (Vitest, coverage > 96% of new code)
@@ -337,6 +352,7 @@ Built in 1.16.0, waiting for owner's test (analysed and approved by the owner). 
 - **Waiting for owner's test (6.12, 6.13, 6.14), manual checks:** on a phone in `full` mode every page change is a fade of the old page over the new one (tabs, lists, a play that moves, Do without movement, Sleep, a choice, item use, start-match → play), with no shrink or turn; a book change still shrinks and slides; `simple` mode still shuffles; reduced motion or turns off show no copies; no slowdown or image pop-in on a low-end phone. Preferences: desktop small card shows icon and value only (tooltip kept), tablet and phone keep labels; the editor has no intro, darker row names, "Over" pill, buttons on the label's row on desktop and tablet, S / M / L on tablet. Phone right-page big cards show a second button bar under the title only with a clickable action, one spinner and one API call on double tap, none on the left page, desktop, small cards or lock-only / (i)-only cards.
 - **Waiting for owner's test (1.16.0 refinements), manual checks:** (6.11) the Character card shows every non-zero attribute without trait cost badges, with bigger badges and a small icon-only (i); its Attributes page opens with the tip text and no other page shows that tip. (Deal) on desktop and tablet a card half hidden at the list edge flies under the book and the table and is never seen whole over the book; phones deal inside the page as before. (Width) on a desktop ≥ 1121 px the book is wider (up to 1360px); tablets and phones unchanged; between about 1121 and 1700 px the table piles sit partly under the cover (accepted).
 - **Waiting for owner's test (1.16.0, 6.15), manual checks on phones (390 px, 320 px, landscape):** open a card with a back arrow (event, news, item, character) and the left page disappears with the screen at the top; a forward arrow (chained news) keeps it hidden until the last back; it returns, screen at the top, after back, after an action that replaces the card, and after a tab or route change; a tap alone and the pills, tip, links and (i) do not bring it back; start-match: the Turnstile card and the error with retry stay visible while the antibot checks or fails; player page, end game and error pages behave the same; the right page has full rounding and no gap; with `VITE_PHONE_PAGE_FOCUS=false` nothing hides; the map's location card with the "enter" arrow does not hide the map; tablet and desktop unchanged; iframes on the hidden page keep running.
+- **Waiting for owner's test (1.16.0, antibot in view), manual checks on phones:** Retry on a failed Creating card scrolls up to the antibot and back to Creating once it passes; an interactive Cloudflare challenge scrolls to the widget; the seven cards show "Checking" and no buttons during the first check; Start with the attributes page or the Google login page open closes it and shows the story card; an expired token or widget error closes any open picker or preview (test list items 119–123).
 
 ## 8. Doubts
 
@@ -363,7 +379,7 @@ No open doubts. **Part 6.11 (single start-match page, 1.16.0):** all doubts answ
   | 1.13.0 | Phone book, preferences, deck setting and bookmark note | November 24, 2026 |
   | 1.14.0 | Developed; waiting for owner's test | November 25, 2026 |
   | 1.15.0 | Phone tabs on book edges; book cover preference | November 26, 2026 |
-  | 1.16.0 | Single start page, phone page fade, preferences fixes, page focus | November 30, 2026 |
+  | 1.16.0 | Start page, phone fades, preferences, page focus, new game ending | November 30, 2026 |
 
 - **Last Updated**: November 30, 2026 (v1.16.0)
 

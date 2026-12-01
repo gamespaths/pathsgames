@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/i18n/context'
 import { useGuestUser } from '@/features/guest-user/GuestUserContext'
@@ -42,6 +42,17 @@ const PHASE_STATUS_ICON = Object.freeze({
   complete: 'fas fa-check',
   failed: 'fas fa-exclamation-triangle',
 })
+
+/** The antibot note in the story card's text (its widget, its error), else null. */
+function antibotNote() {
+  return document.querySelector('.start-match-story .start-match-note')
+}
+
+/** `el` into view: smooth unless reduced motion, skipped while a phone page turn lands the scroll itself. */
+function scrollSoftly(el, block, reduced) {
+  if (mobileTurnBusy()) return
+  el?.scrollIntoView?.({ block, behavior: reduced ? 'auto' : 'smooth' })
+}
 
 export default function StartMatchFlow({ storyId = null, story: hint = null }) {
   const navigate = useNavigate()
@@ -125,13 +136,23 @@ export default function StartMatchFlow({ storyId = null, story: hint = null }) {
   }, [phase]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The active phase card in view (desktop: the cards' scroller, phones: the window); it is dealt only once on screen.
+  // A retry's re-challenge brings the antibot note up instead, its pass the creating card back.
   const activeIndex = activePhaseIndex(phase, flow.failedPhase)
+  const scrollTarget = phase === 'antibot' ? 'antibot' : PHASES[activeIndex] ?? null
   useEffect(() => {
-    const key = PHASES[activeIndex]
-    if (!key || mobileTurnBusy()) return
-    const card = rightRef.current?.querySelector(`.start-match-phase--${key}`)
-    card?.scrollIntoView?.({ block: 'nearest', behavior: anim.reduced ? 'auto' : 'smooth' })
-  }, [activeIndex, anim.reduced])
+    if (!scrollTarget) return
+    if (scrollTarget === 'antibot') scrollSoftly(antibotNote(), 'center', anim.reduced)
+    else scrollSoftly(rightRef.current?.querySelector(`.start-match-phase--${scrollTarget}`), 'nearest', anim.reduced)
+  }, [scrollTarget, anim.reduced])
+
+  // A check that runs again or fails needs the story card (its widget, its error): any open sub-page closes, before paint.
+  useLayoutEffect(() => {
+    if (gate.phase === 'ready' || !(preview || selectionType || detailType)) return
+    setPreview(null)
+    setSelectionType(null)
+    setDetailType(null)
+    turnTo('fade')
+  }, [gate.phase]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loadingDetail || failed) {
     const left = hint?.card
@@ -159,6 +180,12 @@ export default function StartMatchFlow({ storyId = null, story: hint = null }) {
     setSelectionType(null)
     setDetailType(null)
     turnTo(picker ? 'back' : 'fade')
+  }
+
+  /** Start: an open preview (the attributes or the login page) closes first, the story card holds the antibot. */
+  function handleStart() {
+    if (preview || selectionType || detailType) closeSubPage()
+    flow.start()
   }
 
   /** A trait's page badges: its budgeted cost first, then its stats (the picker's order). */
@@ -210,6 +237,13 @@ export default function StartMatchFlow({ storyId = null, story: hint = null }) {
     lockInfo: { kind: 'phase', label: t(phase === 'error' ? 'book.locked' : 'startMatch.phaseStarting') },
     onPreview: undefined, onAction: undefined, onSelect: undefined, flagInformationCard: false,
   } : null
+  // Before Start, while the antibot checks: the same lock ("Checking"), nothing pressed against the running widget.
+  const checkingLock = !started && gate.phase === 'checking' ? {
+    locked: true, lockedIcon: 'fas fa-spinner fa-spin',
+    lockInfo: { kind: 'phase', label: t('startMatch.phaseChecking') },
+    onPreview: undefined, onAction: undefined, onSelect: undefined, flagInformationCard: false,
+  } : null
+  const cardLock = startedLock ?? checkingLock
 
   // Start: hidden while the antibot checks, "Locked" after an antibot error and until the terms are accepted.
   let startProps = {}
@@ -219,7 +253,7 @@ export default function StartMatchFlow({ storyId = null, story: hint = null }) {
     startProps = { locked: true, lockInfo: { kind: 'start', label: t('book.locked') },
       lockedReason: t('startMatch.acceptTermsFirst') }
   } else if (gate.phase === 'ready') {
-    startProps = { onAction: flow.start, actionLabel: t('book.start'), actionIcon: 'fa-play' }
+    startProps = { onAction: handleStart, actionLabel: t('book.start'), actionIcon: 'fa-play' }
   }
 
   // The player card: Google user "Logged", guest Login (v1.16.0: Google button on the left, on demand), else locked.
@@ -241,7 +275,7 @@ export default function StartMatchFlow({ storyId = null, story: hint = null }) {
   if (isGoogleUser) {
     loginCard = <Card key="login" card={buildGoogleLoginCard(t, user)} entityType="login" label={t('book.login')}
       story={activeStory} onPreview={() => openPlayerPage()} flagInformationCard additionalCardClasses="pg-card--logged"
-      {...startedLock} />
+      {...cardLock} />
   } else if (googleEnabled) {
     loginCard = <Card key="login" card={{ ...buildLoginCard(t), urlImage: null }} entityType="login"
       label={t('book.login')} story={activeStory}
@@ -249,11 +283,11 @@ export default function StartMatchFlow({ storyId = null, story: hint = null }) {
       selectLabel={t('book.login')} selectIcon="fa-sign-in-alt" additionalCardClasses="pg-card--login-guest"
       extraContent={<p className="start-match-account-hint" data-testid="account-hint">
         <i className="fas fa-user-check me-1" />{t('startMatch.accountHint')}</p>}
-      {...startedLock} />
+      {...cardLock} />
   } else {
     loginCard = <Card key="login" card={buildLoginCard(t)} entityType="login" label={t('book.login')}
       story={activeStory} locked lockInfo={{ kind: 'login', label: t('book.guestLock') }}
-      onPreview={() => openPreview({ card: buildLoginCard(t), type: 'login' })} {...startedLock} />
+      onPreview={() => openPreview({ card: buildLoginCard(t), type: 'login' })} {...cardLock} />
   }
 
   const phaseStatus = i => (phase === 'error' && PHASES[i] === flow.failedPhase ? 'failed'
@@ -264,20 +298,20 @@ export default function StartMatchFlow({ storyId = null, story: hint = null }) {
 
   const cards = (
     <DealtList className="selection-list">
-      <ConfigView config={config} story={activeStory} lock={startedLock}
+      <ConfigView config={config} story={activeStory} lock={cardLock}
         onChangeClick={handleChangeFromConfig} onInfoClick={handleInfoFromConfig} />
       {loginCard}
       <Card key="terms" card={buildTermsCard(t)} entityType="terms" label={t('book.terms')} story={activeStory}
         onPreview={() => openPolicyBook('terms')}
         onSelect={() => setTermsAccepted(v => !v)}
         selectLabel={termsAccepted ? t('book.accepted') : t('book.accept')}
-        selected={termsAccepted} testId="terms" {...startedLock} />
+        selected={termsAccepted} testId="terms" {...cardLock} />
       <Card key="stats" card={statisticsCard} entityType="bonuses" story={activeStory}
         statistics={statistics} flagShowFullStatistics bonusBadgeListLittleIntoImage flagInformationCard previewIconOnly
         additionalCardClasses="pg-card--loadout-stats"
         onPreview={() => openPreview({ card: buildCharacterAttributesCard(t), type: 'bonuses',
           statItemsToPageContent: attributesStats })}
-        testId="match-start" {...startProps} {...startedLock} />
+        testId="match-start" {...startProps} {...cardLock} />
       {started && PHASES.map((p, i) => {
         const status = phaseStatus(i)
         const failedCard = status === 'failed'
@@ -331,7 +365,8 @@ export default function StartMatchFlow({ storyId = null, story: hint = null }) {
       )}
       <div className="start-match-antibot" hidden={gate.phase === 'ready'}>
         <TurnstileWidget key={gate.attempt} appearance={TURNSTILE_APPEARANCE.config}
-          onSuccess={gate.onSuccess} onError={gate.onError} onExpire={gate.onExpire} />
+          onSuccess={gate.onSuccess} onError={gate.onError} onExpire={gate.onExpire}
+          onBeforeInteractive={() => scrollSoftly(antibotNote(), 'center', anim.reduced)} />
       </div>
       {successShown && <AntibotSuccess />}
       {phase === 'error' && (

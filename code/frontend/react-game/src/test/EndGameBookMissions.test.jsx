@@ -43,33 +43,29 @@ function wrap(props = {}) {
   )
 }
 
-describe('EndGameBook — missions first (v0.37.4)', () => {
-  it('opens on the missions: the missions card on the left, the grid on the right', () => {
+describe('EndGameBook — ending first, missions beside it (v1.16.0)', () => {
+  it('opens on the ending: the end card on the left, the missions grid on the right', () => {
     wrap()
-    expect(screen.getByText('game.missions.title')).toBeInTheDocument()
+    expect(screen.getByTestId('page').querySelector('span').textContent).toBe('Victory!')
     expect(screen.getAllByTestId('card').map(n => n.querySelector('span').textContent))
       .toEqual(['Save the king', 'Find the key'])
-    expect(screen.queryByText('Victory!')).toBeNull()
-  })
-
-  it('turns to the ending through the back arrow of the missions card', () => {
-    wrap()
-    fireEvent.click(screen.getByText('back:game.missions.title'))
-    expect(screen.getAllByTestId('page').map(n => n.querySelector('span').textContent))
-      .toEqual(['Epic Quest', 'Victory!'])
     expect(screen.queryByText('game.missions.title')).toBeNull()
+    expect(screen.queryByText('Epic Quest')).toBeNull()
+    // The end card has no back arrow: the only way out is its home action.
+    expect(screen.queryByText('back:Victory!')).toBeNull()
   })
 
-  it('opens one mission down to its steps, and back to the grid', () => {
+  it('opens one mission down to its steps, and back to the ending', () => {
     wrap()
     fireEvent.click(screen.getByText('info:Find the key'))
     // The mission reads on the left page, its steps — open one first — on the right.
     expect(screen.getByTestId('page').textContent).toContain('Find the key')
     expect(screen.getAllByTestId('card').map(n => n.querySelector('span').textContent))
       .toEqual(['Climb the peak', 'Reach the hills'])
+    expect(screen.queryByText('Victory!')).toBeNull()
 
     fireEvent.click(screen.getByText('back:Find the key'))
-    expect(screen.getByText('game.missions.title')).toBeInTheDocument()
+    expect(screen.getByTestId('page').textContent).toContain('Victory!')
     expect(screen.getAllByTestId('card')).toHaveLength(2)
   })
 
@@ -88,11 +84,20 @@ describe('EndGameBook — missions first (v0.37.4)', () => {
     expect(screen.getAllByTestId('card')).toHaveLength(2)
   })
 
+  it('a step (i) without a card reads nothing and stays on the steps', () => {
+    const { result } = renderHook(() => useEndGamePages({ story: STORY, endGameCard: END_CARD, missions: MISSIONS }),
+      { wrapper: MemoryRouter })
+    act(() => { result.current.right.props.onOpenMission({ mission: MISSIONS[0], card: { title: 'Find the key' } }) })
+    act(() => { result.current.right.props.onPreview({ card: null, type: 'missionStep' }) })
+    expect(result.current.right.props.mission).toBe(MISSIONS[0])
+    expect(result.current.left.props.statItemsToPageContent).toEqual([])
+  })
+
   it('leaves for the home page through the end-game card action (step 15: in the app, no reload)', () => {
     render(
       <MemoryRouter initialEntries={['/play/s1']}>
         <Routes>
-          <Route path="/play/:storyId" element={<EndGameBook story={STORY} endGameCard={END_CARD} missions={[]} />} />
+          <Route path="/play/:storyId" element={<EndGameBook story={STORY} endGameCard={END_CARD} missions={MISSIONS} />} />
           <Route path="/" element={<div data-testid="home-page" />} />
         </Routes>
       </MemoryRouter>,
@@ -105,50 +110,61 @@ describe('EndGameBook — missions first (v0.37.4)', () => {
     const onHome = vi.fn()
     const { result, rerender } = renderHook(props => useEndGamePages({ story: STORY, endGameCard: END_CARD, missions: [],
       ...props }), { initialProps: { onHome } })
-    act(() => { result.current.right.props.onAction() })
+    act(() => { result.current.left.props.onAction() })
     expect(onHome).toHaveBeenCalledOnce()
     rerender({ onHome: null })
-    expect(() => act(() => { result.current.right.props.onAction() })).not.toThrow()
+    expect(() => act(() => { result.current.left.props.onAction() })).not.toThrow()
   })
 
-  it('skips straight to the ending when the match has no missions', () => {
+  it('shows the story card on the right when the match has no missions', () => {
     wrap({ missions: [] })
     expect(screen.getAllByTestId('page').map(n => n.querySelector('span').textContent))
-      .toEqual(['Epic Quest', 'Victory!'])
+      .toEqual(['Victory!', 'Epic Quest'])
+    expect(screen.queryAllByTestId('card')).toHaveLength(0)
     wrap({ missions: null })
-    expect(screen.queryByText('game.missions.title')).toBeNull()
+    expect(screen.queryByText('game.missions.empty')).toBeNull()
+  })
+
+  it('the hook without missions reads the story card on the right', () => {
+    const { result } = renderHook(() => useEndGamePages({ story: STORY, endGameCard: END_CARD }))
+    expect(result.current.right.props).toMatchObject({ card: STORY.card, entityType: 'story' })
+  })
+
+  it('a story without a card reads an empty story page, not a loading one', () => {
+    const { result } = renderHook(() => useEndGamePages({ story: null, endGameCard: END_CARD }))
+    expect(result.current.right.props).toMatchObject({ card: null, loading: false })
   })
 })
 
-// Step 15 — the end game pages turn: grid → steps forward, steps → grid and missions → ending back, a step (i) fades.
+// Step 15 — the end game pages turn: ending → steps forward, steps → ending back, a step (i) fades.
 describe('useEndGamePages — page turns', () => {
   const book = () => screen.getByTestId('book')
 
-  it('turns forward into a mission, fades a step in and out, turns back to the grid and to the ending', () => {
+  it('turns forward into a mission, fades a step in and out, turns back to the ending', () => {
     wrap()
     expect(book().dataset).toMatchObject({ key: '0', direction: 'none' })
-    expect(book()).toHaveClass('book-wrapper')
-    expect(book()).not.toHaveClass('end-game-wrapper')
+    expect(book()).toHaveClass('book-wrapper', 'end-game-wrapper')
     fireEvent.click(screen.getByText('info:Find the key'))
     expect(book().dataset).toMatchObject({ key: '1', direction: 'forward' })
+    expect(book()).not.toHaveClass('end-game-wrapper')
     fireEvent.click(screen.getByText('info:Climb the peak'))
     expect(book().dataset).toMatchObject({ key: '2', direction: 'fade' })
     fireEvent.click(screen.getByText('back:Climb the peak'))
     expect(book().dataset).toMatchObject({ key: '3', direction: 'fade' })
     fireEvent.click(screen.getByText('back:Find the key'))
     expect(book().dataset).toMatchObject({ key: '4', direction: 'back' })
-    fireEvent.click(screen.getByText('back:game.missions.title'))
-    expect(book().dataset).toMatchObject({ key: '5', direction: 'back' })
     expect(book()).toHaveClass('end-game-wrapper')
   })
 
-  it('enter() goes back to the first reading with ONE forward turn (GameBook calls it at the game end)', () => {
+  it('enter() goes back to the ending with ONE forward turn (GameBook calls it at the game end)', () => {
     const { result } = renderHook(() => useEndGamePages({ story: STORY, endGameCard: END_CARD, missions: MISSIONS }),
       { wrapper: MemoryRouter })
-    act(() => { result.current.left.props.onClose() })
-    expect(result.current.wrapperClass).toBe('book-wrapper end-game-wrapper')
-    act(() => { result.current.enter() })
+    act(() => { result.current.right.props.onOpenMission({ mission: MISSIONS[0], card: { title: 'Find the key' } }) })
+    act(() => { result.current.right.props.onPreview({ card: { title: 'Climb the peak' }, type: 'missionStep' }) })
     expect(result.current.wrapperClass).toBe('book-wrapper')
-    expect(result.current).toMatchObject({ pageKey: 2, direction: 'forward' })
+    act(() => { result.current.enter() })
+    expect(result.current.wrapperClass).toBe('book-wrapper end-game-wrapper')
+    expect(result.current.left.props.card).toBe(END_CARD)
+    expect(result.current).toMatchObject({ pageKey: 3, direction: 'forward' })
   })
 })
