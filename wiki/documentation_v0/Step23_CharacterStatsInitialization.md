@@ -520,6 +520,8 @@ used/max badges, and now hosts the Start action (`onAction={onProceed}`,
 buttons are commented out, not removed. `StartBookModal` gained an optional
 `initialConfig` prop (reopen with a saved loadout, consumed once via a ref).
 
+> **Later change (1.16.0):** `StartBookModal`/`StartBook` removed; story set-up, loadout and start are now one `/start-match/:storyId` page (`StartMatchFlow`), `/story/:storyId` only redirects — see [V1 Step 16](../documentation_v1/Step16_MobileBookAndPreferences.md).
+
 **`StartMatchFlow`** — sends all selected trait uuids in the join request payload.
 
 **v0.35.2 — hidden traits kept out of the picker (`features/start-book/StartBookModal.jsx`):**
@@ -540,11 +542,15 @@ The filter lives only in these three call sites — never on the shared `story.t
 array itself, because that same array is what resolves a character's already-owned
 traits (§5.3).
 
+> **Later change (1.16.0):** `StartBookModal`/`StartBook` removed; story set-up, loadout and start are now one `/start-match/:storyId` page (`StartMatchFlow`), `/story/:storyId` only redirects — see [V1 Step 16](../documentation_v1/Step16_MobileBookAndPreferences.md).
+
 **v0.38.3 — difficulty-change budget re-fit bugfix (`StartBookModal.jsx`):** traits
 picked under a lenient difficulty used to survive a switch to a stricter one, so
 `join` was rejected with `TRAIT_COST_EXCEEDED` at submit. Changing the difficulty now
 calls `fitTraitsToBudget` on the current selection. `buildInitialConfig` also now
 preselects the first trait only if `canAddTrait(trait, [], difficulties[0])` passes.
+
+> **Later change (1.16.0):** `StartBookModal`/`StartBook` removed; story set-up, loadout and start are now one `/start-match/:storyId` page (`StartMatchFlow`), `/story/:storyId` only redirects — see [V1 Step 16](../documentation_v1/Step16_MobileBookAndPreferences.md).
 
 **v0.38.3 — badge plumbing:** `bonusStats.js`'s `STAT_FIELDS.trait` drops
 `costPositive`/`costNegative` (cost is not a generic stat; `traitCostItems` is the

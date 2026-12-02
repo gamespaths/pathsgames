@@ -289,6 +289,8 @@ red row of the AWS Robot run. `_matches_of` now reads the GSI2 "by type" partiti
 once and filters in memory; nobody to purge reads nothing. Covered by
 `test_auth_handler_admin.py`. Needs a deploy.
 
+> **Later change (1.7.0):** GSI2 `MATCH` rows no longer project `userCreatorUuid` as a loose attribute: it is read from the `summary` map — see [V1 Step 6](../documentation_v1/Step06_UserProfileBackend.md).
+
 ## 15. `use-exp` writes the registry (v0.38.3)
 
 After `updateCharacter` and the `EXP_USE` log row (§4), `use-exp` writes up to two registry

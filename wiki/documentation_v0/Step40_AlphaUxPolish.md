@@ -311,6 +311,10 @@ Mirror of 6.1: `time_advancement_service.py`, `event_service.py` (`_force_time_e
   "Guest user" cards on the start-match page still show their own title; only the lock text
   (via `CardButtons`' `lockInfo`) reads "Locked", instead of the lock text replacing the title.
 
+> **Later change (1.13.0):** `GuestUserModal` and the `openGuestModal`/`guestModalOpen` context calls removed; the user book is now the `/player` page (`PlayerBook`, `usePlayerPage`) — see [V1 Step 13](../documentation_v1/Step13_BookLayoutWithoutModals.md).
+
+> **Later change (1.13.0):** global `PolicyBook` overlay replaced by a policy chapter inside the current route book (`PolicyChapter`) — see [V1 Step 13](../documentation_v1/Step13_BookLayoutWithoutModals.md).
+
 ### 6.5 react-admin
 
 - `EnvBadge` in `components/layout/Navbar.jsx` with the same build-time `VITE_ENV_BADGE` and
@@ -436,6 +440,8 @@ Tips, badge, match list and books are UI-only: covered by vitest, not Robot.
   September 26, 2026 on all four targets (785 tests, 0 failed), the potentially-exposed suites
   (`27_weather`, `28_movement`, `32_choice_resolution`, `33_location_events`, `34_inventory`,
   `39_random_events`) included.
+
+> **Later change (1.13.0):** global `PolicyBook` overlay replaced by a policy chapter inside the current route book (`PolicyChapter`) — see [V1 Step 13](../documentation_v1/Step13_BookLayoutWithoutModals.md).
 
 ## 8. Decisions (all doubts resolved)
 

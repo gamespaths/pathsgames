@@ -40,6 +40,8 @@ All endpoints are secured under `/api/admin/` path prefix (requires ADMIN JWT).
 | DELETE | `/api/admin/stories/{uuid}` | 200/404 | Delete story (existing) |
 | POST | `/api/admin/cache/flush` | 200 | **AWS-only, v0.37.5** — bump the global story-cache stamp; see §6.9 |
 
+> **Later change (1.7.0):** `GET /api/admin/stories` now answers the cursor envelope `{items, nextCursor, limit}` (page size 50, max 200), no longer the full list — see [V1 Step 12](../documentation_v1/Step12_PaginationAndMultiDeviceContinuity.md).
+
 ### 2.2 Sub-Entity CRUD Pattern
 
 All sub-entity endpoints follow this pattern:

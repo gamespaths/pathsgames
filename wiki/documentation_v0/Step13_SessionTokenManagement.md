@@ -15,6 +15,8 @@ This document describes the implementation of **Step 13: Implement Session and T
 | **Protection** | Servlet filter for API authentication + admin authorization |
 | **Cookie security** | `refreshToken` → HttpOnly cookie; only `accessToken` exposed to JS (XSS-safe) |
 
+> **Later change (1.7.0):** the cap is now 12 active sessions per user (`max-tokens-per-user` default 12), no longer 5; a session closed by the cap answers `SESSION_LIMIT` — see [V1 Step 12](../documentation_v1/Step12_PaginationAndMultiDeviceContinuity.md).
+
 
 ## Sub-steps completed
 
@@ -259,12 +261,16 @@ game:
       same-site: Lax       # Lax prevents CSRF while allowing normal navigation
 ```
 
+> **Later change (1.7.0):** `max-tokens-per-user` default is now 12 (`MAX_TOKENS_PER_USER`), no longer 5 — see [V1 Step 12](../documentation_v1/Step12_PaginationAndMultiDeviceContinuity.md).
+
 ### HttpOnly Cookie Names
 
 | Cookie | Value | Lifetime | Scope |
 |--------|-------|----------|-------|
 | `pathsgames.refreshToken` | JWT refresh token | 7 days | `Path=/api/auth` |
 | `pathsgames.guestcookie` | Guest resumption UUID | 30 days | `Path=/api/auth` |
+
+> **Later change (1.7.0):** the refresh token now lasts 250 days sliding (guests 180 days), no longer 7 days — see [V1 Step 12](../documentation_v1/Step12_PaginationAndMultiDeviceContinuity.md).
 
 Both cookies are set with `HttpOnly; SameSite=Lax` and `Secure=true` in production.
 The `Path=/api/auth` scope ensures they are only sent to authentication endpoints.

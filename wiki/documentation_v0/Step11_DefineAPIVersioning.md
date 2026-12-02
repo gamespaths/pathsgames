@@ -33,6 +33,8 @@ Examples:
   GET  https://api.v2beta1.paths.games/api/game/{id}/players
 ```
 
+> **Later change (1.2.0):** no explicit API version in V1, the `/api/{version}/` prefix is dropped — see [V1 Step 3](../documentation_v1/Step03_GoogleSsoBackendFlow.md).
+
 Every REST endpoint uses the same `/api/...` path regardless of version. The version is resolved entirely at the DNS and infrastructure layer.
 
 

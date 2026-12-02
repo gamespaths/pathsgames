@@ -27,6 +27,8 @@ This document defines the **naming conventions** for all layers of the **Paths G
   - `PATCH` → partial update
   - `DELETE` → delete/cancel
 
+> **Later change (1.2.0):** no explicit API version in V1, the `/api/{version}/` prefix is dropped — see [V1 Step 3](../documentation_v1/Step03_GoogleSsoBackendFlow.md).
+
 ### 1.2 API Versioning
 - Version segment is **mandatory** immediately after `/api/`: `/api/...`
 - Version format: `v` + major number, optionally followed by stability label

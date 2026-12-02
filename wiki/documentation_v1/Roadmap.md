@@ -65,6 +65,9 @@ Shared references for this version: [Game Rules](../GameRules.md),
     - Show the high-contrast toggle prepared in step 7 in the profile page; it can reuse the preferences card of step 16 (frontend)
     - Reduced-motion preference in the profile; it also switches off the animations of steps 13-16 (frontend)
     - Automated accessibility checks and a missing-translation check in unit tests (tests)
+
+> **Later change (1.8.0):** there is no profile page: preferences are in the user book, stats in `UserStatsCard.jsx` — see [V1 Step 7](./Step07_UserProfileReactGame.md).
+
 18. **Audio — part 1** — background music in the game.
     - Analysis of the audio scope, formats and the split with part 2 (docs)
     - Background music player with volume and mute, off by default (frontend)

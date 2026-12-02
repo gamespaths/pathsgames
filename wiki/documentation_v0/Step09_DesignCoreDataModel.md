@@ -58,6 +58,10 @@ The data model is organized into four tiers: **system**, **user**, **story** con
 | **User** | `users` | Registered player or admin account. Holds authentication data (`username`, `password_hash`, `email_address`, `google_id_sso`), role (`ADMIN`/`PLAYER`), `ts_registration`, `ts_last_access`, `nickname`, state (`1`=registration, `2`=active, `3`=blocked, `4`=banned, `5`=password, `6`=guest), `language`, `guest_cookie_token`, `guest_expires_at`, `theme_selected`. |
 | **UserToken** | `users_tokens` | Refresh-token records for JWT sessions. Linked 1:N to a User. Each row holds `id`, `id_user`, `refresh_token`, `expires_at`, `revoked`. |
 
+> **Later change (1.2.0):** user states `1` (registration) and `5` (password) are now unused, new state `7` = deleting — see [V1 Step 2](../documentation_v1/Step02_GoogleSsoIdentityModel.md).
+
+> **Later change (1.2.0):** `users.password_hash` and `users.google_id_sso` removed (no passwords; login identities moved to the new `users_identities` table) — see [V1 Step 2](../documentation_v1/Step02_GoogleSsoIdentityModel.md).
+
 
 ### 1.3 Story / Reference Entities (static — authored before a match starts)
 

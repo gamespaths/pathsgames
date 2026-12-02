@@ -375,6 +375,8 @@ gameplay's mission reading: mission → steps (`MissionStepsCards`) → step car
 back one page at a time (step → steps → missions → matches list). New i18n keys
 `matches.history`, `matches.historyDescription`, `matches.historyOpen` (`en.json`/`it.json`).
 
+> **Later change (1.13.0):** `GuestUserModal` and the `openGuestModal`/`guestModalOpen` context calls removed; the user book is now the `/player` page (`PlayerBook`, `usePlayerPage`) — see [V1 Step 13](../documentation_v1/Step13_BookLayoutWithoutModals.md).
+
 New tests: `useMatchMissions.test.jsx`, `MatchHistoryCard.test.jsx`, `EndGameBookMissions.
 test.jsx`.
 

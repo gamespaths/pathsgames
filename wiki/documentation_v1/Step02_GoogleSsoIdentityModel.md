@@ -59,6 +59,8 @@ a password. The Google email and profile data are stored (see section 2); the em
 - Tests: `src/test/policyPages.test.js`, 15 tests, 100% coverage of `policyPages.js`; the react-game suite is green.
 - TO DO: Robot check that the three pages answer 200 on the deployed site.
 
+> **Later change (1.13.0):** global `PolicyBook` overlay replaced by a policy chapter inside the current route book (`PolicyChapter`) — see [V1 Step 13](./Step13_BookLayoutWithoutModals.md).
+
 ### 3.1 Java (`code/backend/java/`)
 - Migrations `adapter-sqlite` and `adapter-postgres`: `db/migration/v1/V1.2.0__user_identities.sql` (first `v1/` folder). Creates `users_identities` (unique index `(provider, email)`, plain non-unique index on `(provider, provider_subject)` because a renamed Gmail gives a new user with the same `sub`; FK to `users`), adds the profile columns and drops `password_hash` and `google_id_sso` (SQLite: table rebuild if the version has no `DROP COLUMN`). Unique index on `users.nickname`.
 - Core: identity entity, repository port and JPA/SQLite adapters; nickname generator (local part, strip `+tag`, suffix `#n`) with retry on unique violation.

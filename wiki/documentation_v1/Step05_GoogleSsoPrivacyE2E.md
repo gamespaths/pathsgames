@@ -38,6 +38,8 @@ whole flow is covered by E2E tests with a fake Google provider.
 ### 3.2 react-game
 - No account deletion UI here: it comes only with the profile page of roadmap step 7 (the endpoint is API-only until then).
 
+> **Later change (1.8.0):** the profile page was removed; account deletion UI is now in the logout menu of the user book (stats card instead of page) — see [V1 Step 7](./Step07_UserProfileReactGame.md).
+
 ### 3.3 Tests
 - Robot suite on all backends: login, nickname rules, link, deletion (202, then data gone), state refusal; security cases `aud`, `iss`, `exp`, `nonce`, replay.
 - Unit tests, coverage > 96%.
@@ -64,6 +66,8 @@ All the items below are gathered here and nowhere else; they must be online on a
 2. Fresh token < 5 minutes needs a new Google popup at deletion: UX of the popup in step 7 (profile, the only deletion UI).
 3. The `users_banned_subjects` table and pepper parameter are defined in roadmap step 10; this step only cites them in the policy.
 4. (decided) Fake ID tokens use the client id of the non-prod Google project as `aud`, accepted only when test endpoints are enabled.
+
+> **Later change (1.8.0):** the deletion popup lives in the logout menu of the user book, not in a profile page — see [V1 Step 7](./Step07_UserProfileReactGame.md).
 
 
 # Version Control

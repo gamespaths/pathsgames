@@ -265,6 +265,8 @@ Performance indexes are created in `V0.10.11__create_indexes.sql`. They target c
 | Log queries | 10 | `id_match` + `id_character_match` on all `log_*` tables |
 | Text/Content | 4 | `(id_story, id_text)`, `(id_story, lang)` |
 
+> **Later change (1.2.0):** `users.password_hash` and `users.google_id_sso` removed (no passwords; login identities moved to the new `users_identities` table) — see [V1 Step 2](../documentation_v1/Step02_GoogleSsoIdentityModel.md).
+
 ### 4.2 Index Naming Convention
 
 All indexes follow the pattern: `idx_{table_short_name}_{column(s)}`
@@ -581,6 +583,8 @@ Every table includes three standard columns in addition to the primary key:
 
 > Note: `ts_update` must be maintained by the application layer (Spring Boot `@PreUpdate` or equivalent). The database default only sets the initial value.
 > Note: `uuid` is auto-generated on INSERT — no application code is needed to populate it.
+
+> **Later change (1.7.0):** `gaming_match.ts_update` is now stamped once per request by `RequestStampFilter`/`MatchStampService`, no longer by `@PreUpdate`; new column `gaming_match.play_ms` — see [V1 Step 6](../documentation_v1/Step06_UserProfileBackend.md).
 
 
 

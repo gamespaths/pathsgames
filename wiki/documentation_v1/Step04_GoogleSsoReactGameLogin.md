@@ -28,6 +28,8 @@ Superseded in 1.7.0: the merge rule below (1.2.0 design, latest `ts_update` wins
 - Button in `GuestUserModal` and in the header; GIS theme `filled_black`, shape `pill`; the nickname replaces `guest_xxx`.
 - Login, error and consent strings in EN and IT with the existing react-game i18n (`src/i18n/context.jsx`); step 17 migrates to react-i18next.
 
+> **Later change (1.13.0):** `GuestUserModal` and the `openGuestModal`/`guestModalOpen` context calls removed; the user book is now the `/player` page (`PlayerBook`, `usePlayerPage`) — see [V1 Step 13](./Step13_BookLayoutWithoutModals.md).
+
 ## 3. Sub-points per component
 
 ### 3.1 react-game
@@ -47,6 +49,10 @@ Superseded in 1.7.0: the merge rule below (1.2.0 design, latest `ts_update` wins
 - `GuestUserModal` shows a line "sign in to keep your progress" for guests.
 - Match list shows a plain "Cancelled" label for `CANCELLED` (OpenAPI enum added in steps 2-5); roadmap step 9 keeps the styling and the last-played date.
 - Language and high contrast: when logged in the profile wins and localStorage is only a cache. The guest values stay in localStorage and are copied into the profile by roadmap step 7; until then the device keeps using localStorage.
+
+> **Later change (1.13.0):** `GuestUserModal` and the `openGuestModal`/`guestModalOpen` context calls removed; the user book is now the `/player` page (`PlayerBook`, `usePlayerPage`) — see [V1 Step 13](./Step13_BookLayoutWithoutModals.md).
+
+> **Later change (1.8.0):** account deletion button is no longer in a profile page: it is in the logout menu of the user book — see [V1 Step 7](./Step07_UserProfileReactGame.md).
 
 ### 3.2 Backends
 The login endpoint of step 3 accepts the guest session (access token/guest cookie) and calls the linking/merge. The merge itself (including the `CANCELLED` status) is in [Step 3](./Step03_GoogleSsoBackendFlow.md). Frontend side: cancelled matches in the match list belong to roadmap step 9; the "Keep your guest progress" prompt is removed (linking is automatic).

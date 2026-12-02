@@ -434,6 +434,8 @@ reopens `StartBookModal` with the new `initialConfig` prop, then clears it.
 "Back to home" buttons on `AntibotMessage`/`MatchStatus` are removed — home is
 now only the Book's own (x).
 
+> **Later change (1.16.0):** `StartBookModal`/`StartBook` removed; story set-up, loadout and start are now one `/start-match/:storyId` page (`StartMatchFlow`), `/story/:storyId` only redirects — see [V1 Step 16](../documentation_v1/Step16_MobileBookAndPreferences.md).
+
 After Start, the six cards are replaced by phase cards: the story card (locked,
 green, "Starting") followed by one card per `PHASES = ['creating', 'joining',
 'running', 'created']` (titles Creating/Joining/Running/Loading; images.json
@@ -499,6 +501,7 @@ New keywords added to `code/tests/robot/resources/matches.resource`:
 The suite runs green against all four backends:
 
 ```bash
+
 # Java + SQLite (from repo root)
 code/script/dev/run_robots/run_robot_with_local_java.sh
 

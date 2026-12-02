@@ -115,6 +115,14 @@ code/frontend/react-game/
         └── GamePage.jsx            # /play/:storyId — Navbar + GameBook + Footer
 ```
 
+> **Later change (1.13.0):** `GuestUserModal` and the `openGuestModal`/`guestModalOpen` context calls removed; the user book is now the `/player` page (`PlayerBook`, `usePlayerPage`) — see [V1 Step 13](../documentation_v1/Step13_BookLayoutWithoutModals.md).
+
+> **Later change (1.16.0):** `StartBookModal`/`StartBook` removed; story set-up, loadout and start are now one `/start-match/:storyId` page (`StartMatchFlow`), `/story/:storyId` only redirects — see [V1 Step 16](../documentation_v1/Step16_MobileBookAndPreferences.md).
+
+> **Later change (1.13.0):** `.book-overlay` and the book close button (`.book-close-btn`) removed; books are in-page under the navbar, the close is the home tab — see [V1 Step 13](../documentation_v1/Step13_BookLayoutWithoutModals.md).
+
+> **Later change (1.15.0):** `CardPreviewOverlay`/`CardPreviewModal` removed; previews are in-page (phone: top card with a back arrow) — see [V1 Step 15](../documentation_v1/Step15_PlayAndPageTurn.md).
+
 ---
 
 ## 3. Design System
@@ -257,6 +265,8 @@ The Navbar reads the cached `username` via `useGuestUser()` and shows it as the 
 - Description: `t('modals.guestUser.body')` (HTML, informs the player they are a guest ready to play)
 - Below a divider: session UUID rendered in `.guest-user-uuid` (monospaced, defined in `main.css`)
 
+> **Later change (1.13.0):** `GuestUserModal` and the `openGuestModal`/`guestModalOpen` context calls removed; the user book is now the `/player` page (`PlayerBook`, `usePlayerPage`) — see [V1 Step 13](../documentation_v1/Step13_BookLayoutWithoutModals.md).
+
 i18n keys (EN + IT): `modals.guestUser.title`, `modals.guestUser.anonymous`, `modals.guestUser.uuidLabel`, `modals.guestUser.body`.
 
 ---
@@ -293,6 +303,8 @@ The `lang` value from `LanguageContext` is forwarded as a `?lang=` query paramet
 | `StartBookModal` | `getStory(uuid, lang)` | `GET /api/stories/{uuid}` | yes |
 | `GamePage` | `getMatchInfo(uuid, token, lang)` | `GET /api/match/{uuid}/info` | yes |
 | `UserMatchesList` | `getMatchInfo(uuid, token, lang)` | `GET /api/match/{uuid}/info` | yes |
+
+> **Later change (1.16.0):** `StartBookModal`/`StartBook` removed; story set-up, loadout and start are now one `/start-match/:storyId` page (`StartMatchFlow`), `/story/:storyId` only redirects — see [V1 Step 16](../documentation_v1/Step16_MobileBookAndPreferences.md).
 
 This ensures that story card text (title/description), location cards and event cards in the match-info response are all returned in the player's selected language. The react-admin console does not send `?lang=`, so admin endpoints continue to return English by default.
 
@@ -377,6 +389,10 @@ When the user clicks **Change** on a config card the right page switches to `Sel
 
 When the user clicks the magnifier button on a config card, a `CardPreviewOverlay` is rendered on the left page. `StartBookModal` now tracks `preview = { entity, type }` (replacing the former `previewCard` state). `BookPageContent` receives `entity` + `entityType` props and renders a **bonus-stats panel** below the description showing the numeric API fields relevant to that entity type.
 
+> **Later change (1.15.0):** `CardPreviewOverlay`/`CardPreviewModal` removed; previews are in-page (phone: top card with a back arrow) — see [V1 Step 15](../documentation_v1/Step15_PlayAndPageTurn.md).
+
+> **Later change (1.16.0):** `StartBookModal`/`StartBook` removed; story set-up, loadout and start are now one `/start-match/:storyId` page (`StartMatchFlow`), `/story/:storyId` only redirects — see [V1 Step 16](../documentation_v1/Step16_MobileBookAndPreferences.md).
+
 The `description` field (from `card.description` or `entity.description`) is rendered using `dangerouslySetInnerHTML`. This means HTML markup embedded in translation strings — such as `<br />` line breaks in keys like `guestDesc` — is interpreted by the browser rather than escaped as plain text. Any i18n string that should display formatted text must use valid HTML.
 
 | `entityType` | Fields shown |
@@ -394,6 +410,10 @@ Handled by `StartBookMobile` (extracted component). Vertical scroll list inside 
 1. Story card (image + title + description)
 2. Six config cards stacked (character, class, trait, difficulty, game type, login)
 3. Terms checkbox + Start Game button
+
+> **Later change (1.13.0):** `.book-overlay` and the book close button (`.book-close-btn`) removed; books are in-page under the navbar, the close is the home tab — see [V1 Step 13](../documentation_v1/Step13_BookLayoutWithoutModals.md).
+
+> **Later change (1.16.0):** `StartBookModal`/`StartBook` removed; story set-up, loadout and start are now one `/start-match/:storyId` page (`StartMatchFlow`), `/story/:storyId` only redirects — see [V1 Step 16](../documentation_v1/Step16_MobileBookAndPreferences.md).
 
 ### Config Cards (6 total)
 

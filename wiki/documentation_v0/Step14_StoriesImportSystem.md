@@ -219,6 +219,8 @@ If request contains explicit numeric `id` fields (story and/or sub-entities):
 
 Returns all stories regardless of visibility. Same response format as `GET /api/stories`.
 
+> **Later change (1.7.0):** `GET /api/admin/stories` now answers the cursor envelope `{items, nextCursor, limit}` (page size 50, max 200), no longer the full list — see [V1 Step 12](../documentation_v1/Step12_PaginationAndMultiDeviceContinuity.md).
+
 #### DELETE `/api/admin/stories/{uuid}` — Delete Story
 
 Deletes a story and all related data in cascading order.

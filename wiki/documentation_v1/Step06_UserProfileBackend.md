@@ -57,6 +57,8 @@ Steps 6-12 are developed together and released as 1.7.0, docs included. Chain: [
 ### 3.4 react-game / react-admin
 - None here: the page is [Step 7](./Step07_UserProfileReactGame.md).
 
+> **Later change (1.8.0):** the profile page was removed; the user book opens with a stats card (`UserStatsCard.jsx`) — see [V1 Step 7](./Step07_UserProfileReactGame.md).
+
 ### 3.5 OpenAPI
 - ONE OpenAPI file for steps 6-12, `v1.7.0-multi-device-api.yaml`; this step adds `GET /api/auth/me` (adds `preferences` and `stats`; names proposed: `matchesPlayed`, `matchesCompleted`, `matchesGameOver`, `playTimeMs`, `clocksPlayed`) and `PATCH /api/auth/me` (400, 401, 403 for CSRF and `GOOGLE_ACCOUNT_REQUIRED`); `supportedLanguages` and `supportedThemes` in the echo status; `playMs` in the export schema.
 

@@ -243,6 +243,10 @@ This document defines the **start project steps** to build a **Paths Games**, a 
 	49. `gaming_movement_invites` (id, id_match, id_character_match_sender, id_character_match_friend, state=PENDING/ACCEPTED/EXPIRED/CANCELLED, timestamp_send, timestamp_timeout, timestamp_answer, energy_cost)
 	50. `system_snapshot` (id, id_story, id_match, timestamp, type=FULL/LIGHT, jsonb_data, file_path , description)
 	51. `gaming_temp_variables` (id, id_match, id_character_match, key, value, type=CLOCK/EVENT/LOCATION/RESOURCES,TRAITS,..., timestamp) {note: example for next 2 clock a charater have +2 in DEX, you cannot move for 3 clock}
+
+> **Later change (1.2.0):** `users.password_hash` and `users.google_id_sso` removed (no passwords; login identities moved to the new `users_identities` table) — see [V1 Step 2](../documentation_v1/Step02_GoogleSsoIdentityModel.md).
+
+> **Later change (1.2.0):** user states `1` (registration) and `5` (password) are now unused, new state `7` = deleting — see [V1 Step 2](../documentation_v1/Step02_GoogleSsoIdentityModel.md).
 7. Rest-Api list
 	- Notes:
 		- All Rest APIs must have the JWT Token in request

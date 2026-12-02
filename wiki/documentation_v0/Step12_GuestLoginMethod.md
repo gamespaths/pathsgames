@@ -25,6 +25,8 @@ This document describes the implementation of **Step 12: Implement Guest Login M
 | 12.4 | Store guest session in database | Uses existing `users` table (state=6) and `users_tokens` table |
 | 12.5 | Handle guest session expiration and cleanup | Scheduled task every 6 hours + `guest_expires_at` field |
 
+> **Later change (1.7.0):** the refresh token now lasts 250 days sliding (guests 180 days), no longer 7 days — see [V1 Step 12](../documentation_v1/Step12_PaginationAndMultiDeviceContinuity.md).
+
 
 ## Architecture
 
@@ -133,6 +135,8 @@ Resumes an existing guest session using the cookie token.
 | `exp` | Expiration (7 days default) |
 | `jti` | Unique token ID |
 
+> **Later change (1.7.0):** the refresh token `exp` default is now 250 days (guests 180), no longer 7 days — see [V1 Step 12](../documentation_v1/Step12_PaginationAndMultiDeviceContinuity.md).
+
 
 ## Database Usage
 
@@ -240,7 +244,11 @@ The react-game frontend (`code/frontend/react-game/`) received a fully integrate
 
 Context value exposed via `useGuestUser()`: `{ user, loading, error, refreshGuest, clearGuest, guestModalOpen, openGuestModal, closeGuestModal }`.
 
+> **Later change (1.13.0):** `GuestUserModal` and the `openGuestModal`/`guestModalOpen` context calls removed; the user book is now the `/player` page (`PlayerBook`, `usePlayerPage`) — see [V1 Step 13](../documentation_v1/Step13_BookLayoutWithoutModals.md).
+
 The backend HttpOnly session cookies (`pathsgames.guestcookie` 30 days, `pathsgames.refreshToken` 7 days) are set by the server and are strictly necessary / consent-exempt.
+
+> **Later change (1.7.0):** the `pathsgames.refreshToken` cookie now lasts 250 days sliding (guests 180), no longer 7 days — see [V1 Step 12](../documentation_v1/Step12_PaginationAndMultiDeviceContinuity.md).
 
 ### API helpers
 
@@ -259,6 +267,8 @@ The Navbar reads the cached `username` via `useGuestUser()` and displays it as t
 ### App wiring
 
 `App.jsx` wraps the router in `<GuestUserProvider>` and mounts `<GuestUserModal />` alongside the other global modals.
+
+> **Later change (1.13.0):** `GuestUserModal` and the `openGuestModal`/`guestModalOpen` context calls removed; the user book is now the `/player` page (`PlayerBook`, `usePlayerPage`) — see [V1 Step 13](../documentation_v1/Step13_BookLayoutWithoutModals.md).
 
 ### Cookie-consent
 

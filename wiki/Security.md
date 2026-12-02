@@ -43,7 +43,7 @@ Passwords no longer exist: a player is a guest or a Google user (`users_identiti
   `false`.
 - **Switches**: `GOOGLE_ENABLED` (code default true, false only on test; exposed with the client id in
   `GET /api/echo/status`, button hidden when false) and rate limit `RATE_LIMIT_GOOGLE_PER_IP`.
-- **Deletion and retention**: `DELETE /api/auth/me` needs an ID token fresher than 5 minutes
+- **Deletion and retention**: react-game starts it from the logout menu (no profile page). `DELETE /api/auth/me` needs an ID token fresher than 5 minutes
   (`FRESH_TOKEN_REQUIRED`), answers 202 and sets state 7; a chunked idempotent job removes the user,
   personal data, matches and logs (login meanwhile: `ACCOUNT_DELETION_IN_PROGRESS`). A second job
   deletes Google users idle for 24 months (`ts_last_access`). AWS: `AccountJobsFunction`.
@@ -290,7 +290,7 @@ across environments.
 - **npm**: react-game `dompurify` 3.4.17 and `axios` 1.21.0, react-admin `axios` 1.21.0. Open audit items: `follow-redirects` (Node only) and `react-router` (v7 migration planned later).
 
 # Version Control
-- **Document Version**: 1.14.0
+- **Document Version**: 1.16.0
 
   | Version | Description | Date |
   |---------|-------------|------|
@@ -304,8 +304,9 @@ across environments.
   | 1.10.0 | Security review fixes and proxy settings | October 28, 2026 |
   | 1.11.0 | Owner-only match reads, safer links and tokens; cookie list | October 29, 2026 |
   | 1.14.0 | Display preferences stored in the browser | November 25, 2026 |
+  | 1.16.0 | Account deletion starts from the logout menu | December 2, 2026 |
 
-- **Last Updated**: November 25, 2026 (v1.14.0)
+- **Last Updated**: December 2, 2026 (v1.16.0)
 
 # &lt; Paths Games /&gt;
 All source code and informations in this repository are the result of careful and patient development work by developer team, who has made every effort to verify their correctness to the greatest extent possible. If part of the code or any content has been taken from external sources, the original provenance is always cited, in respect of transparency and intellectual property.

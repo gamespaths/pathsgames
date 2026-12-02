@@ -87,6 +87,8 @@ the **v0.19.9** loadout (`characterTemplateUuid`, `classUuid`, `traitUuids`,
 
 Returns the matches owned by the authenticated user, newest first.
 
+> **Later change (1.7.0):** the list is now ordered active matches first, then `tsUpdate` descending (not newest first), inside the `{items, nextCursor, limit}` envelope — see [V1 Step 9](../documentation_v1/Step09_MatchListCancelledLastPlayed.md).
+
 **AWS indexes — final layout (v0.37.4/v0.37.5):** the table has exactly two GSIs, both
 `Projection: INCLUDE`. `GSI1` ("by owner", `GSI1_PK=USER_MATCHES#<uuid>`) backs this query
 and `_has_active_match_for_story` (§6.1) with the 14 `_summary_from_item` fields plus
@@ -97,11 +99,15 @@ the admin guest list, projecting the same 14 attrs plus `summary`. `MatchFunctio
 is 256→1024 MB to cut cold-start latency. Full detail in
 [code/backend/aws/README.md](../../code/backend/aws/README.md).
 
+> **Later change (1.7.0):** AWS GSI1 and GSI2 redefined: rows carry a stable `summary` map instead of 14 loose attributes, GSI2 projects only `summary`, GSI1 adds live fields — see [V1 Step 6](../documentation_v1/Step06_UserProfileBackend.md).
+
 ### 2.3 `GET /api/admin/matches` *(v0.19.10 — paginato e filtrabile da v0.28.1)*
 
 Returns **all** matches on the platform, regardless of creator. Requires `ADMIN` role.
 
 **v0.28.1** — the response shape changed from a bare array to a **paged envelope**. Query parameters for filtering and cursor-based pagination are now accepted. Only this endpoint changes shape; `GET /api/matches` (user-scoped list) still returns a plain array.
+
+> **Later change (1.7.0):** `GET /api/matches` now answers the envelope `{items, nextCursor, limit}` (active matches first, then `tsUpdate` descending), no longer a plain array — see [V1 Step 9](../documentation_v1/Step09_MatchListCancelledLastPlayed.md).
 
 | Header          | Required | Description                              |
 |-----------------|----------|------------------------------------------|
@@ -149,6 +155,8 @@ Admin role enforcement is handled by each backend's existing JWT filter / middle
 **New domain types (Java/Python):** `MatchListFilter`, `MatchSummaryPage` (core models); `MatchPageCriteria` (Java port record); `PagedMatchesResponse` (Java REST DTO).
 
 **AWS GSI2 — final state (v0.37.5):** DynamoDB index **GSI2** ("by type") is provisioned in `template.yaml` with an `INCLUDE` projection. Every MATCH METADATA item carries `GSI2_PK="MATCH"` and `GSI2_SK="{tsInsert:020d}#{uuid}"`, enabling a single newest-first **Query** instead of a Scan. The table is redeployed from scratch as of v0.37.5, so there is no legacy-item backfill concern.
+
+> **Later change (1.7.0):** GSI2 now projects only the `summary` map; the match list and admin list read `summary` (admin list no longer shows the live clock) — see [V1 Step 6](../documentation_v1/Step06_UserProfileBackend.md).
 
 Note: for SQL-based backends (Java, Python) the response may leave `userCreatorUuid`, `storyUuid` and `difficultyUuid` null in the `items` array (same behaviour as `GET /api/matches`). The AWS backend populates all three fields from DynamoDB.
 
@@ -336,6 +344,8 @@ retried request or an F5 during the start countdown all produced a duplicate.
 | Python | `MatchPersistencePort.has_active_match_for_story(...)` → a SQLAlchemy `query(id).filter(...).first()` in `MatchPersistenceAdapter`: existence only, it does not materialise the list. |
 | AWS | `_has_active_match_for_story(user, story_uuid)` queries **GSI1** on `USER_MATCHES#{userUuid}` — the same paginated access path as `GET /api/matches` — and filters `storyUuid` + `status` in memory. `storyUuid` is not part of `GSI1_SK`, so it cannot narrow the key condition, but the read stays inside the caller's own partition: **never a Scan**. |
 
+> **Later change (1.7.0):** AWS active-match guard now reads the `summary` map of the GSI1 rows, not the loose match attributes — see [V1 Step 6](../documentation_v1/Step06_UserProfileBackend.md).
+
 **react-game side (v0.32.1).** The home mirrors the rule instead of discovering
 it through a 409:
 
@@ -382,6 +392,8 @@ The test suite covers every branch described above. Key files:
 | `MatchControllerTest`                             | All 8 `MatchCreationException.Code` branches mapped to HTTP statuses; auth-missing 401; empty body & missing fields 400; happy path 201; list 200/401; info 200/401/404. |
 | `MatchDtosTest`                                   | `fromModel(null)` paths and getter/setter coverage of every DTO including the nested classes.     |
 | `UserAccessAdapterTest`                           | Blank / unknown / present uuid mapping to `UserView`.                                              |
+
+> **Later change (1.7.0):** `GamingMatchEntity.@PreUpdate` no longer writes `ts_update`: one stamp per request (`RequestStampFilter`, `MatchStampService`) — see [V1 Step 6](../documentation_v1/Step06_UserProfileBackend.md).
 
 Run from the Java project root:
 

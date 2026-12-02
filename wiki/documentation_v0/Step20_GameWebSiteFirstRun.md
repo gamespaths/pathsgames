@@ -143,6 +143,8 @@ Currently disclosed items in the `necessary` category (react-game):
 | `pathsgames.turnstilePass` | Antibot pass cache | 30 minutes |
 | `pathsgames.lang` | Remembers chosen interface language (localStorage) | Persistent (until cleared) |
 
+> **Later change (1.7.0):** the refresh token now lasts 250 days sliding (guests 180 days), no longer 7 days — see [V1 Step 12](../documentation_v1/Step12_PaginationAndMultiDeviceContinuity.md).
+
 
 ## 0.20.4 — Turnstile antibot expanded to three surfaces
 
@@ -170,6 +172,8 @@ Until now Cloudflare Turnstile ran in a single place — inside `ConfigView`, wh
 
 A bot is any Turnstile **`onError` OR `onExpire`** → the funny message. `onSuccess` ⇒ human (HomePage loads the catalog; ConfigView starts the game; GuestUserModal reveals the matches list). When `VITE_CF_TURNSTILE_KEY` is empty the widget is skipped entirely and all three surfaces behave as before (dev bypass).
 
+> **Later change (1.13.0):** `GuestUserModal` and the `openGuestModal`/`guestModalOpen` context calls removed; the user book is now the `/player` page (`PlayerBook`, `usePlayerPage`) — see [V1 Step 13](../documentation_v1/Step13_BookLayoutWithoutModals.md).
+
 ### Configurable widget appearance (3 env vars)
 
 Each surface reads its own var; value is `always` (visible widget, **default**) or `interaction-only` (invisible until Cloudflare needs a challenge). Anything else falls back to `always`. The managed/invisible nature of the key itself is also set in the Cloudflare dashboard.
@@ -186,6 +190,8 @@ VITE_TURNSTILE_PASS_TTL_MINUTES=3000        # how long a HomePage pass is rememb
 The embedded Turnstile widget does **not** set a reusable first-party cookie. `cf_clearance` only exists when **Pre-Clearance** is enabled on the widget in the Cloudflare dashboard *and* the domain is proxied (orange-cloud) through Cloudflare; otherwise the widget loads from `challenges.cloudflare.com`, sets cookies only on that third-party domain, and each render yields a fresh **single-use token** (~300 s, consumed on server verify). So there is nothing on our domain to reuse and the check would re-run on every visit (invisible but still executing under `interaction-only`).
 
 To stop re-verifying every load, after a successful pass on either pure gate (**HomePage** or **GuestUserModal**) we set our **own** first-party cookie `pathsgames.turnstilePass` (`max-age` = `VITE_TURNSTILE_PASS_TTL_MINUTES` × 60, default 3000 min, `SameSite=Lax`). While that cookie is live, both surfaces start in the `'human'` state and never mount the widget. **This is UX only, not a security control** — a client could forge the cookie; the authoritative protection remains the server-side `turnstileToken` validation on match creation, which always uses a fresh token from `ConfigView` (never cached).
+
+> **Later change (1.13.0):** `GuestUserModal` and the `openGuestModal`/`guestModalOpen` context calls removed; the user book is now the `/player` page (`PlayerBook`, `usePlayerPage`) — see [V1 Step 13](../documentation_v1/Step13_BookLayoutWithoutModals.md).
 
 ### Does Turnstile use cookies? Where the cookie list is and how to change it
 
@@ -432,6 +438,8 @@ html, body {
 | `20px` | Pill buttons: `.nav-user-btn`, `.stat-badge` |
 | `0` | Game card image (`.gc-img`), book page image (`.book-page-img` inside wrapper) |
 
+> **Later change (1.13.0):** `.book-overlay` and the book close button (`.book-close-btn`) removed; books are in-page under the navbar, the close is the home tab — see [V1 Step 13](../documentation_v1/Step13_BookLayoutWithoutModals.md).
+
 ---
 
 ## 6. Buttons
@@ -492,6 +500,8 @@ border: 2px solid var(--color-gold-dark);
 color: var(--color-gold-light);
 /* hover: background ember (#d44a0a), color white */
 ```
+
+> **Later change (1.13.0):** `.book-overlay` and the book close button (`.book-close-btn`) removed; books are in-page under the navbar, the close is the home tab — see [V1 Step 13](../documentation_v1/Step13_BookLayoutWithoutModals.md).
 
 ### Icon/Info Button — Circular small
 

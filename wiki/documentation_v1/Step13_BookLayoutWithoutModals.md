@@ -53,6 +53,8 @@ Frontend routes after this step (`src/app/routes.jsx`):
 | `/play/:storyId` | `GamePage` | start-match `created` (replace), Home Resume, player page Resume | was an error page: resumes the player's only running match of that story, else redirect (replace) to `/story/:storyId` (6.3.4) |
 | `*` **new** | redirect (replace) to `/`, query string kept | mistyped URL | today an empty page |
 
+> **Later change (1.16.0):** `StartBookModal`/`StartBook` removed; story set-up, loadout and start are now one `/start-match/:storyId` page (`StartMatchFlow`), `/story/:storyId` only redirects — see [V1 Step 16](./Step16_MobileBookAndPreferences.md).
+
 The router state survives a browser refresh (`history.state`), so only typed or shared URLs lose it. The site's CloudFront already serves `index.html` for 403/404 (`code/website/terraform-aws/cloudfront.tf`, "SPA fallback"), so the new paths need no infra change.
 
 ## 3. DTOs and Domain Models
@@ -157,6 +159,8 @@ No change.
   - fatal error (no match, failed load): left the story card when loaded, else the fixed error picture; right `ErrorCard`. Closing it goes home, as today;
   - board: `GameBook`, which takes a new `error` prop (6.3.6).
 - **End game**: `EndGameBook` drops `overlayClass` and `onClose` from its Books. Its "Close" actions are unchanged. GameBook stops registering the close-card handler once `gameEnded` is true.
+
+> **Later change (1.16.0):** `StartBookModal`/`StartBook` removed; story set-up, loadout and start are now one `/start-match/:storyId` page (`StartMatchFlow`), `/story/:storyId` only redirects — see [V1 Step 16](./Step16_MobileBookAndPreferences.md).
 
 #### 6.3.5 Policy chapter
 - `components/modals/PolicyBook.jsx` moves to `components/book/PolicyChapter.jsx`. It exports `usePolicyChapter()` and returns `{ kind, left, right, mobile }` or `null`. `RoadmapCards`, `RoadmapIntro` and `REPO_URL` are still exported from it. The credits stories load as today.

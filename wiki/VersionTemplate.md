@@ -65,6 +65,7 @@ kept or shut down by the owner's choice. Details in [Environments](./Environment
 4. `paths-games-test-feature` agent writes the owner's test list `documentation_vN/test/StepXX_Name.md`;
    the owner runs the manual tests.
 5. `/doc-update` (agent `paths-games-doc`) aligns the documentation.
+   Optional, only on the owner's request: `paths-games-doc-trace` adds "Later change" notes to older docs.
 6. The owner reviews, bumps the version and commits. Agents never commit and never bump versions.
 
 ## 7. Documentation rules

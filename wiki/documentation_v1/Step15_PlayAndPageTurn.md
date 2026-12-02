@@ -460,6 +460,8 @@ OpenAPI or Robot change (Java, Python, AWS, react-admin untouched).
   6. Resolved by the owner (November 26, 2026), new: a navigation during an animation (play, hold, turn, book
      change) waits until the book is free (concept `pendingRoute`); the navbar stays clickable.
 
+> **Later change (1.16.0):** `StartBookModal`/`StartBook` removed; story set-up, loadout and start are now one `/start-match/:storyId` page (`StartMatchFlow`), `/story/:storyId` only redirects — see [V1 Step 16](./Step16_MobileBookAndPreferences.md).
+
 **Bookmarks per screen size** — Developed (November 26, 2026, 1.15.0) (owner decisions, November 26, 2026; concept
 `website_concepts_v0/v1.14.0/README.md`, `demo.css` blocks marked `v1.15.0`, `demo.js` `renderBookmarks`,
 `isSideTabs`, `scrollToSide`, `showTip`). Today the tabs stand on the book's top edge on desktop and tablet

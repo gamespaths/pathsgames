@@ -1214,6 +1214,8 @@ No clash: `/import` has one segment after `matches`, every existing `POST` has t
 }
 ```
 
+> **Later change (1.7.0):** match export schema: optional `playMs` added and status list gets `CANCELLED` and `BANNED` (same `match-export-v1` file) — see [V1 Step 6](../documentation_v1/Step06_UserProfileBackend.md).
+
 Beyond the schema, the importer checks the **references**: every `characterUuid` names a
 character; every `userUuid`/`creatorUserUuid` names a user; ordinals are unique; one turn per
 character at most; `activeCharacterUuid` names a character. A failure is `REFERENCE_INVALID`.
@@ -1325,6 +1327,8 @@ character at most; `activeCharacterUuid` names a character. A failure is `REFERE
   `Imported at clock N`, `_advance_time(match, uuid, snapshot=False)`, status.
 - The API Gateway HTTP API integration timeout is 30 s: at the size cap the import is a few
   hundred `BatchWriteItem` calls, inside it; a unit test counts the batches at the cap.
+
+> **Later change (1.7.0):** AWS match METADATA gets a stable `summary` map set by every writer (also the import); GSI1/GSI2 redefined, Google `USER#` items get GSI1 keys — see [V1 Step 6](../documentation_v1/Step06_UserProfileBackend.md).
 
 ### H.6 Export semantics
 
