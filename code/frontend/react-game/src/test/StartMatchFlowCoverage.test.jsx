@@ -28,7 +28,8 @@ vi.mock('@/components/book/Book', () => ({
     </div>
   ),
 }))
-vi.mock('@/features/start-book/OptionPicker', () => ({
+vi.mock('@/features/start-book/OptionPicker', async importOriginal => ({
+  ...(await importOriginal()),
   default: ({ type, options, onSelect }) => (
     <div data-testid={`picker-${type}`}>{options.map(o => <button key={o.uuid} onClick={() => onSelect(o)}>pick:{o.name}</button>)}</div>
   ),

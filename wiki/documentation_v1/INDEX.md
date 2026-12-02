@@ -25,11 +25,11 @@ documents and the other versions are listed in the global index
 | `Step13_BookLayoutWithoutModals.md` | Developed 1.13.0, closed: in-flow books, /player and /story routes, policy chapter, navbar X, footer | no modals, routes, policy chapter, navbar, footer, sticky |
 | `Step14_HomeBookAndCardFaces.md` | Closed 1.15.0, tested by the owner: Home book, card back, animation env, deal | home book, card back, d20, VITE_ANIM, deal, columns |
 | `Step15_PlayAndPageTurn.md` | Closed 1.15.0, tested by the owner: play, page turn, (i) fade, four rounds | play, page turn, played pile, deal copy, book change |
-| `Step16_MobileBookAndPreferences.md` | Developed 1.15.0, waiting for owner's test; 1.16.0 built: single start-match page, phone page fade, preferences fixes, top card buttons, page focus; waiting for owner's test | mobile book, sticky deck, vibration, preferences, localStorage, columns |
+| `Step16_MobileBookAndPreferences.md` | Closed 1.16.0, tested by the owner: single start-match page, phone page fade, preferences fixes, top card buttons, page focus | mobile book, sticky deck, vibration, preferences, localStorage, columns |
 | `test/` | Owner's test lists, one per step (`StepXX_Name.md`, same name as the step file), fixes included | test list, manual tests, checklist, fixes, release |
 
 # Version Control
-- **Document Version**: 1.15.0
+- **Document Version**: 1.16.0
 
   | Version | Description | Date |
   |---------|-------------|------|
@@ -45,8 +45,9 @@ documents and the other versions are listed in the global index
   | 1.13.0 | Animation concepts added; roadmap steps reordered | November 24, 2026 |
   | 1.14.0 | Steps 14 to 16 developed, waiting for test | November 25, 2026 |
   | 1.15.0 | New concept prototypes for bookmarks, book change, played cards | November 27, 2026 |
+  | 1.16.0 | Step 16 closed, tested by the owner | December 2, 2026 |
 
-- **Last Updated**: November 27, 2026 (v1.15.0)
+- **Last Updated**: December 2, 2026 (v1.16.0)
 
 # &lt; Paths Games /&gt;
 All source code and informations in this repository are the result of careful and patient development work by developer team, who has made every effort to verify their correctness to the greatest extent possible. If part of the code or any content has been taken from external sources, the original provenance is always cited, in respect of transparency and intellectual property.

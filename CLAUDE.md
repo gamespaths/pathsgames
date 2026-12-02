@@ -22,6 +22,7 @@ Caveman mode (full) is always active: a SessionStart hook loads `.claude/hooks/c
 | Game rules / data model / story format | `wiki/GameRules.md`, `DataModel.md`, `StoryFormat.md` |
 | Search the design docs | Ask the `doc-finder` subagent (Haiku, read-only, returns a summary) |
 | Analyse a step / develop an analysed step / write its test list | `paths-games-new-feature` / `paths-games-dev-feature` / `paths-games-test-feature` subagents |
+| Mark old docs changed by a later step (only when the owner asks) | `paths-games-doc-trace` subagent |
 
 `wiki/` holds small shared docs (current state). Each version has `wiki/documentation_vN/`
 (own `INDEX.md`, `Roadmap.md` with 42 steps, step files). `wiki/documentation_v0/` is ~4.2 MB (~1M
@@ -51,7 +52,7 @@ Never read `wiki/documentation_v0/website_concepts_v0/` (450 MB of images).
 - Docs are updated **on request**, via `/doc-update` (runs the `paths-games-doc` subagent). Do not offer it after every task; suggest it only when a feature is complete or the API, schema, or a component actually changed.
     - Version Control table of any doc: max ONE row per version, at the bottom; description ONE line, max 10 plain non-technical words. Row for the current version already there → no new row, at most extend it with a short phrase.
     - Index files: one line of description per file, Keywords max 10 words. `wiki/INDEX.md` = shared files + one line per version; `wiki/documentation_vN/INDEX.md` = only that version.
-    - Docs of previous (launched) versions are frozen: never edit them, except their `Hotfixes.md`. Shared docs stay small and current. Everything in English.
+    - Docs of previous (launched) versions are frozen: never edit them, except their `Hotfixes.md` and the one-line `> **Later change (X.Y.Z):**` notes added by `paths-games-doc-trace`. Shared docs stay small and current. Everything in English.
 - When you add/change comments (for example // in java) add maximum one row.
     On head of file (example with /** comment */ in java) add maximum two row
 

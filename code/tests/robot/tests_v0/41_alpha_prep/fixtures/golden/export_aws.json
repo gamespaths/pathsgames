@@ -31,12 +31,12 @@
       "sad": 0,
       "sadMax": 5,
       "traits": [],
-      "userUuid": "165d4d70-4c94-45f0-9a84-24a8abe08e49",
-      "uuid": "6cee258b-5237-46a1-ac5a-6f132932cc56",
+      "userUuid": "cca25bcd-2111-4011-a968-b9ee7df206be",
+      "uuid": "0cd3dec4-b921-4e46-b1fb-b7886203bc4b",
       "weightMax": 10
     }
   ],
-  "checksum": "451f15bfa87baa5dd9529903a16cfca65a46e7ab42017a816a82a581f83169d8",
+  "checksum": "6663ba5b745e9bd6db2b8d22abe259313b08c1c39809dbf9f17016287b8dea05",
   "engine": {
     "eventMarkers": [
       {
@@ -89,7 +89,7 @@
       },
       "message": "CREATED",
       "seq": 1,
-      "timestamp": "2026-11-27T14:21:01.964Z",
+      "timestamp": "2026-12-02T14:57:38.901Z",
       "type": "MATCH_LIFECYCLE"
     },
     {
@@ -108,7 +108,7 @@
       },
       "message": "STARTED",
       "seq": 2,
-      "timestamp": "2026-11-27T14:21:02.026Z",
+      "timestamp": "2026-12-02T14:57:39.143Z",
       "type": "MATCH_LIFECYCLE"
     },
     {
@@ -126,12 +126,12 @@
         "magic": 0
       },
       "seq": 3,
-      "timestamp": "2026-11-27T14:21:02.028Z",
+      "timestamp": "2026-12-02T14:57:39.147Z",
       "type": "WEATHER",
       "weatherId": 1
     },
     {
-      "characterUuid": "6cee258b-5237-46a1-ac5a-6f132932cc56",
+      "characterUuid": "0cd3dec4-b921-4e46-b1fb-b7886203bc4b",
       "clock": 0,
       "cost": {
         "coin": 0,
@@ -150,11 +150,11 @@
       "itemAction": "ADD",
       "itemId": 1,
       "seq": 4,
-      "timestamp": "2026-11-27T14:21:02.070Z",
+      "timestamp": "2026-12-02T14:57:39.260Z",
       "type": "ITEM_ADD"
     },
     {
-      "characterUuid": "6cee258b-5237-46a1-ac5a-6f132932cc56",
+      "characterUuid": "0cd3dec4-b921-4e46-b1fb-b7886203bc4b",
       "clock": 0,
       "cost": {
         "coin": 0,
@@ -171,11 +171,11 @@
       },
       "message": "EVENT_EXECUTED 20",
       "seq": 5,
-      "timestamp": "2026-11-27T14:21:02.070Z",
+      "timestamp": "2026-12-02T14:57:39.260Z",
       "type": "EVENT"
     },
     {
-      "characterUuid": "6cee258b-5237-46a1-ac5a-6f132932cc56",
+      "characterUuid": "0cd3dec4-b921-4e46-b1fb-b7886203bc4b",
       "clock": 0,
       "cost": {
         "coin": 0,
@@ -192,7 +192,7 @@
       },
       "message": "REGISTRY_CHANGE quest null -> done",
       "seq": 6,
-      "timestamp": "2026-11-27T14:21:02.116Z",
+      "timestamp": "2026-12-02T14:57:39.362Z",
       "type": "REGISTRY_CHANGE"
     },
     {
@@ -209,9 +209,9 @@
         "food": 0,
         "magic": 0
       },
-      "message": "MISSION_CHANGE f8d6e1bb-c167-40c7-97bd-f8fea414feab none -> COMPLETED",
+      "message": "MISSION_CHANGE 631b4ebe-b93a-465a-91ec-3f351c990ad5 none -> COMPLETED",
       "seq": 7,
-      "timestamp": "2026-11-27T14:21:02.116Z",
+      "timestamp": "2026-12-02T14:57:39.362Z",
       "type": "MISSION_CHANGE"
     },
     {
@@ -231,7 +231,7 @@
       },
       "message": "EVENT_EXECUTED 15",
       "seq": 8,
-      "timestamp": "2026-11-27T14:21:02.116Z",
+      "timestamp": "2026-12-02T14:57:39.362Z",
       "type": "EVENT"
     },
     {
@@ -251,11 +251,11 @@
       },
       "message": "automatic event 15 (mission completed) at location 0",
       "seq": 9,
-      "timestamp": "2026-11-27T14:21:02.116Z",
+      "timestamp": "2026-12-02T14:57:39.362Z",
       "type": "AUTOMATIC_EVENT"
     },
     {
-      "characterUuid": "6cee258b-5237-46a1-ac5a-6f132932cc56",
+      "characterUuid": "0cd3dec4-b921-4e46-b1fb-b7886203bc4b",
       "clock": 0,
       "cost": {
         "coin": 0,
@@ -272,11 +272,11 @@
       },
       "message": "EVENT_EXECUTED 14",
       "seq": 10,
-      "timestamp": "2026-11-27T14:21:02.116Z",
+      "timestamp": "2026-12-02T14:57:39.362Z",
       "type": "EVENT"
     },
     {
-      "characterUuid": "6cee258b-5237-46a1-ac5a-6f132932cc56",
+      "characterUuid": "0cd3dec4-b921-4e46-b1fb-b7886203bc4b",
       "clock": 0,
       "cost": {
         "coin": 0,
@@ -293,11 +293,11 @@
       },
       "message": "EVENT_EXECUTED 13",
       "seq": 11,
-      "timestamp": "2026-11-27T14:21:02.168Z",
+      "timestamp": "2026-12-02T14:57:39.420Z",
       "type": "EVENT"
     },
     {
-      "characterUuid": "6cee258b-5237-46a1-ac5a-6f132932cc56",
+      "characterUuid": "0cd3dec4-b921-4e46-b1fb-b7886203bc4b",
       "cost": {
         "coin": 0,
         "energy": 0,
@@ -313,11 +313,11 @@
       "locationFromId": 1,
       "locationToId": 2,
       "seq": 12,
-      "timestamp": "2026-11-27T14:21:02.207Z",
+      "timestamp": "2026-12-02T14:57:39.504Z",
       "type": "MOVEMENT"
     },
     {
-      "characterUuid": "6cee258b-5237-46a1-ac5a-6f132932cc56",
+      "characterUuid": "0cd3dec4-b921-4e46-b1fb-b7886203bc4b",
       "clock": 0,
       "cost": {
         "coin": 0,
@@ -334,11 +334,11 @@
       },
       "message": "EVENT_EXECUTED 18",
       "seq": 13,
-      "timestamp": "2026-11-27T14:21:02.246Z",
+      "timestamp": "2026-12-02T14:57:39.608Z",
       "type": "EVENT"
     },
     {
-      "characterUuid": "6cee258b-5237-46a1-ac5a-6f132932cc56",
+      "characterUuid": "0cd3dec4-b921-4e46-b1fb-b7886203bc4b",
       "clock": 0,
       "cost": {
         "coin": 0,
@@ -353,15 +353,15 @@
         "magic": 0
       },
       "seq": 14,
-      "timestamp": "2026-11-27T14:21:02.282Z",
+      "timestamp": "2026-12-02T14:57:39.684Z",
       "type": "SLEEP"
     }
   ],
   "match": {
-    "activeCharacterUuid": "6cee258b-5237-46a1-ac5a-6f132932cc56",
+    "activeCharacterUuid": "0cd3dec4-b921-4e46-b1fb-b7886203bc4b",
     "clock": 0,
-    "createdAt": "2026-11-27T14:21:01.964Z",
-    "creatorUserUuid": "165d4d70-4c94-45f0-9a84-24a8abe08e49",
+    "createdAt": "2026-12-02T14:57:38.901Z",
+    "creatorUserUuid": "cca25bcd-2111-4011-a968-b9ee7df206be",
     "currentWeatherId": 1,
     "difficultyId": 1,
     "expCost": 1,
@@ -370,21 +370,21 @@
     },
     "name": "robottest_alpha_prep",
     "partyLocationId": 1,
-    "playMs": 319,
+    "playMs": 816,
     "rngSeed": 42,
     "singlePlayer": true,
     "status": "RUNNING",
-    "timestampStart": "2026-11-27T14:21:02.026Z",
-    "uuid": "a613c40f-9985-4d27-b604-c9f10e9978e5"
+    "timestampStart": "2026-12-02T14:57:39.143Z",
+    "uuid": "3166252e-785b-4636-9a4b-4678381edb56"
   },
   "source": {
-    "appVersion": "1.15.0",
+    "appVersion": "1.16.0",
     "backend": "aws",
     "dialect": "dynamodb",
-    "exportedAt": "2026-11-27T14:21:02.364Z",
+    "exportedAt": "2026-12-02T14:57:39.856Z",
     "server": "dev",
     "snapshotClock": 0,
-    "snapshotUuid": "0ab7e828-f195-4c5f-9621-672c3e136a31"
+    "snapshotUuid": "0eba213a-53cf-40d7-8952-88cda75f724a"
   },
   "state": {
     "choiceHistory": [],
@@ -404,7 +404,7 @@
     ],
     "registry": [
       {
-        "characterUuid": "6cee258b-5237-46a1-ac5a-6f132932cc56",
+        "characterUuid": "0cd3dec4-b921-4e46-b1fb-b7886203bc4b",
         "clock": 0,
         "eventId": 14,
         "key": "quest",
@@ -413,7 +413,7 @@
       },
       {
         "clock": 0,
-        "key": "mission:f8d6e1bb-c167-40c7-97bd-f8fea414feab",
+        "key": "mission:631b4ebe-b93a-465a-91ec-3f351c990ad5",
         "missionId": 1,
         "multiValue": false,
         "stringValue": "COMPLETED"
@@ -422,7 +422,7 @@
     "storyProgress": [],
     "turns": [
       {
-        "characterUuid": "6cee258b-5237-46a1-ac5a-6f132932cc56",
+        "characterUuid": "0cd3dec4-b921-4e46-b1fb-b7886203bc4b",
         "clock": 0,
         "passCounter": 0,
         "priority": 12101,
@@ -437,7 +437,7 @@
         "description": "Alpha Prep",
         "title": "Alpha Prep",
         "urlImage": "https://example.invalid/card-1.jpg",
-        "uuid": "2ec68fa6-7927-48df-a9fc-4b8e2037be8f"
+        "uuid": "63dc9b41-5bcd-434b-ba1d-562aef96dd27"
       },
       "cards": [
         {
@@ -446,7 +446,7 @@
           "idTextDescription": 1,
           "idTextTitle": 1,
           "urlImage": "https://example.invalid/card-1.jpg",
-          "uuid": "2ec68fa6-7927-48df-a9fc-4b8e2037be8f"
+          "uuid": "63dc9b41-5bcd-434b-ba1d-562aef96dd27"
         },
         {
           "id": 3,
@@ -454,7 +454,7 @@
           "idTextDescription": 3,
           "idTextTitle": 3,
           "urlImage": "https://example.invalid/card-3.jpg",
-          "uuid": "57d89362-dfb8-44df-84ba-9cd50d561a43"
+          "uuid": "954ce277-994a-487a-bcc4-e889e80a0ddc"
         },
         {
           "id": 50,
@@ -462,7 +462,7 @@
           "idTextDescription": 50,
           "idTextTitle": 50,
           "urlImage": "https://example.invalid/card-50.jpg",
-          "uuid": "64847e01-3fed-4fe8-8461-7adea0efd4b4"
+          "uuid": "02e77699-6280-4b99-b584-e4b16fefced0"
         },
         {
           "id": 51,
@@ -470,7 +470,7 @@
           "idTextDescription": 51,
           "idTextTitle": 51,
           "urlImage": "https://example.invalid/card-51.jpg",
-          "uuid": "be11c58b-6691-4342-bc6c-0031fdd1f89d"
+          "uuid": "3ccf4f4a-cad5-4be4-a6a6-e470ee667d60"
         },
         {
           "id": 60,
@@ -478,7 +478,7 @@
           "idTextDescription": 60,
           "idTextTitle": 60,
           "urlImage": "https://example.invalid/card-60.jpg",
-          "uuid": "7f22dc42-3371-4a39-b19e-7a6b0d0f27f2"
+          "uuid": "29764132-3a7f-4944-8316-e75c057f4136"
         },
         {
           "id": 61,
@@ -486,7 +486,7 @@
           "idTextDescription": 61,
           "idTextTitle": 61,
           "urlImage": "https://example.invalid/card-61.jpg",
-          "uuid": "6223933e-55c2-497d-997e-d7cff46eb730"
+          "uuid": "020aac66-f9b2-4006-b647-57b554200f09"
         },
         {
           "id": 62,
@@ -494,7 +494,7 @@
           "idTextDescription": 62,
           "idTextTitle": 62,
           "urlImage": "https://example.invalid/card-62.jpg",
-          "uuid": "3ebaa3bd-91a9-43ce-9270-1e5ea642243a"
+          "uuid": "a2f68d50-f53e-4ef0-b3d5-6e78977994b8"
         },
         {
           "id": 10,
@@ -502,7 +502,7 @@
           "idTextDescription": 10,
           "idTextTitle": 10,
           "urlImage": "https://example.invalid/card-10.jpg",
-          "uuid": "4651aceb-4dd1-4209-985d-634c618dbe73"
+          "uuid": "46fb3b35-af44-45be-ad63-d794e14c76b0"
         },
         {
           "id": 11,
@@ -510,7 +510,7 @@
           "idTextDescription": 11,
           "idTextTitle": 11,
           "urlImage": "https://example.invalid/card-11.jpg",
-          "uuid": "0834fdfd-71df-44b4-b18f-03389b3f0fbf"
+          "uuid": "bbd43441-45f7-4fc7-8b0a-852952d46968"
         },
         {
           "id": 12,
@@ -518,7 +518,7 @@
           "idTextDescription": 12,
           "idTextTitle": 12,
           "urlImage": "https://example.invalid/card-12.jpg",
-          "uuid": "f96d6bca-e15b-42d6-bd5e-924dbbf22fa0"
+          "uuid": "1e9616e8-f8d7-4cb4-b699-577c8e876314"
         },
         {
           "id": 13,
@@ -526,7 +526,7 @@
           "idTextDescription": 13,
           "idTextTitle": 13,
           "urlImage": "https://example.invalid/card-13.jpg",
-          "uuid": "94959a04-30e3-4a38-b865-c710be0e02c1"
+          "uuid": "3b8c22b3-bc61-4060-8c2f-154b419efa7c"
         },
         {
           "id": 14,
@@ -534,7 +534,7 @@
           "idTextDescription": 14,
           "idTextTitle": 14,
           "urlImage": "https://example.invalid/card-14.jpg",
-          "uuid": "7ec3d1d6-7788-4c0f-ae97-4a66ddbafd71"
+          "uuid": "2f382f78-2bf0-4350-bdfa-1c84eb089ced"
         },
         {
           "id": 15,
@@ -542,7 +542,7 @@
           "idTextDescription": 15,
           "idTextTitle": 15,
           "urlImage": "https://example.invalid/card-15.jpg",
-          "uuid": "a4d1356d-c334-4c3e-a70f-a711640bdb97"
+          "uuid": "6d025512-3ec1-44bb-9ef0-df77b45bdc76"
         },
         {
           "id": 16,
@@ -550,7 +550,7 @@
           "idTextDescription": 16,
           "idTextTitle": 16,
           "urlImage": "https://example.invalid/card-16.jpg",
-          "uuid": "33ed7ada-c0ee-4f46-926d-64cd02e73034"
+          "uuid": "a5daac79-c3cf-44e6-8b49-9e27d39783e5"
         },
         {
           "id": 17,
@@ -558,7 +558,7 @@
           "idTextDescription": 17,
           "idTextTitle": 17,
           "urlImage": "https://example.invalid/card-17.jpg",
-          "uuid": "e2fab49b-ef51-4025-bf2e-24a9e98a2533"
+          "uuid": "949e6218-d4d3-4ec9-beb4-376259ed6757"
         },
         {
           "id": 40,
@@ -566,7 +566,7 @@
           "idTextDescription": 40,
           "idTextTitle": 40,
           "urlImage": "https://example.invalid/card-40.jpg",
-          "uuid": "f4560305-8d1c-490d-903e-6b8e4148b172"
+          "uuid": "6f7713e8-c2a3-463e-904d-6d9b728a24de"
         },
         {
           "id": 70,
@@ -574,7 +574,7 @@
           "idTextDescription": 70,
           "idTextTitle": 70,
           "urlImage": "https://example.invalid/card-70.jpg",
-          "uuid": "cf98ef9e-3836-4a16-80cf-4036ec648081"
+          "uuid": "34ba7c8c-77d1-48f0-9fb6-c39353f0130f"
         },
         {
           "id": 92,
@@ -582,7 +582,7 @@
           "idTextDescription": 92,
           "idTextTitle": 92,
           "urlImage": "https://example.invalid/card-92.jpg",
-          "uuid": "74f1a9c6-f903-4e6b-8126-7608f37a2343"
+          "uuid": "bdcc6fce-89a7-4818-bfcc-4ed569539fc7"
         },
         {
           "id": 18,
@@ -590,7 +590,7 @@
           "idTextDescription": 18,
           "idTextTitle": 18,
           "urlImage": "https://example.invalid/card-18.jpg",
-          "uuid": "41db58e9-ea39-4331-9bfc-70e19a534d4f"
+          "uuid": "fbaf262a-a611-4177-b717-8eac818a6249"
         },
         {
           "id": 93,
@@ -598,7 +598,7 @@
           "idTextDescription": 93,
           "idTextTitle": 93,
           "urlImage": "https://example.invalid/card-93.jpg",
-          "uuid": "cdace3f1-a93c-46ab-9d4c-e1f230e4f938"
+          "uuid": "3ff6c88b-ab79-43a5-8660-c44b22cd80f9"
         },
         {
           "id": 94,
@@ -606,7 +606,7 @@
           "idTextDescription": 94,
           "idTextTitle": 94,
           "urlImage": "https://example.invalid/card-94.jpg",
-          "uuid": "2e3374a2-734c-4d86-8ce5-2f5ff5c3f93e"
+          "uuid": "362914e3-23aa-4e01-a3a7-9d5872188043"
         },
         {
           "id": 95,
@@ -614,7 +614,7 @@
           "idTextDescription": 95,
           "idTextTitle": 95,
           "urlImage": "https://example.invalid/card-95.jpg",
-          "uuid": "adcb5eb0-562a-47f8-8e49-68af04d9478b"
+          "uuid": "efbe3440-3ed9-49e4-a047-9ae1087ac554"
         }
       ],
       "category": "robottest",
@@ -638,7 +638,7 @@
               "name": "Wanderer"
             }
           },
-          "uuid": "297e2531-df6a-4f4e-9b5d-8e7862ca55ab"
+          "uuid": "d6b7f1b2-96a5-4f7f-8708-f20f1b3a7bae"
         }
       ],
       "choiceConditions": [],
@@ -649,7 +649,7 @@
           "idChoices": 1,
           "idTextName": 19,
           "statistics": "food",
-          "uuid": "5ad4a3b5-ffab-469f-b0af-8f714110193a",
+          "uuid": "38c05544-0ef0-4de4-b11c-0351d559032e",
           "value": 1
         }
       ],
@@ -662,7 +662,7 @@
           "idTextNarrative": 19,
           "logicOperator": "AND",
           "priority": 1,
-          "uuid": "ebca65c1-465d-4512-8014-d7f14a11869b"
+          "uuid": "5db51c27-5b3b-47f4-8d4f-ad9d3fecbcf1"
         }
       ],
       "classBonuses": [],
@@ -682,7 +682,7 @@
               "name": "Traveller"
             }
           },
-          "uuid": "b35b9d62-d393-43b7-8bd9-7f234cd746eb",
+          "uuid": "c7498e3b-25cc-4ace-976b-548e2e316344",
           "weightMax": 10
         }
       ],
@@ -692,7 +692,7 @@
           "idText": 1,
           "link": "https://example.invalid",
           "url": "https://example.invalid",
-          "uuid": "3b00ebca-b052-4659-9ae0-b50a86441cd4"
+          "uuid": "dc32a106-be01-438d-9f85-e01c0872111f"
         }
       ],
       "description": "A test-bed for Step 41: the new timeline rows and the match snapshots.",
@@ -721,7 +721,7 @@
               "title": "Normal"
             }
           },
-          "uuid": "2b926f86-e16a-4237-bab4-d312292327dd",
+          "uuid": "92ee1012-6948-4214-bdb5-0b7472a44c9f",
           "weight": 0
         }
       ],
@@ -734,7 +734,7 @@
           "idTextName": 10,
           "target": "ONLY_ONE",
           "traitsToAdd": "1",
-          "uuid": "61cbf008-68ef-443e-afe8-de4b751333f9"
+          "uuid": "5c1e6d92-0999-44e2-84ce-1a8be8e48e5b"
         },
         {
           "id": 2,
@@ -743,7 +743,7 @@
           "idTextName": 11,
           "target": "ONLY_ONE",
           "traitsToRemove": "1",
-          "uuid": "428dcede-42e5-4770-b978-9bb09e35d411"
+          "uuid": "3ef3b221-95dd-4a22-9e0d-4709296d62f5"
         },
         {
           "id": 3,
@@ -752,7 +752,7 @@
           "idTextName": 12,
           "statistics": "life",
           "target": "ONLY_ONE",
-          "uuid": "f0191c37-3ed8-4a89-80f9-d501e4c78411",
+          "uuid": "2153b0b1-e562-4ff3-9e2b-efc73e26fb5d",
           "value": -99
         },
         {
@@ -762,7 +762,7 @@
           "idTextName": 13,
           "statistics": "exp",
           "target": "ONLY_ONE",
-          "uuid": "59a2676b-351c-4f16-85e5-c9fbb60347e8",
+          "uuid": "87f00309-266b-4998-b95f-b4a526dfdacd",
           "value": 1
         },
         {
@@ -773,7 +773,7 @@
           "keyToAdd": "quest",
           "keyValueToAdd": "done",
           "target": "ALL",
-          "uuid": "dd142907-e3e9-4899-80d7-d5c1cc070102"
+          "uuid": "e9cc3cdb-6b9a-4bdb-a576-ae4f1b8ab400"
         },
         {
           "id": 6,
@@ -782,7 +782,7 @@
           "idTextName": 15,
           "statistics": "magic",
           "target": "ALL",
-          "uuid": "ec6f6232-c43f-4a96-a1ac-dcc39d770d98",
+          "uuid": "70255ad0-7cfa-49de-939f-1dd92438a69d",
           "value": 1
         },
         {
@@ -792,7 +792,7 @@
           "idTextName": 16,
           "statistics": "coin",
           "target": "ONLY_ONE",
-          "uuid": "0ed6c1db-53e4-48e3-b899-0d6425c55e95",
+          "uuid": "ec190b5e-2e90-4bc6-a243-e6fb5422b8b4",
           "value": 1
         },
         {
@@ -802,7 +802,7 @@
           "idTextName": 17,
           "statistics": "sad",
           "target": "ONLY_ONE",
-          "uuid": "745cfb19-1c87-4692-a2e3-9a2e940cc98f",
+          "uuid": "1fa844f5-5910-4e1c-b461-409c358a8ec2",
           "value": 99
         },
         {
@@ -813,7 +813,7 @@
           "idTextName": 95,
           "itemAction": "ADD",
           "target": "ONLY_ONE",
-          "uuid": "deb7c04f-4186-4cee-8d7d-31c2b1108407"
+          "uuid": "6e3690e6-88da-4677-93aa-8d738ebb154f"
         }
       ],
       "events": [
@@ -822,7 +822,7 @@
             "description": "Find a charm",
             "title": "Find a charm",
             "urlImage": "https://example.invalid/card-10.jpg",
-            "uuid": "4651aceb-4dd1-4209-985d-634c618dbe73"
+            "uuid": "46fb3b35-af44-45be-ad63-d794e14c76b0"
           },
           "costCoin": 0,
           "costEnery": 0,
@@ -831,14 +831,14 @@
           "idTextDescription": 10,
           "idTextName": 10,
           "type": "NORMAL",
-          "uuid": "b8af1f3d-7bd4-4b06-a287-2818a8e64239"
+          "uuid": "5cf7dc91-b485-4c66-bbce-babe9189d492"
         },
         {
           "card": {
             "description": "Lose the charm",
             "title": "Lose the charm",
             "urlImage": "https://example.invalid/card-11.jpg",
-            "uuid": "0834fdfd-71df-44b4-b18f-03389b3f0fbf"
+            "uuid": "bbd43441-45f7-4fc7-8b0a-852952d46968"
           },
           "costCoin": 0,
           "costEnery": 0,
@@ -847,14 +847,14 @@
           "idTextDescription": 11,
           "idTextName": 11,
           "type": "NORMAL",
-          "uuid": "32785cf8-45f8-467e-a968-32581e1695eb"
+          "uuid": "82204511-d029-4d68-a295-f5c04262f7ee"
         },
         {
           "card": {
             "description": "Poisoned well",
             "title": "Poisoned well",
             "urlImage": "https://example.invalid/card-12.jpg",
-            "uuid": "f96d6bca-e15b-42d6-bd5e-924dbbf22fa0"
+            "uuid": "1e9616e8-f8d7-4cb4-b699-577c8e876314"
           },
           "costCoin": 0,
           "costEnery": 0,
@@ -863,14 +863,14 @@
           "idTextDescription": 12,
           "idTextName": 12,
           "type": "NORMAL",
-          "uuid": "6c6a361e-16e0-4fbd-9ec3-c67b48eb2a7b"
+          "uuid": "cf460f4c-3c0f-476f-9146-ba8f5abbabb4"
         },
         {
           "card": {
             "description": "Old gate",
             "title": "Old gate",
             "urlImage": "https://example.invalid/card-13.jpg",
-            "uuid": "94959a04-30e3-4a38-b865-c710be0e02c1"
+            "uuid": "3b8c22b3-bc61-4060-8c2f-154b419efa7c"
           },
           "costCoin": 0,
           "costEnery": 0,
@@ -879,14 +879,14 @@
           "idTextDescription": 13,
           "idTextName": 13,
           "type": "ONCE",
-          "uuid": "a31fdd07-1e22-403a-aa9f-69f88a9f02d5"
+          "uuid": "d5c93791-2c2b-449d-b542-cdc0a845b92f"
         },
         {
           "card": {
             "description": "Take the quest",
             "title": "Take the quest",
             "urlImage": "https://example.invalid/card-14.jpg",
-            "uuid": "7ec3d1d6-7788-4c0f-ae97-4a66ddbafd71"
+            "uuid": "2f382f78-2bf0-4350-bdfa-1c84eb089ced"
           },
           "costCoin": 0,
           "costEnery": 0,
@@ -895,14 +895,14 @@
           "idTextDescription": 14,
           "idTextName": 14,
           "type": "NORMAL",
-          "uuid": "98416d88-89b4-44d4-a918-7c30c1d12d74"
+          "uuid": "dc504b43-e629-40a2-bdc4-b5390b5fbc67"
         },
         {
           "card": {
             "description": "Quest reward",
             "title": "Quest reward",
             "urlImage": "https://example.invalid/card-15.jpg",
-            "uuid": "a4d1356d-c334-4c3e-a70f-a711640bdb97"
+            "uuid": "6d025512-3ec1-44bb-9ef0-df77b45bdc76"
           },
           "costCoin": 0,
           "costEnery": 0,
@@ -911,14 +911,14 @@
           "idTextDescription": 15,
           "idTextName": 15,
           "type": "AUTOMATIC",
-          "uuid": "a9e0904a-8330-4e59-9672-a67a20ece142"
+          "uuid": "0fce7893-871e-4cc4-8b3d-5929cf8d21a0"
         },
         {
           "card": {
             "description": "A long day",
             "title": "A long day",
             "urlImage": "https://example.invalid/card-16.jpg",
-            "uuid": "33ed7ada-c0ee-4f46-926d-64cd02e73034"
+            "uuid": "a5daac79-c3cf-44e6-8b49-9e27d39783e5"
           },
           "costCoin": 0,
           "costEnery": 0,
@@ -928,14 +928,14 @@
           "idTextDescription": 16,
           "idTextName": 16,
           "type": "NORMAL",
-          "uuid": "bda2a94d-58da-4723-ae7b-0a8a7b68e8ca"
+          "uuid": "6b563cf4-1a77-4d50-b148-ad65d53f3bb4"
         },
         {
           "card": {
             "description": "Grief",
             "title": "Grief",
             "urlImage": "https://example.invalid/card-17.jpg",
-            "uuid": "e2fab49b-ef51-4025-bf2e-24a9e98a2533"
+            "uuid": "949e6218-d4d3-4ec9-beb4-376259ed6757"
           },
           "costCoin": 0,
           "costEnery": 0,
@@ -944,14 +944,14 @@
           "idTextDescription": 17,
           "idTextName": 17,
           "type": "NORMAL",
-          "uuid": "a890bfb2-f1c7-4ad1-b1f0-ac20f795fec5"
+          "uuid": "0bc79ea5-d8d3-4cc0-bbab-5dcf0542d685"
         },
         {
           "card": {
             "description": "A fork",
             "title": "A fork",
             "urlImage": "https://example.invalid/card-18.jpg",
-            "uuid": "41db58e9-ea39-4331-9bfc-70e19a534d4f"
+            "uuid": "fbaf262a-a611-4177-b717-8eac818a6249"
           },
           "costCoin": 0,
           "costEnery": 0,
@@ -960,14 +960,14 @@
           "idTextDescription": 18,
           "idTextName": 18,
           "type": "NORMAL",
-          "uuid": "5a9a30aa-bb7b-44c7-a027-773b1b9062b2"
+          "uuid": "8bf08ee7-ae96-4bc9-9ae6-30918f7bec02"
         },
         {
           "card": {
             "description": "Find a lantern",
             "title": "Find a lantern",
             "urlImage": "https://example.invalid/card-95.jpg",
-            "uuid": "adcb5eb0-562a-47f8-8e49-68af04d9478b"
+            "uuid": "efbe3440-3ed9-49e4-a047-9ae1087ac554"
           },
           "costCoin": 0,
           "costEnery": 0,
@@ -976,21 +976,21 @@
           "idTextDescription": 95,
           "idTextName": 95,
           "type": "NORMAL",
-          "uuid": "7dc5d19f-a2c7-434c-9657-51c3fd45c8ce"
+          "uuid": "d6b3be53-4b4e-4764-98d2-2a01f3802858"
         },
         {
           "card": {
             "description": "The end",
             "title": "The end",
             "urlImage": "https://example.invalid/card-40.jpg",
-            "uuid": "f4560305-8d1c-490d-903e-6b8e4148b172"
+            "uuid": "6f7713e8-c2a3-463e-904d-6d9b728a24de"
           },
           "id": 40,
           "idCard": 40,
           "idTextDescription": 40,
           "idTextName": 40,
           "type": "END",
-          "uuid": "cbaf7760-3016-4898-add4-49294304bc04"
+          "uuid": "26ae2e4f-fbf1-4a1a-a5b2-b03483db9289"
         }
       ],
       "globalRandomEvents": [],
@@ -1017,7 +1017,7 @@
           "idTextDescription": 93,
           "idTextName": 93,
           "maxPerCharacter": 1,
-          "uuid": "38264fa2-5ef0-4e28-9fb4-e76a886f9e32",
+          "uuid": "34eb1ce7-333f-46a2-96a9-70703cafa917",
           "weight": 1
         },
         {
@@ -1026,7 +1026,7 @@
           "idTextDescription": 94,
           "idTextName": 94,
           "maxPerCharacter": 1,
-          "uuid": "03b9ac31-a3d8-406e-9011-0bab70f6941f",
+          "uuid": "a64c392b-ed07-47e8-a4bd-7e6b90745294",
           "weight": 1
         }
       ],
@@ -1038,7 +1038,7 @@
           "idTextDescription": 80,
           "name": "quest",
           "priority": 1,
-          "uuid": "c2fd09b9-14a4-4a98-b734-17950fb95c8d",
+          "uuid": "26f3453f-91b7-49e1-abd5-8d25d71d9fe9",
           "visibility": "PUBLIC"
         }
       ],
@@ -1051,7 +1051,7 @@
           "id": 1,
           "idLocationFrom": 1,
           "idLocationTo": 2,
-          "uuid": "6d8c629a-d81b-40f1-b3be-0c5c9e8d3a4b"
+          "uuid": "00e89ede-083c-4e6b-8365-14a595b68a40"
         }
       ],
       "locations": [
@@ -1060,7 +1060,7 @@
             "description": "The Camp",
             "title": "The Camp",
             "urlImage": "https://example.invalid/card-50.jpg",
-            "uuid": "64847e01-3fed-4fe8-8461-7adea0efd4b4"
+            "uuid": "02e77699-6280-4b99-b584-e4b16fefced0"
           },
           "costEnergyEnter": 0,
           "id": 1,
@@ -1069,14 +1069,14 @@
           "idTextName": 50,
           "maxCharacters": 10,
           "secureParam": 1,
-          "uuid": "8287c31f-c7bc-40df-b103-1a5bbd351f13"
+          "uuid": "a9f42823-e5e4-4cf1-be4a-a283a8b03854"
         },
         {
           "card": {
             "description": "The Road",
             "title": "The Road",
             "urlImage": "https://example.invalid/card-51.jpg",
-            "uuid": "be11c58b-6691-4342-bc6c-0031fdd1f89d"
+            "uuid": "3ccf4f4a-cad5-4be4-a6a6-e470ee667d60"
           },
           "costEnergyEnter": 0,
           "id": 2,
@@ -1085,7 +1085,7 @@
           "idTextName": 51,
           "maxCharacters": 10,
           "secureParam": 0,
-          "uuid": "c3b16d2e-29d7-420a-9e66-97cc9d168dc9"
+          "uuid": "a1e01727-1c41-4d90-b63f-d8e78cede126"
         }
       ],
       "missionSteps": [],
@@ -1098,7 +1098,7 @@
           "idEventCompleted": 15,
           "idTextDescription": 70,
           "idTextName": 70,
-          "uuid": "f8d6e1bb-c167-40c7-97bd-f8fea414feab"
+          "uuid": "631b4ebe-b93a-465a-91ec-3f351c990ad5"
         }
       ],
       "peghi": 0,
@@ -1111,7 +1111,7 @@
           "lang": "en",
           "longText": "Alpha Prep",
           "shortText": "Alpha Prep",
-          "uuid": "381ebb6a-42d6-4787-89bf-298be022d2e6"
+          "uuid": "b50b0aa8-37bf-453b-85a7-9396a1080ae4"
         },
         {
           "id": 2,
@@ -1120,7 +1120,7 @@
           "lang": "en",
           "longText": "A test-bed for Step 41: the new timeline rows and the match snapshots.",
           "shortText": "A test-bed for Step 41: the new timeline rows and the match snapshots.",
-          "uuid": "197d1087-f5ed-4421-94f7-176e57a52ffe"
+          "uuid": "134d802c-a030-4b37-9463-e5db24e24e26"
         },
         {
           "id": 3,
@@ -1129,7 +1129,7 @@
           "lang": "en",
           "longText": "Clear",
           "shortText": "Clear",
-          "uuid": "24de291f-6dcb-4214-8386-379577d356c3"
+          "uuid": "1d186531-3e5e-4d27-b27c-290da8e9d68d"
         },
         {
           "id": 50,
@@ -1138,7 +1138,7 @@
           "lang": "en",
           "longText": "The Camp",
           "shortText": "The Camp",
-          "uuid": "9cf6659d-78a1-4aaa-8f5c-1ab69af8c57d"
+          "uuid": "e951f80d-b8fe-4487-8549-3bf5d7b892a2"
         },
         {
           "id": 51,
@@ -1147,7 +1147,7 @@
           "lang": "en",
           "longText": "The Road",
           "shortText": "The Road",
-          "uuid": "542bb550-e080-4de8-a082-d862826c867e"
+          "uuid": "bc590649-b986-42af-9be8-6123a3c6948b"
         },
         {
           "id": 60,
@@ -1156,7 +1156,7 @@
           "lang": "en",
           "longText": "Wanderer",
           "shortText": "Wanderer",
-          "uuid": "bf1628aa-e939-4c62-ba83-75457242518f"
+          "uuid": "2d5372eb-d3ea-4bc1-8437-26e2aad6c6dc"
         },
         {
           "id": 61,
@@ -1165,7 +1165,7 @@
           "lang": "en",
           "longText": "Traveller",
           "shortText": "Traveller",
-          "uuid": "2e1b5ce8-4529-4692-b9e3-91efbb574e7c"
+          "uuid": "97039bae-3803-42e0-9a48-9d89f20c8dbc"
         },
         {
           "id": 62,
@@ -1174,7 +1174,7 @@
           "lang": "en",
           "longText": "Normal",
           "shortText": "Normal",
-          "uuid": "f7aa7dd3-306e-4d93-9b70-7c8605da0f53"
+          "uuid": "0b6be6a3-86b2-41c3-a4fa-a76bf22f313b"
         },
         {
           "id": 10,
@@ -1183,7 +1183,7 @@
           "lang": "en",
           "longText": "Find a charm",
           "shortText": "Find a charm",
-          "uuid": "eaacc2f2-f19c-4f75-9e6e-d7d91f3fe514"
+          "uuid": "e115d89d-f954-453c-bd57-48c26f5b3822"
         },
         {
           "id": 11,
@@ -1192,7 +1192,7 @@
           "lang": "en",
           "longText": "Lose the charm",
           "shortText": "Lose the charm",
-          "uuid": "2df3cc55-350c-46a2-9440-1637d8d9e1d7"
+          "uuid": "6814089d-254e-40fb-be19-fb7142da841d"
         },
         {
           "id": 12,
@@ -1201,7 +1201,7 @@
           "lang": "en",
           "longText": "Poisoned well",
           "shortText": "Poisoned well",
-          "uuid": "121df7f2-e4b6-4fde-bdce-1f502670d133"
+          "uuid": "c36b513d-9cad-4a5b-b0db-75d3dbff2ff2"
         },
         {
           "id": 13,
@@ -1210,7 +1210,7 @@
           "lang": "en",
           "longText": "Old gate",
           "shortText": "Old gate",
-          "uuid": "7d23c062-3fde-4ac9-8f68-4c73da8277ad"
+          "uuid": "31ec73b6-8377-4338-9e23-cc810586322f"
         },
         {
           "id": 14,
@@ -1219,7 +1219,7 @@
           "lang": "en",
           "longText": "Take the quest",
           "shortText": "Take the quest",
-          "uuid": "0c43536d-9433-4a55-8f6d-59e54c3738b6"
+          "uuid": "b660aa18-9a83-46f4-83fc-8774107163c1"
         },
         {
           "id": 15,
@@ -1228,7 +1228,7 @@
           "lang": "en",
           "longText": "Quest reward",
           "shortText": "Quest reward",
-          "uuid": "bbfa0d1e-18e9-4d4c-ae2c-a4d3128f35ef"
+          "uuid": "d4b518c8-f80f-4948-8e72-a172d629cf24"
         },
         {
           "id": 16,
@@ -1237,7 +1237,7 @@
           "lang": "en",
           "longText": "A long day",
           "shortText": "A long day",
-          "uuid": "dc140a7b-e90c-457a-a4f6-2950b71b8cd7"
+          "uuid": "92fde953-9e9e-4299-b859-412187924107"
         },
         {
           "id": 17,
@@ -1246,7 +1246,7 @@
           "lang": "en",
           "longText": "Grief",
           "shortText": "Grief",
-          "uuid": "330f46bb-94f4-42f6-a5dd-1973a130f82b"
+          "uuid": "88583e34-04e7-4e3a-beb9-b1cf0686b226"
         },
         {
           "id": 40,
@@ -1255,7 +1255,7 @@
           "lang": "en",
           "longText": "The end",
           "shortText": "The end",
-          "uuid": "a3c2c50d-b616-433d-a3a5-894e92523174"
+          "uuid": "28e3d7ca-b1ce-4bde-851b-dd85ee22f273"
         },
         {
           "id": 70,
@@ -1264,7 +1264,7 @@
           "lang": "en",
           "longText": "The quest",
           "shortText": "The quest",
-          "uuid": "df04379a-7293-4ce0-801e-62984b5f7eaa"
+          "uuid": "1b9e31eb-15cf-44f2-9c6b-30b8b6dd891d"
         },
         {
           "id": 80,
@@ -1273,7 +1273,7 @@
           "lang": "en",
           "longText": "quest",
           "shortText": "quest",
-          "uuid": "a34ea462-0a67-4cb4-ad28-efcb577936bd"
+          "uuid": "96bd53b5-d13f-4110-a0a3-df42112aacec"
         },
         {
           "id": 92,
@@ -1282,7 +1282,7 @@
           "lang": "en",
           "longText": "Lucky charm",
           "shortText": "Lucky charm",
-          "uuid": "02ed281b-de70-4963-862f-1180ea54cbf6"
+          "uuid": "d28b61d4-ced9-4bcb-b134-c265cf84905b"
         },
         {
           "id": 18,
@@ -1291,7 +1291,7 @@
           "lang": "en",
           "longText": "A fork",
           "shortText": "A fork",
-          "uuid": "cde81201-e50c-4872-9283-51fd9d158868"
+          "uuid": "291eef92-47d6-41aa-9329-093bdcbca877"
         },
         {
           "id": 19,
@@ -1300,7 +1300,7 @@
           "lang": "en",
           "longText": "Take the left path",
           "shortText": "Take the left path",
-          "uuid": "b266fe7c-e3ab-47fa-b8ac-d928f169b828"
+          "uuid": "256aef6b-21c9-48d6-818a-8c6567ab02b6"
         },
         {
           "id": 93,
@@ -1309,7 +1309,7 @@
           "lang": "en",
           "longText": "Lantern",
           "shortText": "Lantern",
-          "uuid": "d6baffcc-a96c-4247-9494-89e7862575b0"
+          "uuid": "7f06a434-fea1-4661-ade7-70bf40a6a368"
         },
         {
           "id": 94,
@@ -1318,7 +1318,7 @@
           "lang": "en",
           "longText": "Rope",
           "shortText": "Rope",
-          "uuid": "738fe84a-d5a3-44e9-a01b-7aae557bc01c"
+          "uuid": "f35432d9-a6a6-41f8-a6cb-6704018a0224"
         },
         {
           "id": 95,
@@ -1327,7 +1327,7 @@
           "lang": "en",
           "longText": "Find a lantern",
           "shortText": "Find a lantern",
-          "uuid": "d86f8c3a-97ec-46b4-95d4-2341fb1a6411"
+          "uuid": "a2a6e6e5-2e2e-47aa-97df-a78e9bc17b73"
         }
       ],
       "title": "Alpha Prep",
@@ -1353,7 +1353,7 @@
               "name": "Lucky charm"
             }
           },
-          "uuid": "f4450030-c18e-44ed-a666-1ba7b4241b75",
+          "uuid": "85461c95-351c-4932-86b4-ef78da03150a",
           "weight": 0
         }
       ],
@@ -1369,7 +1369,7 @@
           "idCard": 3,
           "idText": 3,
           "probability": 100,
-          "uuid": "0896a5be-bc17-42d8-94c9-d9e82fbeb30e"
+          "uuid": "349926de-2e8c-40ba-b249-26bf9a55f0c9"
         }
       ]
     },
@@ -1380,11 +1380,11 @@
   "users": [
     {
       "guest": true,
-      "nickname": "robottest_165d4d70",
+      "nickname": "robottest_cca25bcd",
       "role": "PLAYER",
       "state": 6,
-      "username": "robottest_165d4d70",
-      "uuid": "165d4d70-4c94-45f0-9a84-24a8abe08e49"
+      "username": "robottest_cca25bcd",
+      "uuid": "cca25bcd-2111-4011-a968-b9ee7df206be"
     }
   ]
 }

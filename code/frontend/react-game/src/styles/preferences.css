@@ -90,21 +90,33 @@ html[data-pg-reduced] *::after {
 .pref-row .language-list-wrap .lang-btn { margin: 0; }
 .pref-row .language-list-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
 .lang-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+/* v1.16.0 — section headings ("Language", "Animations"): centred, larger, dark gold. */
 .pref-section {
   margin: 6px 0 0;
   font-family: var(--font-heading);
-  font-size: 1rem;
-  color: var(--color-gold);
+  font-size: 1.3rem;
+  text-align: center;
+  color: var(--color-gold-super-deep);
   border-bottom: 1px solid var(--color-gold-dark);
+}
+.pref-row--centred { justify-content: center; }
+/* v1.16.0 — more room above every heading but the first ("Animations"). */
+.pref-section ~ .pref-section { margin-top: 22px; }
+.pref-divider {
+  width: 100%;
+  margin: 14px 0 4px;
+  border: 0;
+  border-top: 1px solid var(--color-gold-dark);
+  opacity: 1;
 }
 .pref-note {
   margin: 0;
   font-style: italic;
   color: var(--color-parchment);
 }
-.pref-reset { align-self: flex-start; margin: 6px 0 0 !important; }
-/* v1.16.0 — tablets: the name on two lines in a narrower column, smaller pills (the Size row says S / M / L). */
-@media (min-width: 768px) and (max-width: 1120px) {
+.pref-reset { align-self: center; margin: 6px 0 0 !important; }
+/* v1.16.0 — tablets and phones: the name on two lines in a narrower column, smaller pills (the Size row says S / M / L). */
+@media (max-width: 1120px) {
   .pref-row__name { flex-basis: 7rem; overflow-wrap: anywhere; }
   .pref-row .lang-btn,
   .pref-row .language-list-wrap .lang-btn {
@@ -116,9 +128,11 @@ html[data-pg-reduced] *::after {
     text-overflow: ellipsis;
   }
 }
+/* v1.16.0 — phones: the same one-row grid, an even narrower name column. */
 @media (max-width: 767px), (max-width: 991px) and (orientation: landscape) and (max-height: 500px) {
-  .pref-row { flex-wrap: wrap; }
-  .pref-row__name { flex-basis: 100%; }
+  .pref-row__name { flex-basis: 6.5rem; font-size: 1.05rem; }
+  .pref-row .lang-btn,
+  .pref-row .language-list-wrap .lang-btn { font-size: 0.95rem; padding: 0.2rem 0.5rem; }
 }
 
 /* v1.16.0 — the small Preferences card on desktop: icon and value only (the badge's tooltip keeps the name). */

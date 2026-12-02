@@ -179,6 +179,18 @@ describe('PreferencesEditor', () => {
   })
 })
 
+describe('PreferencesEditor — v1.16.0 section headings', () => {
+  it('"Language" and "Animations" are section headings; the language buttons sit under the first', () => {
+    withPrefs(<PreferencesEditor onBack={vi.fn()} />)
+    const headings = [...document.querySelectorAll('h3.pref-section')].map(h => h.textContent)
+    expect(headings).toEqual(['Language', 'Animations'])
+    expect(row('language')).toHaveClass('pref-row--centred')
+    expect(row('language').querySelector('.pref-row__name')).toBeNull()
+    // a line before "Back to defaults"
+    expect(screen.getByTestId('pref-reset').previousElementSibling).toHaveClass('pref-divider')
+  })
+})
+
 describe('PreferencesEditor — v1.16.0 tablet labels', () => {
   const sizeTexts = () => within(row('size')).getAllByRole('radio').map(b => b.textContent)
 
@@ -200,10 +212,15 @@ describe('PreferencesEditor — v1.16.0 tablet labels', () => {
     expect(pill('theme', 'Medieval')).not.toHaveAttribute('aria-label')
   })
 
-  it('a phone turned sideways inside the tablet width keeps the full names', () => {
+  it('a phone, upright or sideways, says S / M / L too (one-row grid as on desktop)', () => {
+    window.matchMedia = vi.fn(q => ({ matches: q === MOBILE_MQ }))
+    const { unmount } = withPrefs(<PreferencesEditor onBack={vi.fn()} />)
+    expect(sizeTexts()).toEqual(['S', 'M', 'L'])
+    expect(pill('size', 'Small')).toHaveAttribute('data-tip', 'Small')
+    unmount()
     window.matchMedia = vi.fn(q => ({ matches: q === TABLET_MQ || q === MOBILE_MQ }))
     withPrefs(<PreferencesEditor onBack={vi.fn()} />)
-    expect(sizeTexts()).toEqual(['Small', 'Normal', 'Large'])
+    expect(sizeTexts()).toEqual(['S', 'M', 'L'])
   })
 
   it('follows the screen live (matchMedia change)', () => {

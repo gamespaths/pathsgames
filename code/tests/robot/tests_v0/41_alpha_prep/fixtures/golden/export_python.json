@@ -33,12 +33,12 @@
       "sad": 0,
       "sadMax": 5,
       "traits": [],
-      "userUuid": "705f0a69-d54d-4a62-8d4a-7b7285edaf01",
-      "uuid": "67bf0ff3-0455-4ceb-b5e8-1d4c7d3cf9f5",
+      "userUuid": "9aca7f9f-50fc-4462-9e29-f7faa25eb8b8",
+      "uuid": "eccd67dd-5ce5-4ff3-9207-0abf4d3af447",
       "weightMax": 10
     }
   ],
-  "checksum": "2faa1d665376323077e8f6099e997e9ec6f39630d654ca0f83b8d849458bf5b7",
+  "checksum": "16534a095eee2aa817f1dc03f3e3a207eda1c9fb214935f250f9cf3fd93b8a1f",
   "engine": {
     "eventMarkers": [
       {
@@ -91,7 +91,7 @@
       },
       "message": "CREATED",
       "seq": 1,
-      "timestamp": "2026-11-27T14:19:58.696Z",
+      "timestamp": "2026-12-02T14:56:30.807Z",
       "type": "MATCH_LIFECYCLE"
     },
     {
@@ -110,18 +110,18 @@
       },
       "message": "STARTED",
       "seq": 2,
-      "timestamp": "2026-11-27T14:19:58.765Z",
+      "timestamp": "2026-12-02T14:56:30.874Z",
       "type": "MATCH_LIFECYCLE"
     },
     {
       "clock": 0,
       "seq": 3,
-      "timestamp": "2026-11-27T14:19:58.774Z",
+      "timestamp": "2026-12-02T14:56:30.883Z",
       "type": "WEATHER",
       "weatherId": 1
     },
     {
-      "characterUuid": "67bf0ff3-0455-4ceb-b5e8-1d4c7d3cf9f5",
+      "characterUuid": "eccd67dd-5ce5-4ff3-9207-0abf4d3af447",
       "cost": {
         "coin": 0,
         "energy": 0,
@@ -139,11 +139,11 @@
       "itemAction": "ADD",
       "itemId": 1,
       "seq": 4,
-      "timestamp": "2026-11-27T14:19:58.804Z",
+      "timestamp": "2026-12-02T14:56:30.916Z",
       "type": "ITEM_ADD"
     },
     {
-      "characterUuid": "67bf0ff3-0455-4ceb-b5e8-1d4c7d3cf9f5",
+      "characterUuid": "eccd67dd-5ce5-4ff3-9207-0abf4d3af447",
       "clock": 0,
       "cost": {
         "coin": 0,
@@ -160,11 +160,11 @@
       },
       "message": "EVENT_EXECUTED 20",
       "seq": 5,
-      "timestamp": "2026-11-27T14:19:58.810Z",
+      "timestamp": "2026-12-02T14:56:30.928Z",
       "type": "EVENT"
     },
     {
-      "characterUuid": "67bf0ff3-0455-4ceb-b5e8-1d4c7d3cf9f5",
+      "characterUuid": "eccd67dd-5ce5-4ff3-9207-0abf4d3af447",
       "clock": 0,
       "cost": {
         "coin": 0,
@@ -181,7 +181,7 @@
       },
       "message": "REGISTRY_CHANGE quest null -> done",
       "seq": 6,
-      "timestamp": "2026-11-27T14:19:58.837Z",
+      "timestamp": "2026-12-02T14:56:30.957Z",
       "type": "REGISTRY_CHANGE"
     },
     {
@@ -198,13 +198,13 @@
         "food": 0,
         "magic": 0
       },
-      "message": "MISSION_CHANGE eee88582-79e3-4b4c-9d3b-c925fffe0f23 none -> COMPLETED",
+      "message": "MISSION_CHANGE f6845d74-177b-470f-84bd-8b48507f3018 none -> COMPLETED",
       "seq": 7,
-      "timestamp": "2026-11-27T14:19:58.848Z",
+      "timestamp": "2026-12-02T14:56:30.967Z",
       "type": "MISSION_CHANGE"
     },
     {
-      "characterUuid": "67bf0ff3-0455-4ceb-b5e8-1d4c7d3cf9f5",
+      "characterUuid": "eccd67dd-5ce5-4ff3-9207-0abf4d3af447",
       "clock": 0,
       "cost": {
         "coin": 0,
@@ -221,7 +221,7 @@
       },
       "message": "EVENT_EXECUTED 14",
       "seq": 8,
-      "timestamp": "2026-11-27T14:19:58.858Z",
+      "timestamp": "2026-12-02T14:56:30.977Z",
       "type": "EVENT"
     },
     {
@@ -241,7 +241,7 @@
       },
       "message": "EVENT_EXECUTED 15",
       "seq": 9,
-      "timestamp": "2026-11-27T14:19:58.867Z",
+      "timestamp": "2026-12-02T14:56:30.988Z",
       "type": "EVENT"
     },
     {
@@ -261,11 +261,11 @@
       },
       "message": "automatic event 15 (mission completed) at location 0",
       "seq": 10,
-      "timestamp": "2026-11-27T14:19:58.878Z",
+      "timestamp": "2026-12-02T14:56:30.999Z",
       "type": "AUTOMATIC_EVENT"
     },
     {
-      "characterUuid": "67bf0ff3-0455-4ceb-b5e8-1d4c7d3cf9f5",
+      "characterUuid": "eccd67dd-5ce5-4ff3-9207-0abf4d3af447",
       "clock": 0,
       "cost": {
         "coin": 0,
@@ -282,11 +282,11 @@
       },
       "message": "EVENT_EXECUTED 13",
       "seq": 11,
-      "timestamp": "2026-11-27T14:19:58.899Z",
+      "timestamp": "2026-12-02T14:56:31.021Z",
       "type": "EVENT"
     },
     {
-      "characterUuid": "67bf0ff3-0455-4ceb-b5e8-1d4c7d3cf9f5",
+      "characterUuid": "eccd67dd-5ce5-4ff3-9207-0abf4d3af447",
       "cost": {
         "coin": 0,
         "energy": 0,
@@ -296,11 +296,11 @@
       "locationFromId": 1,
       "locationToId": 2,
       "seq": 12,
-      "timestamp": "2026-11-27T14:19:58.932Z",
+      "timestamp": "2026-12-02T14:56:31.053Z",
       "type": "MOVEMENT"
     },
     {
-      "characterUuid": "67bf0ff3-0455-4ceb-b5e8-1d4c7d3cf9f5",
+      "characterUuid": "eccd67dd-5ce5-4ff3-9207-0abf4d3af447",
       "clock": 0,
       "cost": {
         "coin": 0,
@@ -317,11 +317,11 @@
       },
       "message": "EVENT_EXECUTED 18",
       "seq": 13,
-      "timestamp": "2026-11-27T14:19:58.970Z",
+      "timestamp": "2026-12-02T14:56:31.087Z",
       "type": "EVENT"
     },
     {
-      "characterUuid": "67bf0ff3-0455-4ceb-b5e8-1d4c7d3cf9f5",
+      "characterUuid": "eccd67dd-5ce5-4ff3-9207-0abf4d3af447",
       "clock": 0,
       "cost": {
         "coin": 0,
@@ -336,16 +336,16 @@
         "magic": 0
       },
       "seq": 14,
-      "timestamp": "2026-11-27T14:19:58.994Z",
+      "timestamp": "2026-12-02T14:56:31.110Z",
       "type": "SLEEP"
     }
   ],
   "match": {
-    "activeCharacterUuid": "67bf0ff3-0455-4ceb-b5e8-1d4c7d3cf9f5",
+    "activeCharacterUuid": "eccd67dd-5ce5-4ff3-9207-0abf4d3af447",
     "clock": 0,
     "counterConsecutivePass": 0,
-    "createdAt": "2026-11-27T14:19:58.691Z",
-    "creatorUserUuid": "705f0a69-d54d-4a62-8d4a-7b7285edaf01",
+    "createdAt": "2026-12-02T14:56:30.803Z",
+    "creatorUserUuid": "9aca7f9f-50fc-4462-9e29-f7faa25eb8b8",
     "currentWeatherId": 1,
     "difficultyId": 1,
     "expCost": 1,
@@ -354,22 +354,22 @@
     },
     "name": "robottest_alpha_prep",
     "partyLocationId": 2,
-    "playMs": 288,
+    "playMs": 292,
     "rngSeed": 42,
     "secureLocationParam": 0,
     "singlePlayer": true,
     "status": "RUNNING",
-    "timestampStart": "2026-11-27T14:19:58.757Z",
-    "uuid": "b25a1586-e4ee-422b-af10-711f7c08818f"
+    "timestampStart": "2026-12-02T14:56:30.867Z",
+    "uuid": "bc3dc0d4-f001-4bcd-9adc-fc2eba6a943f"
   },
   "source": {
-    "appVersion": "1.15.0",
+    "appVersion": "1.16.0",
     "backend": "python",
     "dialect": "sqlite",
-    "exportedAt": "2026-11-27T14:19:59.079Z",
+    "exportedAt": "2026-12-02T14:56:31.206Z",
     "server": "development",
     "snapshotClock": 0,
-    "snapshotUuid": "153012fe-2dc5-4181-ac99-2686f7fdc981"
+    "snapshotUuid": "115afc09-f4d0-4f6a-847a-085f34c938ea"
   },
   "state": {
     "choiceHistory": [],
@@ -389,7 +389,7 @@
     ],
     "registry": [
       {
-        "characterUuid": "67bf0ff3-0455-4ceb-b5e8-1d4c7d3cf9f5",
+        "characterUuid": "eccd67dd-5ce5-4ff3-9207-0abf4d3af447",
         "clock": 0,
         "eventId": 14,
         "key": "quest",
@@ -398,7 +398,7 @@
       },
       {
         "clock": 0,
-        "key": "mission:eee88582-79e3-4b4c-9d3b-c925fffe0f23",
+        "key": "mission:f6845d74-177b-470f-84bd-8b48507f3018",
         "missionId": 1,
         "multiValue": false,
         "stringValue": "COMPLETED"
@@ -407,7 +407,7 @@
     "storyProgress": [],
     "turns": [
       {
-        "characterUuid": "67bf0ff3-0455-4ceb-b5e8-1d4c7d3cf9f5",
+        "characterUuid": "eccd67dd-5ce5-4ff3-9207-0abf4d3af447",
         "clock": 0,
         "passCounter": 0,
         "priority": 12101,
@@ -425,7 +425,7 @@
           "idTextDescription": 1,
           "idTextTitle": 1,
           "urlImage": "https://example.invalid/card-1.jpg",
-          "uuid": "c5aeb2c6-2431-4bd1-be2f-33ebad54a877"
+          "uuid": "f4bb91d3-56c2-4f03-869f-d281647dc297"
         },
         {
           "id": 3,
@@ -433,7 +433,7 @@
           "idTextDescription": 3,
           "idTextTitle": 3,
           "urlImage": "https://example.invalid/card-3.jpg",
-          "uuid": "12356116-193c-406e-a14d-7e18490bcce6"
+          "uuid": "4f9f2b09-adf7-4b70-a2ee-64cc9d386908"
         },
         {
           "id": 50,
@@ -441,7 +441,7 @@
           "idTextDescription": 50,
           "idTextTitle": 50,
           "urlImage": "https://example.invalid/card-50.jpg",
-          "uuid": "c03a0031-fdc2-47f5-9150-656225bfd710"
+          "uuid": "e95fd8ff-d7d1-4501-8e7c-5902463ea0fe"
         },
         {
           "id": 51,
@@ -449,7 +449,7 @@
           "idTextDescription": 51,
           "idTextTitle": 51,
           "urlImage": "https://example.invalid/card-51.jpg",
-          "uuid": "528af1a4-32c8-472f-9277-b8f92d094069"
+          "uuid": "8ab58c5d-4344-43c0-84d6-e6d9f3212293"
         },
         {
           "id": 60,
@@ -457,7 +457,7 @@
           "idTextDescription": 60,
           "idTextTitle": 60,
           "urlImage": "https://example.invalid/card-60.jpg",
-          "uuid": "6b4b23ad-7492-4354-b1fe-685a058869af"
+          "uuid": "7035784b-2543-4ebe-8362-be40c8dda5ef"
         },
         {
           "id": 61,
@@ -465,7 +465,7 @@
           "idTextDescription": 61,
           "idTextTitle": 61,
           "urlImage": "https://example.invalid/card-61.jpg",
-          "uuid": "7ca12960-aea4-4215-9412-296e13a0c7b2"
+          "uuid": "448442a9-1a9c-48d1-8a69-7da160fdd265"
         },
         {
           "id": 62,
@@ -473,7 +473,7 @@
           "idTextDescription": 62,
           "idTextTitle": 62,
           "urlImage": "https://example.invalid/card-62.jpg",
-          "uuid": "0fd1daee-8862-4aae-8fb9-c55bdbe3226e"
+          "uuid": "c8614b00-e083-442f-9e3e-e49c88abe109"
         },
         {
           "id": 10,
@@ -481,7 +481,7 @@
           "idTextDescription": 10,
           "idTextTitle": 10,
           "urlImage": "https://example.invalid/card-10.jpg",
-          "uuid": "48b1bc5b-e9e7-4372-ad3c-9dcd5e8ace94"
+          "uuid": "545fb9d3-747d-4615-a486-6b9f694d1c65"
         },
         {
           "id": 11,
@@ -489,7 +489,7 @@
           "idTextDescription": 11,
           "idTextTitle": 11,
           "urlImage": "https://example.invalid/card-11.jpg",
-          "uuid": "aa0a58ad-0a55-4855-a45c-331c8bbf954a"
+          "uuid": "8cc72853-d81e-4788-9f61-73165d204148"
         },
         {
           "id": 12,
@@ -497,7 +497,7 @@
           "idTextDescription": 12,
           "idTextTitle": 12,
           "urlImage": "https://example.invalid/card-12.jpg",
-          "uuid": "155a1e7a-8ca2-4f8f-a5fc-7e247080af37"
+          "uuid": "4b4b31b4-6679-4485-9dba-c09397a80a4a"
         },
         {
           "id": 13,
@@ -505,7 +505,7 @@
           "idTextDescription": 13,
           "idTextTitle": 13,
           "urlImage": "https://example.invalid/card-13.jpg",
-          "uuid": "1c2637c4-7ed3-4182-aaaf-ec0834f45e18"
+          "uuid": "1fafe113-4685-44b6-a89a-e8684cb0b6e2"
         },
         {
           "id": 14,
@@ -513,7 +513,7 @@
           "idTextDescription": 14,
           "idTextTitle": 14,
           "urlImage": "https://example.invalid/card-14.jpg",
-          "uuid": "9eaf62a5-af3d-4761-bf4c-28c6945fcd49"
+          "uuid": "aac3d188-89b4-4dca-81b3-195481b90406"
         },
         {
           "id": 15,
@@ -521,7 +521,7 @@
           "idTextDescription": 15,
           "idTextTitle": 15,
           "urlImage": "https://example.invalid/card-15.jpg",
-          "uuid": "d604bddb-a3df-4e93-8a72-ecc2c44c3a42"
+          "uuid": "94282264-abdf-475d-9d1a-6e0b78b1b54a"
         },
         {
           "id": 16,
@@ -529,7 +529,7 @@
           "idTextDescription": 16,
           "idTextTitle": 16,
           "urlImage": "https://example.invalid/card-16.jpg",
-          "uuid": "2481e9ec-8e5e-432a-a5e4-2fdd382096ec"
+          "uuid": "b929cc6f-2f87-4c74-816a-a22886d00113"
         },
         {
           "id": 17,
@@ -537,7 +537,7 @@
           "idTextDescription": 17,
           "idTextTitle": 17,
           "urlImage": "https://example.invalid/card-17.jpg",
-          "uuid": "27691d60-e53a-407e-a1f4-6e241990659d"
+          "uuid": "c819fb67-cc8c-496d-88c9-e709fc4bda11"
         },
         {
           "id": 40,
@@ -545,7 +545,7 @@
           "idTextDescription": 40,
           "idTextTitle": 40,
           "urlImage": "https://example.invalid/card-40.jpg",
-          "uuid": "da90ec31-878d-4c03-b8eb-d7068e8ad47a"
+          "uuid": "1c6d3d92-bbe1-4dad-8b99-d70a38e33c8a"
         },
         {
           "id": 70,
@@ -553,7 +553,7 @@
           "idTextDescription": 70,
           "idTextTitle": 70,
           "urlImage": "https://example.invalid/card-70.jpg",
-          "uuid": "c4755561-41a6-46d2-a4c7-7d6e8ecbdfaa"
+          "uuid": "e8275fd7-9768-4d30-bc26-694f524ec7f5"
         },
         {
           "id": 92,
@@ -561,7 +561,7 @@
           "idTextDescription": 92,
           "idTextTitle": 92,
           "urlImage": "https://example.invalid/card-92.jpg",
-          "uuid": "b0e5e3b6-71fb-44d6-87d4-ae8a2b1ec167"
+          "uuid": "c5437ba9-02cc-4047-9e2f-99638380281d"
         },
         {
           "id": 18,
@@ -569,7 +569,7 @@
           "idTextDescription": 18,
           "idTextTitle": 18,
           "urlImage": "https://example.invalid/card-18.jpg",
-          "uuid": "3c67a870-f9b3-40c5-8c05-7512e701eb39"
+          "uuid": "7d902302-1cb4-4fbf-8d4c-00ad5ff594ec"
         },
         {
           "id": 93,
@@ -577,7 +577,7 @@
           "idTextDescription": 93,
           "idTextTitle": 93,
           "urlImage": "https://example.invalid/card-93.jpg",
-          "uuid": "cf1c6f75-222b-46c6-92aa-a91be9959ad2"
+          "uuid": "0a6aaa82-5a01-45da-ae63-97d65bc5b1ac"
         },
         {
           "id": 94,
@@ -585,7 +585,7 @@
           "idTextDescription": 94,
           "idTextTitle": 94,
           "urlImage": "https://example.invalid/card-94.jpg",
-          "uuid": "dcbb3502-fd67-49ff-acc8-27cb40e55cbf"
+          "uuid": "58d34945-a983-4919-af90-210d0ae8c3a2"
         },
         {
           "id": 95,
@@ -593,7 +593,7 @@
           "idTextDescription": 95,
           "idTextTitle": 95,
           "urlImage": "https://example.invalid/card-95.jpg",
-          "uuid": "4824030b-965e-4ad5-a416-ac234b99ef87"
+          "uuid": "c1445c82-0046-4061-8a56-e3d5996ebef7"
         }
       ],
       "category": "robottest",
@@ -610,7 +610,7 @@
           "intelligenceStart": 2,
           "lifeMax": 10,
           "sadMax": 5,
-          "uuid": "ea117ade-b26c-4bcc-80e4-9e955dd7fe9a"
+          "uuid": "90f942d3-f832-4c79-ba9e-23d39e42727c"
         }
       ],
       "choiceConditions": [],
@@ -621,7 +621,7 @@
           "idCard": 18,
           "idChoice": 1,
           "statistics": "food",
-          "uuid": "96fc5348-5163-4bc0-a165-7945cd8c2e41",
+          "uuid": "82243ad4-9e7f-4c14-a367-c7e2d5a74cf9",
           "value": 1
         }
       ],
@@ -639,7 +639,7 @@
           "isProgress": 0,
           "logicOperator": "AND",
           "priority": 1,
-          "uuid": "f67bf47f-caac-4afe-9741-f8eff36016b3"
+          "uuid": "61db0200-7576-4a36-abc0-67ded168911c"
         }
       ],
       "classBonuses": [],
@@ -652,7 +652,7 @@
           "idTextDescription": 61,
           "idTextName": 61,
           "intelligenceBase": 0,
-          "uuid": "5024e6af-8780-4001-b14c-80c27ad43b51",
+          "uuid": "ca6edf9f-aca9-475d-aedc-77f7aa2fcb78",
           "weightMax": 10
         }
       ],
@@ -662,7 +662,7 @@
           "idText": 1,
           "link": "https://example.invalid",
           "url": "https://example.invalid",
-          "uuid": "e18b4c11-cd91-4d84-87f0-a816dd8f0508"
+          "uuid": "11be70c5-92d0-4821-877f-91ae943ce6d9"
         }
       ],
       "difficulties": [
@@ -684,7 +684,7 @@
           "minCharacter": 0,
           "numberMaxFreeAction": 0,
           "sad": 0,
-          "uuid": "369bbd4e-5190-4638-8dba-ece829a37340",
+          "uuid": "aea693f9-011c-4028-b013-c5cd3cef5d5d",
           "weight": 0
         }
       ],
@@ -696,7 +696,7 @@
           "idTextName": 10,
           "target": "ONLY_ONE",
           "traitsToAdd": "1",
-          "uuid": "81514d6e-e4d8-46d7-bae1-4cf522177a97",
+          "uuid": "a02439cb-84eb-49ac-a82d-caf8f9cbe044",
           "value": 0
         },
         {
@@ -706,7 +706,7 @@
           "idTextName": 11,
           "target": "ONLY_ONE",
           "traitsToRemove": "1",
-          "uuid": "092765dc-9303-4349-9a07-0057b834f6dc",
+          "uuid": "f5f607ac-90d9-45f9-a44c-d58a7d741168",
           "value": 0
         },
         {
@@ -716,7 +716,7 @@
           "idTextName": 12,
           "statistics": "life",
           "target": "ONLY_ONE",
-          "uuid": "8f9c8455-f6ff-4748-a182-61427194e208",
+          "uuid": "08024f3f-117e-4aad-a7ed-76986c561e64",
           "value": -99
         },
         {
@@ -726,7 +726,7 @@
           "idTextName": 13,
           "statistics": "exp",
           "target": "ONLY_ONE",
-          "uuid": "c7ec7b91-7418-4c2d-be8d-0029d4adea8e",
+          "uuid": "41acdffe-e1cc-4748-bc52-429d0daea025",
           "value": 1
         },
         {
@@ -737,7 +737,7 @@
           "keyToAdd": "quest",
           "keyValueToAdd": "done",
           "target": "ALL",
-          "uuid": "fcd9e616-c508-4d26-9c0b-5d3e70b35178",
+          "uuid": "e76e1288-926a-4ec6-8f7e-eaff4f20be51",
           "value": 0
         },
         {
@@ -747,7 +747,7 @@
           "idTextName": 15,
           "statistics": "magic",
           "target": "ALL",
-          "uuid": "f4a85764-cb1b-4a04-8b0c-814b5b23bf2d",
+          "uuid": "0239a8f8-6f65-4ba2-895d-39467f22b841",
           "value": 1
         },
         {
@@ -757,7 +757,7 @@
           "idTextName": 16,
           "statistics": "coin",
           "target": "ONLY_ONE",
-          "uuid": "828b7fba-9739-4a1d-849d-26d587ce29be",
+          "uuid": "50852802-9ebd-4c49-a79f-eef245883686",
           "value": 1
         },
         {
@@ -767,7 +767,7 @@
           "idTextName": 17,
           "statistics": "sad",
           "target": "ONLY_ONE",
-          "uuid": "a5b9a473-b360-49e5-8465-ca1cf74b3e4c",
+          "uuid": "93d7d33c-4e1f-479e-b27b-a8778c846558",
           "value": 99
         },
         {
@@ -778,7 +778,7 @@
           "idTextName": 95,
           "itemAction": "ADD",
           "target": "ONLY_ONE",
-          "uuid": "58caa4a9-6e8d-4e5d-9678-60b7630b3b04",
+          "uuid": "9ddb4d1d-6150-49de-9ba3-fd16cc378a53",
           "value": 0
         }
       ],
@@ -794,7 +794,7 @@
           "idTextDescription": 10,
           "idTextName": 10,
           "type": "NORMAL",
-          "uuid": "64b1d3fa-362c-4248-ac6f-135c3f9569a0"
+          "uuid": "11cebb25-24c3-4e0e-bbdb-b80d59ee9d7d"
         },
         {
           "costCoin": 0,
@@ -807,7 +807,7 @@
           "idTextDescription": 11,
           "idTextName": 11,
           "type": "NORMAL",
-          "uuid": "89219d92-f0cd-41d1-8563-c462244289db"
+          "uuid": "feabc0be-4005-446f-a0b7-b4950fcc61a0"
         },
         {
           "costCoin": 0,
@@ -820,7 +820,7 @@
           "idTextDescription": 12,
           "idTextName": 12,
           "type": "NORMAL",
-          "uuid": "77164582-a948-4500-a233-6bb93cf19169"
+          "uuid": "54f1a244-991b-4464-a5ec-9a627982433f"
         },
         {
           "costCoin": 0,
@@ -833,7 +833,7 @@
           "idTextDescription": 13,
           "idTextName": 13,
           "type": "ONCE",
-          "uuid": "49ae695c-0c53-47d0-bc46-803995f48bbd"
+          "uuid": "f92a5814-2a06-40d9-b954-77168fa2b2c3"
         },
         {
           "costCoin": 0,
@@ -846,7 +846,7 @@
           "idTextDescription": 14,
           "idTextName": 14,
           "type": "NORMAL",
-          "uuid": "c91935fc-0c03-40b9-848e-d3bfda072e07"
+          "uuid": "548a046f-b616-4d42-9ad6-56a3c61849e2"
         },
         {
           "costCoin": 0,
@@ -859,7 +859,7 @@
           "idTextDescription": 15,
           "idTextName": 15,
           "type": "AUTOMATIC",
-          "uuid": "6a306bb4-1afe-4d52-92b7-7907348c324f"
+          "uuid": "699732d6-1de3-489c-8237-573d0f10b295"
         },
         {
           "costCoin": 0,
@@ -872,7 +872,7 @@
           "idTextDescription": 16,
           "idTextName": 16,
           "type": "NORMAL",
-          "uuid": "5418fff6-543d-469d-b4f9-31db942bbb6a"
+          "uuid": "47d36721-59f1-4968-9018-06bc0f91bc00"
         },
         {
           "costCoin": 0,
@@ -885,7 +885,7 @@
           "idTextDescription": 17,
           "idTextName": 17,
           "type": "NORMAL",
-          "uuid": "e4731c0d-011f-4321-a45f-d9803b5da9ac"
+          "uuid": "9c8cf725-3452-4dc7-a0de-bc397e52913b"
         },
         {
           "costCoin": 0,
@@ -898,7 +898,7 @@
           "idTextDescription": 18,
           "idTextName": 18,
           "type": "NORMAL",
-          "uuid": "124a92e6-91ac-4607-b316-6c9acd8cc0e4"
+          "uuid": "0e1d0f9c-91d5-495d-b41b-b5487c067d95"
         },
         {
           "costCoin": 0,
@@ -911,7 +911,7 @@
           "idTextDescription": 95,
           "idTextName": 95,
           "type": "NORMAL",
-          "uuid": "81944776-7876-4e2f-9bd7-24310d4a5ed4"
+          "uuid": "0070c09f-62b1-473f-9230-916eaa7131cb"
         },
         {
           "costCoin": 0,
@@ -924,7 +924,7 @@
           "idTextDescription": 40,
           "idTextName": 40,
           "type": "END",
-          "uuid": "9fe98bf7-a6e3-4c81-84e0-e42e9f962cea"
+          "uuid": "45b6576c-70b3-471e-915e-ec909d811885"
         }
       ],
       "globalRandomEvents": [],
@@ -946,7 +946,7 @@
           "idTextName": 93,
           "isConsumabile": 0,
           "maxPerCharacter": 1,
-          "uuid": "1836ef8d-0a2c-481c-a301-160da820854d",
+          "uuid": "d50232ce-175c-4740-b3cb-c77b92d6a5dd",
           "weight": 1
         },
         {
@@ -957,7 +957,7 @@
           "idTextName": 94,
           "isConsumabile": 0,
           "maxPerCharacter": 1,
-          "uuid": "29244593-e6d3-4a64-99f4-249f093c2507",
+          "uuid": "cebff4d8-08cc-4886-9e0c-0c51c10fd5cd",
           "weight": 1
         }
       ],
@@ -970,7 +970,7 @@
           "keyName": "quest",
           "multiValue": 0,
           "priority": 1,
-          "uuid": "faf363cc-8412-4aba-a85a-a873160b697d"
+          "uuid": "b55aa643-c95a-47b0-8865-3142a95783f8"
         }
       ],
       "locationNeighbors": [
@@ -984,7 +984,7 @@
           "id": 1,
           "idLocationFrom": 1,
           "idLocationTo": 2,
-          "uuid": "04ff335c-74e9-49c7-b8ed-ee33358a406c"
+          "uuid": "560bdeef-d229-4935-8797-d04c6b520b6b"
         }
       ],
       "locations": [
@@ -996,7 +996,7 @@
           "maxCharacters": 10,
           "priorityAutomaticEvent": 0,
           "secureParam": 1,
-          "uuid": "49a03d31-2407-4069-ace9-f8b18aaa0567"
+          "uuid": "b6925594-d722-4446-a06c-d054c516d584"
         },
         {
           "id": 2,
@@ -1006,7 +1006,7 @@
           "maxCharacters": 10,
           "priorityAutomaticEvent": 0,
           "secureParam": 0,
-          "uuid": "98363ae9-b13b-45ae-aff5-74809a0f9844"
+          "uuid": "6704ac84-7272-4a99-80b4-bdc23973de06"
         }
       ],
       "missionSteps": [],
@@ -1019,7 +1019,7 @@
           "idEventCompleted": 15,
           "idTextDescription": 70,
           "idTextName": 70,
-          "uuid": "eee88582-79e3-4b4c-9d3b-c925fffe0f23"
+          "uuid": "f6845d74-177b-470f-84bd-8b48507f3018"
         }
       ],
       "peghi": 0,
@@ -1216,7 +1216,7 @@
           "intelligence": 0,
           "life": 0,
           "sad": 0,
-          "uuid": "69c8af74-226a-42cb-b2ba-fa27caec21ab",
+          "uuid": "cefa3b31-575c-411e-8499-f0a1661b8ca9",
           "weight": 0
         }
       ],
@@ -1232,7 +1232,7 @@
           "idCard": 3,
           "idText": 3,
           "probability": 100.0,
-          "uuid": "553ff3fe-9b6d-49b3-8315-431d0767306f"
+          "uuid": "1f1b4b6a-4f85-4533-82fd-1e0498ca3238"
         }
       ]
     },
@@ -1244,11 +1244,11 @@
     {
       "guest": true,
       "language": "en",
-      "nickname": "robottest_705f0a69",
+      "nickname": "robottest_9aca7f9f",
       "role": "PLAYER",
       "state": 6,
-      "username": "robottest_705f0a69",
-      "uuid": "705f0a69-d54d-4a62-8d4a-7b7285edaf01"
+      "username": "robottest_9aca7f9f",
+      "uuid": "9aca7f9f-50fc-4462-9e29-f7faa25eb8b8"
     }
   ]
 }

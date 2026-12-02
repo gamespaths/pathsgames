@@ -5,25 +5,38 @@ import { buildClassesById, getNonZeroStats, getOptionLockInfo } from '../../util
 import { canAddTrait, isTraitSelected, traitBudgetItems, traitCostItems } from '../../utils/traitBudget'
 import DealtList from '@/components/layout/DealtList'
 
+/** Whether an option is the chosen one (traits: among the chosen ones); `selected` is the picker's prop. */
+export function isOptionSelected(type, option, selected) {
+  if (type === 'trait') return isTraitSelected(option, Array.isArray(selected) ? selected : [])
+  return Boolean(selected?.uuid && selected.uuid === option?.uuid)
+}
+
+/** The lock of a not-chosen option: its class restriction, else (traits) the cost budget. Null when free. */
+export function optionLockInfo({ type, option, selected, config, story, t }) {
+  const lock = getOptionLockInfo({ type, option, config, classesById: buildClassesById(story?.classes) })
+  if (lock || type !== 'trait' || isOptionSelected(type, option, selected)) return lock
+  const traits = Array.isArray(selected) ? selected : []
+  return canAddTrait(option, traits, config?.difficulty) ? null : { kind: 'budget', label: t('book.traitCostLock') }
+}
+
+/** The words of a lock, shown as its tooltip (and on the left page card as its text). */
+export function optionLockMessage(lock, t) {
+  if (!lock) return null
+  if (lock.kind === 'budget') return t('book.traitBudgetExceeded')
+  const className = lock.className ?? (lock.classId != null ? `#${lock.classId}` : '?')
+  if (lock.kind === 'requires') return t('book.notAllowedRequires').replace('{class}', className)
+  if (lock.kind === 'prohibited') return t('book.notAllowedProhibited').replace('{class}', className)
+  return t('book.notAllowedGeneric')
+}
+
 export default function OptionPicker({ type, options, selected, story, config, onSelect, onBack, onPreview }) {
   const { t } = useTranslation()
-
-  const classesById = buildClassesById(story?.classes)
 
   // Step 23 — traits are multi-select within the difficulty cost budgets.
   const isTraitPicker = type === 'trait'
   const selectedTraits = isTraitPicker ? (Array.isArray(selected) ? selected : []) : null
   // Cost used/max of the selection, badged beside the title (null budget → used only).
   const budgetItems = isTraitPicker ? traitBudgetItems(config?.difficulty, selectedTraits, t) : null
-
-  function lockMessage(lock) {
-    if (!lock) return null
-    if (lock.kind === 'budget') return t('book.traitBudgetExceeded')
-    const className = lock.className ?? (lock.classId != null ? `#${lock.classId}` : '?')
-    if (lock.kind === 'requires') return t('book.notAllowedRequires').replace('{class}', className)
-    if (lock.kind === 'prohibited') return t('book.notAllowedProhibited').replace('{class}', className)
-    return t('book.notAllowedGeneric')
-  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -39,6 +52,7 @@ export default function OptionPicker({ type, options, selected, story, config, o
         */}
         {isTraitPicker && (
           <span className="trait-budget-info" data-testid="trait-budget">
+            <span className="trait-budget-info__label">{t('book.traitCostsLabel')}</span>
             <BonusBadgeList items={budgetItems} littleVersion={true} />
           </span>
         )}
@@ -47,18 +61,11 @@ export default function OptionPicker({ type, options, selected, story, config, o
       <div className="selection-scroll">
         <DealtList className="selection-list">
           {options.map((opt, i) => {
-            let lockInfo = getOptionLockInfo({ type, option: opt, config, classesById  })
-            const optSelected = isTraitPicker
-              ? isTraitSelected(opt, selectedTraits)
-              : (selected?.uuid === opt.uuid && selected?.uuid)
-            // Step 23 — a not-yet-selected trait that would exceed the budget
-            // is locked; selected traits stay clickable so they can be removed.
-            if (isTraitPicker && !lockInfo && !optSelected
-                && !canAddTrait(opt, selectedTraits, config?.difficulty)) {
-              lockInfo = { kind: 'budget', label: t('book.traitCostLock') }
-            }
+            // Step 23 — a not-yet-selected trait over the budget is locked; selected traits stay clickable (removal).
+            const lockInfo = optionLockInfo({ type, option: opt, selected, config, story, t })
+            const optSelected = isOptionSelected(type, opt, selected)
             const isLocked = !!lockInfo
-            const lockedReason = lockMessage(lockInfo)
+            const lockedReason = optionLockMessage(lockInfo, t)
             // Trait: its cost (zero included, budgeted sides only) leads the stats, on the
             // card title and on the page card alike.
             const costItems = isTraitPicker ? traitCostItems(opt, t, config?.difficulty) : []

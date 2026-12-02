@@ -43,22 +43,13 @@ Shared references for this version: [Game Rules](../GameRules.md),
 | 13 | [Book layout without modals](./Step13_BookLayoutWithoutModals.md) | ✅ | In-flow books, `/player` and `/story` routes, policy chapter, navbar close button. |
 | 14 | [Home book and card faces](./Step14_HomeBookAndCardFaces.md) | ✅ | Home as a book, card backs, deal animation settings. |
 | 15 | [Play and page turn](./Step15_PlayAndPageTurn.md) | ✅ | Card play flight, page turns, book change between routes, bookmarks per screen, played pile, deal copy. |
-| 16 | [Mobile book and preferences](./Step16_MobileBookAndPreferences.md) | 🔧 | Developed 1.15.0, waiting for owner's test: one book tree, vertical phone book, player preferences; 1.16.0 built, waiting for owner's test: single start-match page, phone page fade, preferences fixes, top card buttons, phone page focus. |
+| 16 | [Mobile book and preferences](./Step16_MobileBookAndPreferences.md) | ✅ | one book tree, vertical phone book, player preferences; 1.16.0: single start-match page, phone page fade, preferences fixes, top card buttons, phone page focus. |
 
 
 
 
 # Next steps
 
-16. **Mobile book and preferences** — the same book on phones, and the player's own settings.
-    - Analysis of a vertical book on mobile (today mobile shows the cards without the book), then its layout (docs, frontend)
-    - Mobile page turn on the page's left edge, sticky deck, deal on scroll, light vibration on Android when a card is played (iOS ignored) (frontend)
-    - Bookmark icons on mobile (position, information, backpack, map, missions) reusing the existing bookmark component, as a sticky row (frontend)
-    - Preferences card on the player page: the right page lists the preferences (language, theme, size, animations, columns); clicking it opens a card on the right page to change them (frontend)
-    - Number of card columns customizable by the player (frontend)
-    - Preferences kept in the browser (localStorage), listed in the cookie banner among the strictly necessary items (no new consent request, banner revision not bumped) and in the privacy policy (frontend, docs)
-    - Env variables only give the defaults; the player's preferences override them; the OS reduced-motion setting always wins; themes will later make everything customizable (frontend)
-    - Unit tests (tests)
 17. **i18n and accessibility** — interface in English and Italian, localised backend messages, and the game usable with keyboard and assistive technologies (no voice).
     - i18n library `react-i18next`, translation keys namespaced per page (frontend)
     - Extract every react-game string into EN and IT files (frontend)
@@ -250,7 +241,7 @@ Shared references for this version: [Game Rules](../GameRules.md),
     - Launch and smoke test (all)
 
 # Version Control
-- **Document Version**: 1.15.0
+- **Document Version**: 1.16.0
 
   | Version | Description | Date |
   |---------|-------------|------|
@@ -266,8 +257,9 @@ Shared references for this version: [Game Rules](../GameRules.md),
   | 1.13.0 | Book and animation steps added; step 13 closed | November 24, 2026 |
   | 1.14.0 | Steps 14 to 16 developed, waiting for test | November 25, 2026 |
   | 1.15.0 | Steps 14 and 15 closed | November 27, 2026 |
+  | 1.16.0 | Step 16 closed | December 2, 2026 |
 
-- **Last Updated**: November 27, 2026 (v1.15.0)
+- **Last Updated**: December 2, 2026 (v1.16.0)
 
 # &lt; Paths Games /&gt;
 All source code and informations in this repository are the result of careful and patient development work by developer team, who has made every effort to verify their correctness to the greatest extent possible. If part of the code or any content has been taken from external sources, the original provenance is always cited, in respect of transparency and intellectual property.

@@ -70,6 +70,7 @@
     "traitBudgetPositive": "Tratti",
     "traitBudgetNegative": "Tratti",
     "traitBudgetExceeded": "Non permesso: budget dei costi dei tratti superato",
+    "traitCostsLabel": "Costi dei tratti:",
     "traitCostLock": "Costo",
     "remove": "Rimuovi",
     "change": "Cambia",

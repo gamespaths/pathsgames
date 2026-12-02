@@ -1554,11 +1554,20 @@ html[data-pg-reduced] .home-antibot-success { animation: none; }
   margin: 0;
 }
 
-/* Trait picker: the cost used/max badges are the whole header now — centred over the list. */
+/* Trait picker: "Trait costs:" and the cost used/max badges on one line, centred over the list (phones too). */
 .trait-budget-info {
   display: flex;
+  flex-wrap: nowrap;
   justify-content: center;
+  align-items: center;
+  gap: 8px;
   margin: 0;
+}
+.trait-budget-info__label {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--color-gold-super-deep);
+  white-space: nowrap;
 }
 .trait-budget-info .player-stats-bar {
   margin-bottom: 0;

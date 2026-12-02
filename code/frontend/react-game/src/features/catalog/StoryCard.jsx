@@ -18,9 +18,8 @@ export default function StoryCard({ story, onClick, badge, pending = false, foot
       : badge === 'completed'
         ? t('home.badgeReplay')
         : t('home.badgePlay')
-  const actionIcon = badge === 'paused'
-    ? 'fa-pause'
-    : badge === 'completed' ? 'fa-rotate-right' : 'fa-play'
+  // v1.16.0 — Replay plays too (fa-rotate-right is Font Awesome 6 only: blank on the 5.15 CDN).
+  const actionIcon = badge === 'paused' ? 'fa-pause' : 'fa-play'
   // The teaser is locked for good; every other card is locked until the footer is 'ready'.
   const locked = story.comingSoon === true || footerState !== 'ready'
   const FOOTER_LOCK = {

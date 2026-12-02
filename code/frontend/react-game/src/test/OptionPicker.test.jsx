@@ -39,6 +39,8 @@ describe('OptionPicker', () => {
     renderPicker({ selected: [TRAITS[0]], config: { difficulty: { traitCostPositiveBudget: 4 } } })
     expect(titleBudget()).toEqual(['2/4'])
     expect(screen.getByTestId('trait-budget').querySelector('[title="book.traitBudgetPositive"]')).not.toBeNull()
+    // v1.16.0 — "Trait costs:" leads the badges on the same line
+    expect(screen.getByTestId('trait-budget').firstElementChild).toHaveTextContent('book.traitCostsLabel')
   })
 
   it('shows used/max for the negative side only when only that budget is set', () => {

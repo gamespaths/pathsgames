@@ -86,21 +86,21 @@ describe('Navbar', () => {
     mockNavigate.mockClear()
     renderNavbar()
     fireEvent.click(userBtn())
-    expect(mockNavigate).toHaveBeenCalledWith('/player')
+    expect(mockNavigate).toHaveBeenCalledWith('/player', { state: { from: '/' } })
   })
 
   it('also in a match: a push, so Back returns to the match', () => {
     mockNavigate.mockClear()
     renderNavbar('/play/123')
     fireEvent.click(userBtn())
-    expect(mockNavigate).toHaveBeenCalledWith('/player')
+    expect(mockNavigate).toHaveBeenCalledWith('/player', { state: { from: '/play/123' } })
   })
 
   it('on /player already it replaces the entry instead of stacking a second one', () => {
     mockNavigate.mockClear()
     renderNavbar('/player')
     fireEvent.click(userBtn())
-    expect(mockNavigate).toHaveBeenCalledWith('/player', { replace: true })
+    expect(mockNavigate).toHaveBeenCalledWith('/player', { replace: true, state: null })
   })
 
   it('v1.13.0 — no close button and no "Exit to Home" on any route', () => {

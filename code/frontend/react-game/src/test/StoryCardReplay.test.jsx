@@ -24,7 +24,7 @@ describe('StoryCard — the replay button', () => {
     const { container } = renderCard('completed')
     expect(screen.getByText('home.badgeReplay')).toBeInTheDocument()
     expect(screen.queryByText('home.badgePlay')).not.toBeInTheDocument()
-    expect(container.querySelector('.fa-rotate-right')).toBeTruthy()
+    expect(container.querySelector('.fa-play')).toBeTruthy()
   })
 
   it('still says Resume on a story with a live match, not Replay', () => {

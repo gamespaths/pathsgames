@@ -70,6 +70,7 @@
     "traitBudgetPositive": "Traits",
     "traitBudgetNegative": "Traits",
     "traitBudgetExceeded": "Not allowed: trait cost budget exceeded",
+    "traitCostsLabel": "Trait costs:",
     "traitCostLock": "Cost",
     "remove": "Remove",
     "change": "Change",

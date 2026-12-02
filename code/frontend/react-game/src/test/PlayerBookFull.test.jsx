@@ -99,6 +99,16 @@ import PlayerBook from '@/features/guest-user/PlayerBook'
 describe('PlayerBook (antibot + preview)', () => {
   beforeEach(() => { guestCtx.matches = null })
 
+  it('v1.16.0 — the user card has a back arrow only when onBack is given (opened from the Home)', () => {
+    const { unmount } = render(<PlayerBook />)
+    expect(screen.queryByText('bpc-close')).not.toBeInTheDocument()
+    unmount()
+    const onBack = vi.fn()
+    render(<PlayerBook onBack={onBack} />)
+    fireEvent.click(screen.getByText('bpc-close'))
+    expect(onBack).toHaveBeenCalledOnce()
+  })
+
   it('starts in checking, shows error + retry on Turnstile failure', () => {
     render(<PlayerBook />)
     expect(screen.getByText('antibot.verifying')).toBeInTheDocument()

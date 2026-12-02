@@ -28,7 +28,7 @@ import { buildConfigStatistics, getNonZeroStats } from '@/utils/bonusStats'
 import { traitBudgetItems, traitCostItems } from '@/utils/traitBudget'
 import { mobileTurnBusy, scrollBookToTop } from '@/features/gameplay/js/mobileView'
 import ConfigView from '@/features/start-book/ConfigView'
-import OptionPicker from '@/features/start-book/OptionPicker'
+import OptionPicker, { isOptionSelected, optionLockInfo, optionLockMessage } from '@/features/start-book/OptionPicker'
 import { getOptionsForType, selectedEntityForType } from '@/features/start-book/startBookOptions'
 import { applyOptionChoice, buildInitialConfig, remapConfig } from '@/features/start-book/loadoutConfig'
 import useMatchStart, { PHASES, activePhaseIndex } from './useMatchStart'
@@ -224,6 +224,22 @@ export default function StartMatchFlow({ storyId = null, story: hint = null }) {
     turnTo('back')
   }
 
+  /** v1.16.0 — the picker's option on the left page: "Select" (traits: "Remove" once chosen), its lock with the reason. */
+  function previewChoiceProps() {
+    if (!selectionType || !preview?.entity || preview.type !== selectionType) return {}
+    const option = preview.entity
+    const selected = selectionType === 'trait' ? config.traits : config[selectionType]
+    const chosen = isOptionSelected(selectionType, option, selected)
+    if (chosen && selectionType !== 'trait') return {}
+    const lock = chosen ? null : optionLockInfo({ type: selectionType, option, selected, config, story: activeStory, t })
+    if (lock) {
+      const reason = optionLockMessage(lock, t)
+      return { locked: true, lockInfo: { ...lock, label: reason }, lockedReason: reason }
+    }
+    return { onSelect: () => handleSelect(option), selected: chosen,
+      selectLabel: t(chosen ? 'book.remove' : 'book.select') }
+  }
+
   const statistics = buildConfigStatistics(config, t)
   const statisticsCard = buildStatisticsCard(t, statistics, activeStory)
   const selectedTraits = Array.isArray(config.traits) ? config.traits : []
@@ -394,7 +410,8 @@ export default function StartMatchFlow({ storyId = null, story: hint = null }) {
           <Card variant="page" loading={false} card={preview.card} entity={preview.entity} entityType={preview.type}
             story={activeStory} onClose={closeSubPage} lockedReason={preview.lockedReason}
             statItemsToPageContent={preview.statItemsToPageContent}
-            extraContent={preview.loginPage ? googleLoginPanel : null} />
+            extraContent={preview.loginPage ? googleLoginPanel : null}
+            testId="picker-preview" {...previewChoiceProps()} />
         </FadeIn>
       )}
     </>

@@ -42,6 +42,7 @@ Your value is entirely in what you leave out. A 500-token answer that lets the c
    `cat` one.
 5. If the docs contradict the code, say so and cite both — the code is the truth, the docs
    may be stale. If a shared doc and a step file disagree, the shared doc is usually newer.
+   A line `> **Later change (X.Y.Z):** …` under a passage means that passage is outdated: report the note and its link.
 
 Other places worth searching when the question calls for it:
 - OpenAPI specs: `code/backend/java/adapter-rest/src/main/resources/openapi/`

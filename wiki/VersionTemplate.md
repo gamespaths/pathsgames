@@ -76,7 +76,9 @@ kept or shut down by the owner's choice. Details in [Environments](./Environment
   subfolder when needed.
 - Each version folder has a `test/` subfolder with one test list per step (same name as the step file).
 - Documents of launched, previous versions are **frozen history**: nobody edits them, except
-  `Hotfixes.md`.
+  `Hotfixes.md`. Only exception: the `paths-games-doc-trace` agent, run on the owner's request, may add
+  one-line notes `> **Later change (X.Y.Z):** … — see [step](link).` under passages changed by a later
+  step; it never changes existing lines, nor Version Control tables.
 - `wiki/INDEX.md` is the single entry point: shared files plus one line per version.
 - Every document ends with a Version Control section: **at most one row per version**, appended
   at the bottom, description of **one line with at most 10 plain, non-technical words**. If the
@@ -99,9 +101,9 @@ kept or shut down by the owner's choice. Details in [Environments](./Environment
   |---------|-------------|------|
   | 0.40.0 | First version of the rules shared by every version | September 25, 2026 |
   | 0.42.0 | Plain version numbers, one script aligns every component | October 13, 2026 |
-  | 1.16.0 | Short status list at the top of every step | December 1, 2026 |
+  | 1.16.0 | Short status list atop every step, notes on later changes | December 2, 2026 |
 
-- **Last Updated**: December 1, 2026 (v1.16.0)
+- **Last Updated**: December 2, 2026 (v1.16.0)
 
 # &lt; Paths Games /&gt;
 All source code and informations in this repository are the result of careful and patient development work by developer team, who has made every effort to verify their correctness to the greatest extent possible. If part of the code or any content has been taken from external sources, the original provenance is always cited, in respect of transparency and intellectual property.

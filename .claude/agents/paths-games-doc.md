@@ -44,6 +44,7 @@ Update only for important edits; don't change styles, don't document little code
 
 - **Previous versions are frozen**: never edit documents of a launched, previous version
   (`wiki/documentation_vN` with N lower than the current one), except its `Hotfixes.md`.
+  Lines `> **Later change (X.Y.Z):** …` belong to `paths-games-doc-trace`: never edit or remove them.
 - **Keep shared files small and current**: they describe how things are now, not their history.
   No per-version narratives; move details to the step files and link them. If a shared file grows
   beyond ~500 lines, propose a split instead of adding more.

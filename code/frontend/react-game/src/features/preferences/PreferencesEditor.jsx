@@ -42,10 +42,10 @@ function onOff(t) {
 export default function PreferencesEditor({ onBack }) {
   const { t } = useTranslation()
   const { prefs, effective, animDefaults, layout, setPreference, reset } = usePreferences()
-  // v1.16.0 — tablets: the Size row says S / M / L (the full name stays its label and tooltip).
+  // v1.16.0 — tablets and phones: the Size row says S / M / L (the full name stays its label and tooltip).
   const tabletWidth = useMediaQuery(TABLET_MQ)
   const phone = useMobileViewport()
-  const shortSize = tabletWidth && !phone
+  const shortSize = tabletWidth || phone
   const reduced = effective.reducedMotion
   // The configured value (choice, else env); reduced motion only disables the rows.
   const animValue = key => prefs.anim?.[key] ?? animDefaults[key]
@@ -53,8 +53,9 @@ export default function PreferencesEditor({ onBack }) {
 
   const rows = (
     <div className="pref-rows">
-      <div className="pref-row" data-testid="pref-language">
-        <span className="pref-row__name">{t('preferences.rows.language')}</span>
+      {/* v1.16.0 — the language is a section of its own: centred heading, its buttons centred under it */}
+      <h3 className="pref-section">{t('preferences.rows.language')}</h3>
+      <div className="pref-row pref-row--centred" data-testid="pref-language">
         <UserLanguageSelector />
       </div>
       <OptionRow id="theme" name={t('preferences.rows.theme')} value={effective.theme}
@@ -90,6 +91,7 @@ export default function PreferencesEditor({ onBack }) {
           options={onOff(t)} onChange={v => setPreference('vibration', v)} />
       )}
 
+      <hr className="pref-divider" />
       <button type="button" className="lang-btn pref-reset" data-testid="pref-reset" onClick={reset}>
         <i className="fas fa-undo me-1" />{t('preferences.reset')}
       </button>

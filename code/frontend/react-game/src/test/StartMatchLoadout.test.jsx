@@ -31,13 +31,16 @@ vi.mock('../components/book/Book', () => ({
   ),
 }))
 vi.mock('../components/layout/Card', () => ({
-  default: ({ variant, card, loading, onClose, onAction, actionLabel, statItemsToPageContent, entityType }) => (
+  default: ({ variant, card, loading, onClose, onAction, actionLabel, statItemsToPageContent, entityType,
+    onSelect, selectLabel, selected, locked, lockInfo, lockedReason }) => (
     <div data-testid={variant === 'page' ? 'book-page' : `cc-${entityType}`} data-loading={String(!!loading)}
       data-stats={(statItemsToPageContent ?? []).map(i => i.key).join(',')}>
       {card?.title}
       {typeof card?.description === 'string' && <span>{card.description}</span>}
       {onClose && <button onClick={onClose}>page-back</button>}
       {onAction && <button data-testid={`action-${entityType}`} onClick={onAction}>{actionLabel}</button>}
+      {onSelect && <button data-testid="page-select" data-selected={String(!!selected)} onClick={onSelect}>{selectLabel}</button>}
+      {locked && <span data-testid="page-lock" data-tip={lockedReason}>{lockInfo?.label}</span>}
     </div>
   ),
 }))
@@ -50,6 +53,7 @@ vi.mock('../features/start-book/ConfigView', () => ({
       <span data-testid="sel-character">{config.character?.name ?? 'none'}</span>
       <span data-testid="sel-traits">{(config.traits ?? []).map(t => t.name).join(',') || 'none'}</span>
       <button onClick={() => onChangeClick('class')}>change-class</button>
+      <button onClick={() => onChangeClick('character')}>change-character</button>
       <button onClick={() => onChangeClick('trait')}>change-trait</button>
       <button onClick={() => onChangeClick('difficulty')}>change-difficulty</button>
       <button onClick={() => onInfoClick('class')}>info-class</button>
@@ -57,12 +61,14 @@ vi.mock('../features/start-book/ConfigView', () => ({
     </div>
   ),
 }))
-vi.mock('../features/start-book/OptionPicker', () => ({
+vi.mock('../features/start-book/OptionPicker', async importOriginal => ({
+  ...(await importOriginal()),
   default: ({ type, options, onSelect, onPreview }) => (
     <div data-testid={`selection-${type}`}>
       {options?.map((o, i) => <button key={i} onClick={() => onSelect(o)}>pick:{o.name}</button>)}
       <button onClick={() => onPreview(options[0], type, 'locked-why', [{ key: 'life' }])}>preview-first</button>
       <button onClick={() => onPreview(null, type)}>preview-none</button>
+      {options?.map((o, i) => <button key={`p${i}`} onClick={() => onPreview(o, type, null, [])}>preview:{o.name}</button>)}
     </div>
   ),
 }))
@@ -275,6 +281,70 @@ describe('StartMatchFlow — the picker and the previews', () => {
     fireEvent.click(screen.getByText('change-difficulty'))
     fireEvent.click(screen.getByText('pick:Hard'))
     expect(screen.getByTestId('sel-traits')).toHaveTextContent('none')
+  })
+
+  // v1.16.0 — the picker's (i) on the left page: "Select" on a free option, nothing on the chosen one, a lock with its reason.
+  it('a not chosen option previewed left offers "Select", which picks it and turns back; the chosen one offers nothing', async () => {
+    await wrap()
+    fireEvent.click(screen.getByText('change-class'))
+    // the option chosen now (opened by "Change"): no button
+    expect(screen.queryByTestId('page-select')).toBeNull()
+    fireEvent.click(screen.getByText('preview:Mage'))
+    const select = within(leftPages().at(-1)).getByTestId('page-select')
+    expect(select).toHaveTextContent('book.select')
+    expect(screen.queryByTestId('page-lock')).toBeNull()
+    fireEvent.click(select)
+    expect(screen.getByTestId('sel-class')).toHaveTextContent('Mage')
+    expect(screen.getByTestId('config-view')).toBeInTheDocument()
+    expect(book().dataset.direction).toBe('back')
+  })
+
+  it('a locked option previewed left shows the lock with its reason, no "Select"', async () => {
+    await wrap()
+    fireEvent.click(screen.getByText('change-class'))
+    fireEvent.click(screen.getByText('pick:Mage'))
+    fireEvent.click(screen.getByText('change-character'))
+    fireEvent.click(screen.getByText('preview:Warrior'))
+    const lock = within(leftPages().at(-1)).getByTestId('page-lock')
+    expect(lock).toHaveTextContent('book.notAllowedRequires')
+    expect(lock).toHaveAttribute('data-tip', 'book.notAllowedRequires')
+    expect(screen.queryByTestId('page-select')).toBeNull()
+    // the free one picks
+    fireEvent.click(screen.getByText('preview:Wanderer'))
+    expect(screen.queryByTestId('page-select')).toBeNull() // already the chosen one
+  })
+
+  it('traits: "Remove" on a chosen one, "Select" once removed, the left card and the list stay; over the budget a lock', async () => {
+    await wrap()
+    fireEvent.click(screen.getByText('change-trait'))
+    const remove = within(leftPages().at(-1)).getByTestId('page-select')
+    expect(remove).toHaveTextContent('book.remove')
+    expect(remove).toHaveAttribute('data-selected', 'true')
+    fireEvent.click(remove)
+    expect(screen.getByTestId('selection-trait')).toBeInTheDocument()
+    expect(leftPages().at(-1)).toHaveTextContent('Brave')
+    const add = within(leftPages().at(-1)).getByTestId('page-select')
+    expect(add).toHaveTextContent('book.select')
+    expect(add).toHaveAttribute('data-selected', 'false')
+    fireEvent.click(add)
+    expect(within(leftPages().at(-1)).getByTestId('page-select')).toHaveTextContent('book.remove')
+    fireEvent.click(within(leftPages().at(-1)).getByText('page-back'))
+    expect(screen.getByTestId('sel-traits')).toHaveTextContent('Brave')
+    // Hard has no budget for a positive cost: Brave is dropped and locked by the budget
+    fireEvent.click(screen.getByText('change-difficulty'))
+    fireEvent.click(screen.getByText('pick:Hard'))
+    fireEvent.click(screen.getByText('change-trait'))
+    fireEvent.click(screen.getByText('preview:Brave'))
+    expect(within(leftPages().at(-1)).getByTestId('page-lock')).toHaveTextContent('book.traitBudgetExceeded')
+    expect(screen.queryByTestId('page-select')).toBeNull()
+  })
+
+  it('other left pages (the attributes page) get no choice button', async () => {
+    await wrap()
+    fireEvent.click(screen.getByText('change-class'))
+    fireEvent.click(screen.getByText('preview-none'))
+    expect(screen.queryByTestId('page-select')).toBeNull()
+    expect(screen.queryByTestId('page-lock')).toBeNull()
   })
 
   it('hidden traits are never offered nor preselected', async () => {

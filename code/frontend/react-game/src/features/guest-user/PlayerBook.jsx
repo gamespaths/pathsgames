@@ -26,8 +26,9 @@ import useBookTurn from '@/hooks/useBookTurn'
  * closing the grid that opens the timeline. A back-arrow returns one page at a time.
  * Step 15 — opening a match, a mission or the history turns forward, every back arrow back; a step (i) fades.
  * Step 16 — the preferences card opens the editor on the right page (forward); the language buttons live there now.
+ * v1.16.0 — `onBack` (opened from the Home) puts a back arrow on the user card.
  */
-export default function PlayerBook() {
+export default function PlayerBook({ onBack } = {}) {
   const { t, lang } = useTranslation()
   const { user, loading, matches } = useGuestUser()
   // The list the opener handed over, read once: the page clears the context copy on unmount.
@@ -119,7 +120,7 @@ export default function PlayerBook() {
 
   const story = previewInfo?.story ?? null
   const leftPage = !previewInfo
-    ? <Card variant="page" card={userCard} loading={loading} />
+    ? <Card variant="page" card={userCard} loading={loading} onClose={onBack} />
     : matchView === 'missionSteps' && selected
       ? <Card variant="page" card={selected.card} entityType="missions" loading={false}
           story={story} onClose={backToMissions} bonusBadgeShowZeros
